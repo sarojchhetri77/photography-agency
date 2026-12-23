@@ -7,7 +7,8 @@
  * them "Temporary stock". Replace them before launch:
  *   - set `src` on assets to your own files under /public/images, or
  *   - turn stock off with NEXT_PUBLIC_STOCK_PHOTOS=off (labelled placeholders return).
- * Team portraits never use stock: a stranger's face must not pose as staff.
+ * Team slots never show a stranger's face posing as staff: they get faceless
+ * "role" images (hands on a camera, a call sheet, an edit suite) instead.
  */
 
 const POOLS = {
@@ -159,6 +160,14 @@ const ROUTES: Array<[prefix: string, pools: Pool[]]> = [
   ["ig", ["editorial", "wedding", "interiors", "coffee", "portrait", "events", "landscape"]],
 ];
 
+/** Hand-picked, faceless images for specific slots (checked before the pools). */
+const FIXED: Record<string, string> = {
+  team_lead: "1520390138845-fd2d229dd553", // hands holding a camera with a long lens
+  team_second: "1554048612-b6a482bc67e5", // camera held up against the sun
+  team_producer: "1484480974693-6ca0a78fb36b", // handwritten checklist
+  team_post: "1574717024653-61fd2cf4d44d", // editing timeline on a monitor
+};
+
 const ENABLED = process.env.NEXT_PUBLIC_STOCK_PHOTOS !== "off";
 
 function hash(value: string) {
@@ -173,6 +182,8 @@ function hash(value: string) {
  */
 export function stockPhoto(id: string, width: number, height: number): string | undefined {
   if (!ENABLED) return undefined;
+  const fixed = FIXED[id];
+  if (fixed) return url(fixed, width, height);
   const route = ROUTES.find(([prefix]) => id.startsWith(prefix));
   if (!route) return undefined;
 
@@ -196,6 +207,10 @@ export function stockPhoto(id: string, width: number, height: number): string | 
   ];
   const photo = ordered[index % ordered.length];
 
+  return url(photo, width, height);
+}
+
+function url(photo: string, width: number, height: number) {
   const scale = Math.min(1, 2400 / Math.max(width, height));
   const w = Math.round(width * scale);
   const h = Math.round(height * scale);

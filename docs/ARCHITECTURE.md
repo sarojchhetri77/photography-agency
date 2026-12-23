@@ -201,8 +201,9 @@ matches the asset's subject. Themed pools are keyed by asset-id prefix, and choi
 deterministic so a gallery doesn't repeat until its pool runs out. Those assets get
 `stock: true`, and `Photo` overlays a "Temporary stock" mark on them. Heroes inside a
 parallax frame use `stockMark={false}` and render `<StockMark>` outside the frame.
-Hero credits and both footers also say the images are stock. Team portraits never use
-stock. `next.config.ts` allows `images.unsplash.com/photo-*` in `images.remotePatterns`.
+Hero credits and both footers also say the images are stock. Team slots never show a
+stranger's face: `FIXED` in `stock.ts` gives them faceless role images (camera, checklist,
+edit suite), with alt text that says so. `next.config.ts` allows `images.unsplash.com/photo-*` in `images.remotePatterns`.
 Set `NEXT_PUBLIC_STOCK_PHOTOS=off` to return to placeholders. To launch, delete
 `stock.ts`, the remote pattern and the hook in `asset()`.
 
