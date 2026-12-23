@@ -79,7 +79,8 @@ src/
     wedding-site/               wedding-only sections, header, footer
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema
-    portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/ settings/
+    portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
+    settings/                   settings + team services (studio-level content)
   data/mock/                    typed mock records: the only place fake data lives
   types/                        domain models shared by UI, services and mocks
   config/                       site identity, navigation, data-source flag
@@ -148,6 +149,10 @@ UI component ──▶ feature service ──▶ data/mock (today)
   (`lib/simulate.ts`) and return the resulting object. They **do not** mutate
   module state: shared module state on a server would leak between requests.
   The caller (admin context or form) holds the result in local state.
+- **Public forms** use native inputs from `components/shared/forms/fields.tsx`
+  (labelled, inline errors via `aria-describedby`, first invalid field focused on
+  submit). Typing `#fail` in a message makes the simulated request fail so the
+  error state can be reviewed.
 - **Public enquiry forms** call `enquiryService.create()`. Mock mode validates,
   waits, and copies the submission into `localStorage` (`saki.demo.enquiries`) so it
   can be loaded into the admin inbox from the same browser. The UI says plainly

@@ -12,16 +12,16 @@ export function AboutStudio({ image, city }: { image: MediaAsset; city: string }
         </ParallaxFrame>
         <div className="lg:col-span-5 lg:col-start-8 lg:pb-10">
           <h2 id="studio-title" className="font-display text-display-md">
-            A studio of six, in a former printworks in {city}
+            A small crew, based in {city}, working wherever the story is
           </h2>
           <div className="mt-8 space-y-5 font-sans text-lg leading-relaxed text-muted-foreground">
             <p>
-              Two photographers, a producer, a retoucher, a studio manager and a very patient printer. We have worked
-              together since 2016, for magazines, brands, hotels and families.
+              Photographers, a producer and a retoucher who work as one crew, for magazines, brands, hotels and
+              families.
             </p>
             <p>
-              Commissions take us across Europe most months. We keep the team small on purpose: the people you meet on
-              the first call are the people on set.
+              We keep the team small on purpose. The people you meet on the first call are the people on set, and the
+              people who deliver the final edit.
             </p>
           </div>
           <Link href="/about" className="link-underline mt-10 inline-block font-sans text-sm text-brand">
