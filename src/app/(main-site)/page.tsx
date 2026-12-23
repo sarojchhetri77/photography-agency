@@ -17,6 +17,7 @@ import { siteConfig } from "@/config/site";
 import { portfolioService } from "@/features/portfolio/portfolio.service";
 import { serviceService } from "@/features/services/service.service";
 import { settingsService } from "@/features/settings/settings.service";
+import { teamService } from "@/features/settings/team.service";
 import { testimonialService } from "@/features/testimonials/testimonial.service";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { pageMetadata } from "@/lib/seo";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const [settings, categories, projects, featured, services, testimonials, posts, weddings] = await Promise.all([
+  const [settings, categories, projects, featured, services, testimonials, posts, weddings, team] = await Promise.all([
     settingsService.get(),
     portfolioService.getCategories(),
     portfolioService.getAll(),
@@ -40,6 +41,7 @@ export default async function HomePage() {
     testimonialService.getAll({ scope: "agency" }),
     settingsService.getInstagramPosts(),
     weddingService.getFeatured(),
+    teamService.getAll(),
   ]);
 
   const categoryOf = (id: string) => categories.find((c) => c.id === id);
@@ -88,7 +90,7 @@ export default async function HomePage() {
       />
       <WeddingPromo images={[...promoImages]} />
       <ServicesList services={services} heading="How we can work together" />
-      <AboutStudio image={makers.gallery[4] ?? makers.coverImage} city={settings.city} />
+      <AboutStudio team={team} city={settings.city} />
       <section className="section-y-sm border-t border-line" aria-labelledby="testimonials-title">
         <ScrollFocus className="shell grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-3">
