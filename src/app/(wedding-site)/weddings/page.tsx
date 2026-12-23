@@ -50,7 +50,9 @@ export default async function WeddingHomePage() {
         image={hero.coverImage}
         headline="For the day, and every year after it"
         subline="Wedding photography and films for couples marrying across Europe and further afield."
-        credit={{ label: `${coupleNames(hero)}, ${hero.location}`, href: `/weddings/stories/${hero.slug}` }}
+        credit={{
+          label: hero.coverImage.stock ? `Temporary stock image. See ${coupleNames(hero)}` : `${coupleNames(hero)}, ${hero.location}`,
+          href: `/weddings/stories/${hero.slug}` }}
       />
       <WeddingIntro left={all[1]!.gallery[1]!} right={all[3]!.gallery[1]!} />
       <StoryScroller weddings={featured} />

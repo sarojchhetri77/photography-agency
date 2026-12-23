@@ -20,6 +20,8 @@ export interface MediaAsset {
   height: number;
   tone: PlaceholderTone;
   caption?: string;
+  /** Temporary stock photo (not client work). The UI labels it; replace before launch. */
+  stock?: boolean;
 }
 
 export interface FilmAsset {

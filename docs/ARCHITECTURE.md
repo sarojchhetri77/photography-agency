@@ -87,6 +87,7 @@ src/
     portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
     settings/                   settings + team services (studio-level content)
   data/mock/                    typed mock records: the only place fake data lives
+    stock.ts                    TEMPORARY Unsplash stand-ins, mapped to assets by id prefix
   types/                        domain models shared by UI, services and mocks
   config/                       site identity, navigation, data-source flag
   hooks/                        small reusable client hooks
@@ -189,6 +190,17 @@ UI component ──▶ feature service ──▶ data/mock (today)
   `sizes`;
 - if not, it renders `ImagePlaceholder`: a tonal, art-directed placeholder that is
   clearly labelled, so placeholder art is never mistaken for client work.
+
+**Temporary stock (preview only).** Until the studio supplies its own photographs,
+`data/mock/media.ts → asset()` asks `data/mock/stock.ts` for an Unsplash photo that
+matches the asset's subject. Themed pools are keyed by asset-id prefix, and choices are
+deterministic so a gallery doesn't repeat until its pool runs out. Those assets get
+`stock: true`, and `Photo` overlays a "Temporary stock" mark on them. Heroes inside a
+parallax frame use `stockMark={false}` and render `<StockMark>` outside the frame.
+Hero credits and both footers also say the images are stock. Team portraits never use
+stock. `next.config.ts` allows `images.unsplash.com/photo-*` in `images.remotePatterns`.
+Set `NEXT_PUBLIC_STOCK_PHOTOS=off` to return to placeholders. To launch, delete
+`stock.ts`, the remote pattern and the hook in `asset()`.
 
 Uploaded admin images use object URLs (`blob:`), rendered with `unoptimized`.
 

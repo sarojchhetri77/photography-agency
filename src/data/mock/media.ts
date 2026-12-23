@@ -1,8 +1,11 @@
 import type { MediaAsset, PlaceholderTone } from "@/types/media";
+import { stockPhoto } from "./stock";
 
 /**
- * MOCK DATA: no photographs have been supplied yet, so every asset here has no
- * `src` and renders as a labelled placeholder. To use real work, add files under
+ * MOCK DATA: no photographs have been supplied yet. Assets borrow temporary
+ * Unsplash stock (see ./stock.ts), flagged `stock: true` and labelled in the UI.
+ * With NEXT_PUBLIC_STOCK_PHOTOS=off, or for ids without a stock pool (team),
+ * they render as labelled placeholders. To use real work, add files under
  * /public/images and set `src` (e.g. "/images/wedding/amara-teo/01.jpg").
  */
 
@@ -25,7 +28,8 @@ export function asset(
   caption?: string,
 ): MediaAsset {
   const [width, height] = RATIOS[ratio];
-  return { id, alt, tone, width, height, caption };
+  const src = stockPhoto(id, width, height);
+  return src ? { id, alt, tone, width, height, caption, src, stock: true } : { id, alt, tone, width, height, caption };
 }
 
 /** Build an ordered gallery from [alt, ratio, tone?] tuples. */

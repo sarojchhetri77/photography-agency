@@ -1,7 +1,9 @@
 # Photography assets
 
-No real photographs have been supplied yet, so every image in the UI renders as a
-labelled placeholder (see `src/components/shared/image-placeholder.tsx`).
+No real photographs have been supplied yet. For the preview, assets borrow free
+**Unsplash stock** (`src/data/mock/stock.ts`). It is labelled "Temporary stock" on the
+site and must be replaced before launch. With `NEXT_PUBLIC_STOCK_PHOTOS=off`, images render
+as labelled placeholders (`src/components/shared/image-placeholder.tsx`).
 
 To use real work:
 

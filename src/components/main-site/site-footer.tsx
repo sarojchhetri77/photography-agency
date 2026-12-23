@@ -81,7 +81,7 @@ export async function SiteFooter() {
             {siteConfig.agency.name}. All rights reserved.
           </p>
           {siteConfig.demoMode ? (
-            <p>Preview build: photographs are placeholders and stories, names and quotes are sample content.</p>
+            <p>Preview build: photographs are temporary Unsplash stock, not our work, and stories, names and quotes are sample content.</p>
           ) : null}
         </div>
       </div>

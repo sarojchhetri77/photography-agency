@@ -52,7 +52,8 @@ export default async function HomePage() {
         image={hero.coverImage}
         lines={["Every frame", "is a scene."]}
         intro={`${settings.agencyName} is a photography studio in ${settings.city} for editorial, portrait, brand and interior work.`}
-        credit={{ label: `From ${hero.title}, ${hero.location}`, href: `/portfolio/${heroCategory?.slug}/${hero.slug}` }}
+        credit={{
+          label: hero.coverImage.stock ? `Temporary stock image. See ${hero.title}` : `From ${hero.title}, ${hero.location}`, href: `/portfolio/${heroCategory?.slug}/${hero.slug}` }}
       />
       <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />

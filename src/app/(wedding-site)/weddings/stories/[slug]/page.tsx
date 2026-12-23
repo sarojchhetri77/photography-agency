@@ -6,7 +6,7 @@ import { RevealImage } from "@/components/animations/reveal-image";
 import { SplitReveal } from "@/components/animations/split-reveal";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { LightboxGroup, LightboxTrigger } from "@/components/shared/lightbox";
-import { Photo } from "@/components/shared/photo";
+import { Photo, StockMark } from "@/components/shared/photo";
 import { WeddingCta } from "@/components/wedding-site/home/wedding-sections";
 import { settingsService } from "@/features/settings/settings.service";
 import { weddingService } from "@/features/weddings/wedding.service";
@@ -47,8 +47,9 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
     <article>
       <header className="relative h-[100svh] min-h-[620px] overflow-hidden bg-[#2a211b] text-[#fbf7f0]">
         <ParallaxFrame className="absolute inset-0" speed={8}>
-          <Photo image={wedding.coverImage} sizes="100vw" preload layout="fill" label="minimal" labelPosition="top-right" />
+          <Photo image={wedding.coverImage} sizes="100vw" preload layout="fill" label="minimal" labelPosition="top-right" stockMark={false} />
         </ParallaxFrame>
+        {wedding.coverImage.stock ? <StockMark belowHeader /> : null}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#2a211b]/85 via-[#2a211b]/20 to-[#2a211b]/30" />
         <div className="shell relative flex h-full flex-col items-center justify-end pb-16 text-center sm:pb-24">
           <p className="font-sans text-sm text-[#fbf7f0]/80">

@@ -54,7 +54,7 @@ export async function WeddingFooter() {
             {settings.agencyName}
           </p>
           {siteConfig.demoMode ? (
-            <p>Preview build: photographs are placeholders and couples, stories and quotes are sample content.</p>
+            <p>Preview build: photographs are temporary Unsplash stock, not our couples, and stories, names and quotes are sample content.</p>
           ) : null}
         </div>
       </div>
