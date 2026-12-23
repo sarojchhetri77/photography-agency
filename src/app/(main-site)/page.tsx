@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Marquee } from "@/components/animations/marquee";
-import { ScrollFocus } from "@/components/animations/scroll-focus";
 import { AboutStudio } from "@/components/main-site/home/about-studio";
 import { CategoryIndex } from "@/components/main-site/home/category-index";
 import { FeaturedProjects } from "@/components/main-site/home/featured-projects";
 import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
+import { KindWords } from "@/components/main-site/home/kind-words";
 import { ServicesList } from "@/components/main-site/home/services-list";
 import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
 import { ViewfinderHero } from "@/components/main-site/home/viewfinder-hero";
@@ -12,7 +12,6 @@ import { lensFeature } from "@/data/mock/media";
 import { stockCameraProp } from "@/data/mock/stock";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
-import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
 import { siteConfig } from "@/config/site";
 import { portfolioService } from "@/features/portfolio/portfolio.service";
 import { serviceService } from "@/features/services/service.service";
@@ -91,19 +90,7 @@ export default async function HomePage() {
       <WeddingPromo images={[...promoImages]} />
       <ServicesList services={services} heading="How we can work together" />
       <AboutStudio team={team} city={settings.city} />
-      <section className="section-y-sm border-t border-line" aria-labelledby="testimonials-title">
-        <ScrollFocus className="shell grid gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-3">
-            <h2 id="testimonials-title" data-sf-lines="" className="font-display text-display-sm text-muted-foreground">
-              Kind words
-            </h2>
-            <span data-sf-rule="" aria-hidden="true" className="mt-6 block h-px w-16 bg-brand" />
-          </div>
-          <div data-sf-item="" className="lg:col-span-8 lg:col-start-5">
-            <TestimonialCarousel testimonials={testimonials} />
-          </div>
-        </ScrollFocus>
-      </section>
+      <KindWords testimonials={testimonials} />
       <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
     </>
   );

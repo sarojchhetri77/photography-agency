@@ -86,6 +86,7 @@ src/
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
     main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
                                 home/viewfinder-hero.tsx is the camera-roll hero,
+                                home/kind-words.tsx the pinned testimonial reading;
                                 home/through-the-lens.tsx the pinned camera sequence; its camera
                                 prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts.
                                 home/camera-plate.tsx renders that camera shot for both
