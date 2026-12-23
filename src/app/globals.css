@@ -5,6 +5,12 @@
 @import "../styles/themes.css";
 
 @custom-variant dark (&:is(.dark *));
+/* Curtain-reveal footer: only where it fits in one screen and motion is welcome. */
+@custom-variant reveal {
+  @media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
 
 @theme inline {
   --color-background: var(--background);

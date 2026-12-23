@@ -51,7 +51,7 @@ export default async function MainSiteLayout({ children }: LayoutProps<"/">) {
         <ScrollProgress />
         <SmoothScroll>
           <SiteHeader email={settings.contactEmail} />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1} className="relative z-10 bg-background outline-none reveal:shadow-[0_48px_80px_-24px_rgb(0_0_0/0.45)]">{children}</main>
           <SiteFooter />
         </SmoothScroll>
         <Toaster theme="dark" />

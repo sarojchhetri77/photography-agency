@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PackageColumns, WeddingCta } from "@/components/wedding-site/home/wedding-sections";
+import { PackageColumns } from "@/components/wedding-site/home/wedding-sections";
 import { WeddingPageIntro } from "@/components/wedding-site/wedding-intro";
 import { packageService } from "@/features/packages/package.service";
-import { settingsService } from "@/features/settings/settings.service";
 import { formatPrice } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 
@@ -47,10 +46,9 @@ const FAQ = [
 ];
 
 export default async function PackagesPage() {
-  const [packages, addOns, settings] = await Promise.all([
+  const [packages, addOns] = await Promise.all([
     packageService.getAll(),
     packageService.getAddOns(),
-    settingsService.get(),
   ]);
 
   return (
@@ -142,7 +140,6 @@ export default async function PackagesPage() {
         </div>
       </section>
 
-      <WeddingCta year={settings.bookingYear} accepting={settings.acceptingBookings} />
     </>
   );
 }

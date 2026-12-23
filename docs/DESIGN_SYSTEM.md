@@ -123,6 +123,9 @@ Rules:
 | Scene change (`ExpandPanel`) | ScrollTrigger scrub | Light panel grows from an inset rounded card to full bleed, md+ | Full bleed |
 | Process timeline | ScrollTrigger scrub | Line fills (horizontal lg+, vertical below); each step comes into focus as the line reaches it | All steps shown |
 | Services index rows | CSS | Champagne wash rises, title shifts 12px, arrow turns | Same (no movement) |
+| Footer curtain reveal | CSS sticky + ScrollTrigger scrub | On lg+ screens at least 720px tall, if the footer measurably fits (`data-fits`), it sits sticky under `<main>`, which lifts away. While it's uncovered: content settles up, two letter-spaced ribbons tilt into place (−3° / +2.2°), items rise in turn, wordmark letters climb out of the bottom edge | Normal footer, all visible |
+| Footer spotlight | gsap.quickTo on CSS vars | Soft brand-tinted light follows the pointer over a faint 88px grid | None |
+| Magnetic buttons | gsap.quickTo | Footer CTAs lean toward the cursor, spring back on leave (fine pointers) | None |
 | Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
 
 Easing: `power3.out` / `expo.out` / `cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `expo.inOut` for hairlines drawing in, and `none` for scrubbed scroll.

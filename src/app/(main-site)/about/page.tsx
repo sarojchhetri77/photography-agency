@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { ParallaxFrame } from "@/components/animations/parallax";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { SplitReveal } from "@/components/animations/split-reveal";
-import { ContactCta } from "@/components/main-site/contact-cta";
 import { PageIntro } from "@/components/shared/page-intro";
 import { Photo } from "@/components/shared/photo";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
@@ -118,7 +117,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <ContactCta email={settings.contactEmail} responseTime={settings.responseTime} />
     </>
   );
 }

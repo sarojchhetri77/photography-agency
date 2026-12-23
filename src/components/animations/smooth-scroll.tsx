@@ -4,6 +4,13 @@ import Lenis from "lenis";
 import { useEffect } from "react";
 import { MOTION, ScrollTrigger, gsap } from "@/lib/gsap";
 
+let activeLenis: Lenis | null = null;
+
+/** The running Lenis instance, if smooth scrolling is on (null for reduced motion / before mount). */
+export function getLenis() {
+  return activeLenis;
+}
+
 const PREVENT_SELECTOR =
   '[data-lenis-prevent], [role="dialog"], [role="listbox"], [role="menu"], [data-radix-popper-content-wrapper]';
 
@@ -23,6 +30,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       prevent: (node) => node instanceof Element && node.closest(PREVENT_SELECTOR) !== null,
     });
 
+    activeLenis = lenis;
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
@@ -41,6 +49,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       observer.disconnect();
       gsap.ticker.remove(tick);
       lenis.destroy();
+      activeLenis = null;
     };
   }, []);
 

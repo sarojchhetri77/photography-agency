@@ -214,28 +214,3 @@ export function PackageColumns({ packages, detailed = false }: { packages: Weddi
     </Stagger>
   );
 }
-
-export function WeddingCta({ year, accepting }: { year: number; accepting: boolean }) {
-  return (
-    <section className="section-y border-t border-line text-center" aria-labelledby="wedding-cta-title">
-      <div className="shell">
-        <SplitReveal>
-          <h2 id="wedding-cta-title" className="mx-auto max-w-[14ch] font-display text-display-xl italic font-light">
-            Tell us about your day
-          </h2>
-        </SplitReveal>
-        <p className="mx-auto mt-8 max-w-md font-sans text-muted-foreground">
-          {accepting
-            ? `We're now booking weddings for ${year}. Dates go quickly in May to September.`
-            : "We're fully booked for now, but tell us your date: we keep a short waiting list."}
-        </p>
-        <Link
-          href="/weddings/enquire"
-          className="mt-10 inline-flex min-h-14 items-center bg-foreground px-10 font-sans text-sm text-background transition-colors duration-300 hover:bg-[var(--umber)]"
-        >
-          Begin your enquiry
-        </Link>
-      </div>
-    </section>
-  );
-}

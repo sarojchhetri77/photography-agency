@@ -7,7 +7,6 @@ import { Parallax } from "@/components/animations/parallax";
 import { ScrubImage } from "@/components/animations/scrub-image";
 import { SplitReveal } from "@/components/animations/split-reveal";
 import { Stagger } from "@/components/animations/stagger";
-import { ContactCta } from "@/components/main-site/contact-cta";
 import { ProcessTimeline } from "@/components/main-site/services/process-timeline";
 import { PageIntro } from "@/components/shared/page-intro";
 import { Photo } from "@/components/shared/photo";
@@ -200,7 +199,6 @@ export default async function ServicesPage() {
         </Stagger>
       </section>
 
-      <ContactCta email={settings.contactEmail} responseTime={settings.responseTime} />
     </>
   );
 }

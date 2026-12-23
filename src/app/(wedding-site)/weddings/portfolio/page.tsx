@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { StoryList } from "@/components/wedding-site/story-list";
 import { WeddingPageIntro } from "@/components/wedding-site/wedding-intro";
-import { WeddingCta } from "@/components/wedding-site/home/wedding-sections";
-import { settingsService } from "@/features/settings/settings.service";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { pageMetadata } from "@/lib/seo";
 
@@ -14,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function WeddingPortfolioPage() {
-  const [weddings, settings] = await Promise.all([weddingService.getAll(), settingsService.get()]);
+  const weddings = await weddingService.getAll();
 
   return (
     <>
@@ -23,7 +21,6 @@ export default async function WeddingPortfolioPage() {
         lead={<p>Every wedding here is told in order, from the quiet morning to the last dance.</p>}
       />
       <StoryList weddings={weddings} />
-      <WeddingCta year={settings.bookingYear} accepting={settings.acceptingBookings} />
     </>
   );
 }

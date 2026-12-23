@@ -7,8 +7,6 @@ import { SplitReveal } from "@/components/animations/split-reveal";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { LightboxGroup, LightboxTrigger } from "@/components/shared/lightbox";
 import { Photo, StockMark } from "@/components/shared/photo";
-import { WeddingCta } from "@/components/wedding-site/home/wedding-sections";
-import { settingsService } from "@/features/settings/settings.service";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { coupleNames, formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
@@ -38,7 +36,7 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
   const wedding = await weddingService.getBySlug(slug);
   if (!wedding) notFound();
 
-  const [all, settings] = await Promise.all([weddingService.getAll(), settingsService.get()]);
+  const all = await weddingService.getAll();
   const next = all[(all.findIndex((w) => w.id === wedding.id) + 1) % all.length]!;
   const indexById = new Map(wedding.gallery.map((image, index) => [image.id, index]));
   const names = coupleNames(wedding);
@@ -195,7 +193,6 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
         </Link>
       </nav>
 
-      <WeddingCta year={settings.bookingYear} accepting={settings.acceptingBookings} />
     </article>
   );
 }

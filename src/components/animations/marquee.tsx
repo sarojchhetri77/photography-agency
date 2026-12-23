@@ -9,16 +9,24 @@ interface MarqueeProps {
   className?: string;
   /** Seconds for one full loop at rest. */
   loop?: number;
+  /** Drift right instead of left at rest (useful for crossing bands). */
+  reverse?: boolean;
+  /**
+   * "display": huge serif type, alternate words outlined, diamond separators.
+   * "band": small letter-spaced capitals with ✦ separators, for ribbons.
+   */
+  variant?: "display" | "band";
 }
 
 /**
- * Large type that drifts sideways and reacts to scrolling: it speeds up with
- * scroll velocity, follows the scroll direction and leans slightly into the
- * motion, then eases back to a slow drift. Purely decorative (the same words
- * appear as real content elsewhere), so it is hidden from assistive tech.
- * Reduced motion: a static row.
+ * Type that drifts sideways and reacts to scrolling: it speeds up with scroll
+ * velocity, follows the scroll direction and leans slightly into the motion,
+ * then eases back to a slow drift. Runs only while on screen (checked with an
+ * IntersectionObserver, which also works inside sticky or pinned parents).
+ * Purely decorative, so it is hidden from assistive tech. Reduced motion: a
+ * static row.
  */
-export function Marquee({ items, className, loop = 38 }: MarqueeProps) {
+export function Marquee({ items, className, loop = 38, reverse = false, variant = "display" }: MarqueeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
@@ -27,26 +35,33 @@ export function Marquee({ items, className, loop = 38 }: MarqueeProps) {
       const mm = gsap.matchMedia();
       mm.add(MOTION.ok, () => {
         const el = track.current;
-        if (!el) return;
+        const root = ref.current;
+        if (!el || !root) return;
         const setX = gsap.quickSetter(el, "xPercent");
         const setSkew = gsap.quickSetter(el, "skewX", "deg");
+        const rest = reverse ? 1 : -1;
         const base = 50 / loop; // % of the doubled track per second
-        let position = 0;
-        let direction = -1;
+        const lean = variant === "display" ? 7 : 3;
+        let position = reverse ? -50 : 0;
+        let direction = rest;
         let boost = 0;
         let skew = 0;
         let visible = false;
 
-        const trigger = ScrollTrigger.create({
-          trigger: ref.current,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => (visible = self.isActive),
+        const observer = new IntersectionObserver(([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+        });
+        observer.observe(root);
+
+        // Page-level scroll velocity; no trigger element to mis-measure.
+        const velocityTracker = ScrollTrigger.create({
+          start: 0,
+          end: "max",
           onUpdate: (self) => {
-            direction = self.direction === 1 ? -1 : 1;
+            direction = self.direction === 1 ? rest : -rest;
             const velocity = self.getVelocity();
             boost = Math.min(Math.abs(velocity) / 120, 14);
-            skew = gsap.utils.clamp(-7, 7, velocity / -260);
+            skew = gsap.utils.clamp(-lean, lean, velocity / -260);
           },
         });
 
@@ -64,7 +79,8 @@ export function Marquee({ items, className, loop = 38 }: MarqueeProps) {
         gsap.ticker.add(tick);
         return () => {
           gsap.ticker.remove(tick);
-          trigger.kill();
+          observer.disconnect();
+          velocityTracker.kill();
         };
       });
     },
@@ -73,18 +89,31 @@ export function Marquee({ items, className, loop = 38 }: MarqueeProps) {
 
   const row = (copy: number) => (
     <div className="flex shrink-0 items-center" key={copy}>
-      {items.map((item, index) => (
-        <span key={`${copy}-${item}`} className="flex items-center">
-          <span className={cn("px-[0.35em]", index % 2 === 1 && "text-outline")}>{item}</span>
-          <span className="mx-[0.25em] inline-block size-[0.14em] rotate-45 bg-brand" />
-        </span>
-      ))}
+      {items.map((item, index) =>
+        variant === "display" ? (
+          <span key={`${copy}-${item}`} className="flex items-center">
+            <span className={cn("px-[0.35em]", index % 2 === 1 && "text-outline")}>{item}</span>
+            <span className="mx-[0.25em] inline-block size-[0.14em] rotate-45 bg-brand" />
+          </span>
+        ) : (
+          <span key={`${copy}-${item}`} className="flex items-center">
+            <span className="px-[1.6em]">{item}</span>
+            <span className="text-brand">✦</span>
+          </span>
+        ),
+      )}
     </div>
   );
 
   return (
     <div ref={ref} aria-hidden="true" className={cn("overflow-hidden select-none", className)}>
-      <div ref={track} className="flex w-max font-display leading-none whitespace-nowrap will-change-transform">
+      <div
+        ref={track}
+        className={cn(
+          "flex w-max whitespace-nowrap will-change-transform",
+          variant === "display" ? "font-display leading-none" : "font-sans uppercase tracking-[0.32em]",
+        )}
+      >
         {row(0)}
         {row(1)}
       </div>

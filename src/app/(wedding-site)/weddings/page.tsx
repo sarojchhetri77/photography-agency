@@ -9,12 +9,10 @@ import {
   PackagesPreview,
   Philosophy,
   PreWedding,
-  WeddingCta,
   WeddingIntro,
 } from "@/components/wedding-site/home/wedding-sections";
 import { siteConfig } from "@/config/site";
 import { packageService } from "@/features/packages/package.service";
-import { settingsService } from "@/features/settings/settings.service";
 import { testimonialService } from "@/features/testimonials/testimonial.service";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { coupleNames } from "@/lib/format";
@@ -32,13 +30,12 @@ export const metadata: Metadata = {
 };
 
 export default async function WeddingHomePage() {
-  const [all, featured, preWedding, testimonials, packages, settings] = await Promise.all([
+  const [all, featured, preWedding, testimonials, packages] = await Promise.all([
     weddingService.getAll(),
     weddingService.getFeatured(),
     weddingService.getPreWeddingImages(),
     testimonialService.getAll({ scope: "wedding" }),
     packageService.getAll(),
-    settingsService.get(),
   ]);
 
   const hero = featured[0]!;
@@ -79,7 +76,6 @@ export default async function WeddingHomePage() {
         </div>
       </section>
       <PackagesPreview packages={packages} />
-      <WeddingCta year={settings.bookingYear} accepting={settings.acceptingBookings} />
     </>
   );
 }

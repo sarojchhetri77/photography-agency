@@ -8,7 +8,6 @@ import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { ServicesList } from "@/components/main-site/home/services-list";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
-import { ContactCta } from "@/components/main-site/contact-cta";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
 import { siteConfig } from "@/config/site";
 import { portfolioService } from "@/features/portfolio/portfolio.service";
@@ -75,7 +74,6 @@ export default async function HomePage() {
         </div>
       </section>
       <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
-      <ContactCta email={settings.contactEmail} responseTime={settings.responseTime} />
     </>
   );
 }

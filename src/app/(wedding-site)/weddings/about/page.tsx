@@ -3,7 +3,7 @@ import { ParallaxFrame } from "@/components/animations/parallax";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { Photo } from "@/components/shared/photo";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
-import { Philosophy, WeddingCta } from "@/components/wedding-site/home/wedding-sections";
+import { Philosophy } from "@/components/wedding-site/home/wedding-sections";
 import { WeddingPageIntro } from "@/components/wedding-site/wedding-intro";
 import { settingsService } from "@/features/settings/settings.service";
 import { teamService } from "@/features/settings/team.service";
@@ -72,7 +72,6 @@ export default async function WeddingAboutPage() {
         </div>
       </section>
 
-      <WeddingCta year={settings.bookingYear} accepting={settings.acceptingBookings} />
     </>
   );
 }
