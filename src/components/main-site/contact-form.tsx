@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { Field, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/shared/forms/fields";
 import { siteConfig } from "@/config/site";
@@ -38,13 +38,17 @@ export function ContactForm({ initialService }: { initialService?: string }) {
     mode: "onTouched",
   });
 
+  // Move focus to the confirmation so screen readers announce it.
+  useEffect(() => {
+    if (submitted) resultRef.current?.focus();
+  }, [submitted]);
+
   async function onSubmit(values: GeneralEnquiryInput) {
     setRequestError(null);
     try {
       await enquiryService.create({ kind: "general", data: values });
       setSubmitted({ name: values.name.split(" ")[0] ?? values.name });
       reset(defaults);
-      requestAnimationFrame(() => resultRef.current?.focus());
     } catch (error) {
       setRequestError(error instanceof Error ? error.message : "Something went wrong. Try again in a moment.");
     }
