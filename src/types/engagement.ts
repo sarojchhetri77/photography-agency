@@ -7,6 +7,10 @@ export interface Testimonial {
   /** e.g. "Married at Villa Ombra, Lake Como" or "Creative director, Ardent Supply" */
   context: string;
   scope: TestimonialScope;
+  /** The portfolio project this quote is about, so its photographs can sit beside it. */
+  projectId?: string;
+  /** Featured quotes get the full pinned reading on the home page (up to three). */
+  featured?: boolean;
   published: boolean;
   createdAt: string;
 }

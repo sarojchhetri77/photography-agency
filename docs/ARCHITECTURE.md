@@ -86,7 +86,7 @@ src/
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
     main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
                                 home/viewfinder-hero.tsx is the camera-roll hero,
-                                home/kind-words.tsx the pinned testimonial reading;
+                                home/kind-words.tsx the pinned testimonial reading (featured quotes beside their project's photograph) and drifting cards for the rest;
                                 home/through-the-lens.tsx the pinned camera sequence; its camera
                                 prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts.
                                 home/camera-plate.tsx renders that camera shot for both
@@ -114,7 +114,7 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
+| `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), Instagram, CTA |
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
 | `/portfolio` | All categories and projects |

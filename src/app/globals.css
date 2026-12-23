@@ -211,6 +211,13 @@
   visibility: hidden !important;
 }
 
+/* Kind words: one half of a doubled card row slides past, then loops. */
+@keyframes kw-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 @keyframes hero-progress {
   from {
     transform: scaleX(0);

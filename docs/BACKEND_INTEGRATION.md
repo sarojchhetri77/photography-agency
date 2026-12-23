@@ -88,6 +88,7 @@ See `src/types/*.ts`. They are intentionally close to a relational schema:
 - `Wedding 1─* MediaAsset (ordered)`, `Wedding` has `coverImage`, optional `film`
 - `Enquiry` has a discriminated `kind: "general" | "wedding"` with per-kind fields
 - `Testimonial.scope: "agency" | "wedding"`
+- `Testimonial.projectId?` links a quote to its portfolio project (the home page shows that project's cover beside it); `Testimonial.featured?` marks the up-to-three quotes for the pinned reading on the home page
 - `SiteSettings` is a singleton
 
 IDs are strings (`proj_…`, `wed_…`) to match UUID/CUID backends.

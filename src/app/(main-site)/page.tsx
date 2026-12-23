@@ -57,6 +57,24 @@ export default async function HomePage() {
   const lens = projects.find((p) => p.slug === "the-quiet-hours" && p.status === "published") ?? featured[1];
   const makers = projects.find((p) => p.slug === "the-makers") ?? featured[1]!;
   const camera = stockCameraProp();
+  // Kind words: up to three featured quotes, each beside a photograph from its shoot; the rest drift past as cards.
+  const projectFor = (id?: string) => projects.find((p) => p.id === id && p.status === "published");
+  const featuredWords = testimonials
+    .filter((t) => t.featured)
+    .slice(0, 3)
+    .flatMap((t) => {
+      const project = projectFor(t.projectId);
+      if (!project) return [];
+      const category = categoryOf(project.categoryId);
+      return [
+        {
+          ...t,
+          image: project.coverImage,
+          project: { title: project.title, place: project.location, href: `/portfolio/${category?.slug ?? "editorial"}/${project.slug}` },
+        },
+      ];
+    });
+  const moreWords = testimonials.filter((t) => !featuredWords.some((f) => f.id === t.id));
   const promoImages = [weddings[1]!.gallery[1]!, weddings[0]!.coverImage, weddings[2]!.gallery[3]!] as const;
 
   return (
@@ -73,14 +91,7 @@ export default async function HomePage() {
         wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }}
         camera={lens ? camera : undefined}
       />
-      {lens ? (
-        <ThroughTheLens
-          image={lensFeature}
-          caption={lensFeature.caption!}
-          href="/portfolio"
-          camera={camera}
-        />
-      ) : null}
+      {lens ? <ThroughTheLens image={lensFeature} caption={lensFeature.caption!} href="/portfolio" camera={camera} /> : null}
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />
       <FeaturedProjects projects={featured} categories={categories} />
       <Marquee
@@ -90,7 +101,7 @@ export default async function HomePage() {
       <WeddingPromo images={[...promoImages]} />
       <ServicesList services={services} heading="How we can work together" />
       <AboutStudio team={team} city={settings.city} />
-      <KindWords testimonials={testimonials} />
+      <KindWords featured={featuredWords} more={moreWords} />
       <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
     </>
   );

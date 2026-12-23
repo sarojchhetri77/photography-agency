@@ -108,7 +108,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <section className="section-y-sm border-t border-line" aria-labelledby="about-testimonials-title">
+      <section id="kind-words" className="section-y-sm scroll-mt-20 border-t border-line" aria-labelledby="about-testimonials-title">
         <div className="shell grid gap-10 lg:grid-cols-12">
           <h2 id="about-testimonials-title" className="font-display text-display-sm text-muted-foreground lg:col-span-3">
             In their words
