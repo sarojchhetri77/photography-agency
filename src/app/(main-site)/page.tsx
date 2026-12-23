@@ -7,6 +7,7 @@ import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { ServicesList } from "@/components/main-site/home/services-list";
 import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
 import { ViewfinderHero } from "@/components/main-site/home/viewfinder-hero";
+import { lensFeature } from "@/data/mock/media";
 import { stockCameraProp } from "@/data/mock/stock";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
@@ -72,9 +73,9 @@ export default async function HomePage() {
       />
       {lens ? (
         <ThroughTheLens
-          image={lens.coverImage}
-          caption={`${lens.title}, ${lens.location}`}
-          href={`/portfolio/${categories.find((c) => c.id === lens.categoryId)?.slug ?? "editorial"}/${lens.slug}`}
+          image={lensFeature}
+          caption={lensFeature.caption!}
+          href="/portfolio"
           camera={camera}
         />
       ) : null}

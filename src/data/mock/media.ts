@@ -42,3 +42,14 @@ export function gallery(
     asset(`${prefix}_${String(index + 1).padStart(2, "0")}`, alt, tone ?? defaultTone, ratio),
   );
 }
+
+/** Real photograph for the home page's "Through the lens" print. */
+export const lensFeature: MediaAsset = {
+  id: "lens_mardi_himal",
+  src: "/images/main-site/mardi-himal-base-camp.jpg",
+  alt: "A trekker in sunglasses and a grey jacket beside the Mardi Himal Base Camp sign, prayer flags overhead",
+  width: 1800,
+  height: 2400,
+  tone: "stone",
+  caption: "Mardi Himal Base Camp, Nepal",
+};

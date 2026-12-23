@@ -10,6 +10,9 @@ The home page's "Through the lens" opening also uses a stock camera photo as a p
 update `lens` (centre of the front glass, as fractions of the image) and `glass` (glass
 radius, as a fraction of the width). If they're off, the push-in drifts away from the lens.
 
+The "Through the lens" print is a real photograph: `main-site/mardi-himal-base-camp.jpg`
+(`lensFeature` in `src/data/mock/media.ts`). Swap the file or that asset to change it.
+
 To use real work:
 
 1. Export web-sized JPG/WebP/AVIF files (long edge ~2400px, sRGB).
