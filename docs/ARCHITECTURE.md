@@ -87,7 +87,10 @@ src/
     main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
                                 home/viewfinder-hero.tsx is the camera-roll hero,
                                 home/through-the-lens.tsx the pinned camera sequence; its camera
-                                prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts)
+                                prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts.
+                                home/camera-plate.tsx renders that camera shot for both
+                                studio-intro.tsx, where it travels down the page, and
+                                through-the-lens.tsx, which takes it over when it pins)
     wedding-site/               wedding-only sections, header, footer
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema
@@ -110,7 +113,7 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: hero, intro, "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
+| `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
 | `/portfolio` | All categories and projects |

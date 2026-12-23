@@ -53,6 +53,7 @@ export default async function HomePage() {
 
   const lens = projects.find((p) => p.slug === "the-quiet-hours" && p.status === "published") ?? featured[1];
   const makers = projects.find((p) => p.slug === "the-makers") ?? featured[1]!;
+  const camera = stockCameraProp();
   const promoImages = [weddings[1]!.gallery[1]!, weddings[0]!.coverImage, weddings[2]!.gallery[3]!] as const;
 
   return (
@@ -64,13 +65,17 @@ export default async function HomePage() {
         primary={{ label: "See the work", href: "/portfolio" }}
         secondary={{ label: "start a project", href: "/contact" }}
       />
-      <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
+      <StudioIntro
+        tall={makers.gallery[0]!}
+        wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }}
+        camera={lens ? camera : undefined}
+      />
       {lens ? (
         <ThroughTheLens
           image={lens.coverImage}
           caption={`${lens.title}, ${lens.location}`}
           href={`/portfolio/${categories.find((c) => c.id === lens.categoryId)?.slug ?? "editorial"}/${lens.slug}`}
-          camera={stockCameraProp()}
+          camera={camera}
         />
       ) : null}
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />

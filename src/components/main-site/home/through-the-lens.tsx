@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { Photo } from "@/components/shared/photo";
+import { CameraPlate, type LensCamera } from "./camera-plate";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import type { MediaAsset } from "@/types/media";
 
@@ -18,7 +18,7 @@ interface ThroughTheLensProps {
    * radius as a fraction of the image width. Without it the sequence opens on
    * the bare iris.
    */
-  camera?: { src: string; lens: { x: number; y: number }; glass: number };
+  camera?: LensCamera;
 }
 
 const F_STOPS = ["16", "11", "8", "5.6", "4", "2.8"];
@@ -240,7 +240,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
   );
 
   return (
-    <section ref={ref} aria-labelledby="lens-title" className="relative overflow-hidden border-t border-line bg-background">
+    <section ref={ref} data-lens-section="" aria-labelledby="lens-title" className="relative overflow-hidden border-t border-line bg-background">
       <div data-lens-stage="" className="relative lg:h-[100svh]">
         <div className="shell grid items-center gap-12 py-24 sm:py-32 lg:h-full lg:grid-cols-12 lg:py-0">
           <figure className="mx-auto w-full max-w-md px-3 sm:px-0 lg:col-span-5 lg:col-start-2 lg:w-[min(100%,calc((100svh-13rem)*0.8))] lg:max-w-none">
@@ -286,30 +286,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
         {/* Opening shot: a real camera, lens-on. The push-in is scaled about the lens centre. */}
         {camera ? (
           <div data-lens-camera="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 hidden lg:block z-[25] overflow-hidden bg-background">
-            <div
-              data-lens-camera-zoom=""
-              className="absolute top-1/2 left-1/2 aspect-[3/2] w-[max(88vw,132svh)] will-change-transform"
-              style={{
-                translate: `${-camera.lens.x * 100}% ${-camera.lens.y * 100}%`,
-                transformOrigin: `${camera.lens.x * 100}% ${camera.lens.y * 100}%`,
-              }}
-            >
-              {/* Decoded up front (sync + decode()) so Chrome never paints it in
-                  half-decoded tiles as it scrolls in; 2048px is plenty under the falloff. */}
-              <Image
-                src={camera.src}
-                alt=""
-                fill
-                sizes="1024px"
-                decoding="sync"
-                onLoad={(event) => void event.currentTarget.decode().catch(() => {})}
-                className="object-cover"
-              />
-            </div>
-            {/* exposure: darken with a flat layer instead of a filter on the scaled image */}
-            <div className="absolute inset-0 bg-black/40" />
-            {/* studio falloff into the page */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_50%_at_50%_50%,transparent_24%,var(--background)_100%)]" />
+            <CameraPlate camera={camera} />
           </div>
         ) : null}
 

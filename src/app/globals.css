@@ -205,6 +205,12 @@
 }
 
 /* Viewfinder hero: contact-strip progress and the slow drift on the live frame. */
+/* The studio intro's camera is still travelling down to "Through the lens":
+   keep that section's own camera (and blade lines) hidden until the handoff. */
+[data-camera-arriving] :is([data-lens-camera], [data-lens-blades]) {
+  visibility: hidden !important;
+}
+
 @keyframes hero-progress {
   from {
     transform: scaleX(0);
