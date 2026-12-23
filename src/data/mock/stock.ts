@@ -170,6 +170,21 @@ const FIXED: Record<string, string> = {
 
 const ENABLED = process.env.NEXT_PUBLIC_STOCK_PHOTOS !== "off";
 
+/**
+ * Decorative prop for the home page's "Through the lens" opening: a Canon
+ * photographed lens-on against a plain backdrop. `lens` is the centre of the
+ * front glass (fractions of the image), `glass` its radius (fraction of width),
+ * measured on the 3:2 frame this returns. Temporary like the rest.
+ */
+export function stockCameraProp() {
+  if (!ENABLED) return undefined;
+  return {
+    src: url("1500634245200-e5245c7574ef", 2400, 1600),
+    lens: { x: 0.504, y: 0.553 }, // circle fit to the rim against the tabletop
+    glass: 0.075,
+  };
+}
+
 function hash(value: string) {
   let h = 0;
   for (let i = 0; i < value.length; i++) h = (h * 31 + value.charCodeAt(i)) >>> 0;

@@ -5,6 +5,11 @@ No real photographs have been supplied yet. For the preview, assets borrow free
 site and must be replaced before launch. With `NEXT_PUBLIC_STOCK_PHOTOS=off`, images render
 as labelled placeholders (`src/components/shared/image-placeholder.tsx`).
 
+The home page's "Through the lens" opening also uses a stock camera photo as a prop
+(`stockCameraProp()`). To swap it, shoot a camera lens-on against a plain backdrop, then
+update `lens` (centre of the front glass, as fractions of the image) and `glass` (glass
+radius, as a fraction of the width). If they're off, the push-in drifts away from the lens.
+
 To use real work:
 
 1. Export web-sized JPG/WebP/AVIF files (long edge ~2400px, sRGB).

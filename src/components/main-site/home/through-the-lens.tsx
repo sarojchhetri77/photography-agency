@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRef } from "react";
 import { Photo } from "@/components/shared/photo";
@@ -11,6 +12,13 @@ interface ThroughTheLensProps {
   /** e.g. "The Quiet Hours, Porto" */
   caption: string;
   href: string;
+  /**
+   * Optional camera prop for the opening shot, photographed lens-on. `lens` is
+   * the centre of the front glass as fractions of the image, and `glass` its
+   * radius as a fraction of the image width. Without it the sequence opens on
+   * the bare iris.
+   */
+  camera?: { src: string; lens: { x: number; y: number }; glass: number };
 }
 
 const F_STOPS = ["16", "11", "8", "5.6", "4", "2.8"];
@@ -22,7 +30,9 @@ const BLADES = 8;
 /**
  * "Through the lens": a scroll-driven camera sequence (desktop, motion allowed).
  *
- *   1. The section pins; an eight-blade aperture iris opens on the scene while
+ *   0. The section pins on a real camera, lens-on, lit like a studio backdrop.
+ *      Scrolling pushes into the lens until the dark glass fills the screen.
+ *   1. Inside the lens, an eight-blade aperture iris opens on the scene while
  *      the f-number readout steps from f/16 to f/2.8.
  *   2. A viewfinder HUD draws in: corner marks, thirds grid, focus box,
  *      exposure scale, distance scale, frame counter.
@@ -35,7 +45,7 @@ const BLADES = 8;
  * reduced motion and no-JS get a composed, static section. The animation runs
  * from a computed full-bleed state back to that layout (FLIP).
  */
-export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
+export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensProps) {
   const ref = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -54,6 +64,9 @@ export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
         const focusBox = q("[data-hud-focus]")[0] as HTMLElement;
         const needle = q("[data-hud-needle]")[0] as HTMLElement;
         const distance = q("[data-hud-distance]")[0] as HTMLElement;
+        const zoom = q("[data-lens-camera-zoom]")[0] as HTMLElement | undefined;
+        // Seconds of timeline given to the push into the camera's lens.
+        const T0 = zoom && camera ? 1.8 : 0;
 
         // Geometry of the print inside the stage (offsets ignore transforms).
         const geo = { sw: 0, sh: 0, bw: 0, bh: 0, x: 0, y: 0, scale: 1 };
@@ -127,7 +140,7 @@ export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: "+=280%",
+            end: T0 ? "+=340%" : "+=280%",
             pin: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
@@ -139,26 +152,39 @@ export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
         });
 
         // Start state: full-bleed, closed iris, soft and zoomed.
-        tl.set(q("[data-lens-copy] > *, [data-lens-caption]"), { autoAlpha: 0, y: 40 }, 0)
-          .fromTo(inner, { scale: 1.18 }, { scale: 1.04, duration: 5 }, 0)
+        tl.set(q("[data-lens-copy] > *, [data-lens-caption]"), { autoAlpha: 0, y: 40 }, 0);
+
+        // 0. Into the camera: push towards the front glass, accelerating.
+        if (zoom && camera) {
+          // Scale about the lens centre until the glass covers the stage diagonal.
+          const fill = () => (Math.hypot(geo.sw, geo.sh) / 2 / (camera.glass * zoom.offsetWidth)) * 1.2;
+          tl.fromTo(q("[data-lens-camera]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5 }, T0 - 0.5).fromTo(
+            zoom,
+            { scale: 1 },
+            { scale: fill, duration: T0, ease: "power2.in" },
+            0,
+          );
+        }
+
+        tl.fromTo(q("[data-lens-intro]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6 }, T0 ? 0.1 : 0.4)
           // 1. Iris
-          .fromTo(q("[data-lens-intro]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.8 }, 0.4)
-          .fromTo(q("[data-lens-blades]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, 2.4)
-          .fromTo(iris, { open: 0, turn: 0 }, { open: 1, turn: Math.PI / 3, duration: 2.6, ease: "power1.inOut", onUpdate: drawIris }, 0.2)
+          .fromTo(inner, { scale: 1.18 }, { scale: 1.04, duration: 5 }, T0)
+          .fromTo(q("[data-lens-blades]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, T0 + 2.4)
+          .fromTo(iris, { open: 0, turn: 0 }, { open: 1, turn: Math.PI / 3, duration: 2.6, ease: "power1.inOut", onUpdate: drawIris }, T0 + 0.2)
           // 2. HUD
-          .fromTo(q("[data-hud]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 1.9)
-          .fromTo(q("[data-hud-corner]"), { scale: 1.25 }, { scale: 1, duration: 0.8, ease: "power2.out" }, 1.9)
+          .fromTo(q("[data-hud]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, T0 + 1.9)
+          .fromTo(q("[data-hud-corner]"), { scale: 1.25 }, { scale: 1, duration: 0.8, ease: "power2.out" }, T0 + 1.9)
           // 3. Focus pull
-          .fromTo(focus, { value: 0 }, { value: 1, duration: 1.8, ease: "power2.inOut", onUpdate: drawFocus }, 2.9)
-          .fromTo(focusBox, { scale: 1.3 }, { scale: 1, duration: 1.8, ease: "power2.inOut" }, 2.9)
+          .fromTo(focus, { value: 0 }, { value: 1, duration: 1.8, ease: "power2.inOut", onUpdate: drawFocus }, T0 + 2.9)
+          .fromTo(focusBox, { scale: 1.3 }, { scale: 1, duration: 1.8, ease: "power2.inOut" }, T0 + 2.9)
           // 4. Shutter
-          .addLabel("shutter", 5)
+          .addLabel("shutter", T0 + 5)
           .to(q("[data-shutter]"), { scaleY: 1, duration: 0.22, ease: "power2.in" }, "shutter")
           .to(q("[data-shutter]"), { scaleY: 0, duration: 0.3, ease: "power2.out" }, "shutter+=0.24")
           .fromTo(q("[data-flash]"), { autoAlpha: 0 }, { autoAlpha: 0.75, duration: 0.05 }, "shutter+=0.22")
           .to(q("[data-flash]"), { autoAlpha: 0, duration: 0.5 }, "shutter+=0.27")
           // 5. Into a print
-          .to(q("[data-hud]"), { autoAlpha: 0, duration: 0.5 }, 6)
+          .to(q("[data-hud]"), { autoAlpha: 0, duration: 0.5 }, T0 + 6)
           .fromTo(
             photo,
             {
@@ -179,10 +205,10 @@ export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
               duration: 2.2,
               ease: "power3.inOut",
             },
-            6.1,
+            T0 + 6.1,
           )
-          .to(q("[data-lens-copy] > *"), { autoAlpha: 1, y: 0, stagger: 0.18, duration: 0.8, ease: "power2.out" }, 7.2)
-          .to(q("[data-lens-caption]"), { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, 7.8)
+          .to(q("[data-lens-copy] > *"), { autoAlpha: 1, y: 0, stagger: 0.18, duration: 0.8, ease: "power2.out" }, T0 + 7.2)
+          .to(q("[data-lens-caption]"), { autoAlpha: 1, y: 0, duration: 0.6, ease: "power2.out" }, T0 + 7.8)
           .to({}, { duration: 1.2 }); // hold before unpinning
 
         // Frame counter: one exposure once the shutter has fired.
@@ -248,9 +274,28 @@ export function ThroughTheLens({ image, caption, href }: ThroughTheLensProps) {
           <path fill="none" stroke="rgb(238 230 216 / 0.14)" strokeWidth="1" />
         </svg>
 
-        {/* Intro label inside the closed iris */}
-        <div data-lens-intro="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 z-20 grid place-items-center">
-          <p className="translate-y-24 font-sans text-xs tracking-[0.4em] text-muted-foreground uppercase">Through the lens</p>
+        {/* Opening shot: a real camera, lens-on. The push-in is scaled about the lens centre. */}
+        {camera ? (
+          <div data-lens-camera="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 hidden lg:block z-[25] overflow-hidden bg-background">
+            <div
+              data-lens-camera-zoom=""
+              className="absolute top-1/2 left-1/2 aspect-[3/2] w-[max(88vw,132svh)] will-change-transform"
+              style={{
+                translate: `${-camera.lens.x * 100}% ${-camera.lens.y * 100}%`,
+                transformOrigin: `${camera.lens.x * 100}% ${camera.lens.y * 100}%`,
+              }}
+            >
+              <Image src={camera.src} alt="" fill sizes="100vw" className="object-cover brightness-[0.6] contrast-[1.1]" />
+            </div>
+            {/* studio falloff into the page */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_50%_at_50%_50%,transparent_24%,var(--background)_100%)]" />
+          </div>
+        ) : null}
+
+        {/* Intro label */}
+        <div data-lens-intro="" aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 bottom-[9%] z-[26] text-center">
+          <p className="font-sans text-xs tracking-[0.4em] text-muted-foreground uppercase">Through the lens</p>
+          <p className="mt-3 font-sans text-[11px] tracking-[0.2em] text-muted-foreground/60 uppercase">Scroll to look closer</p>
         </div>
 
         <ViewfinderHud />

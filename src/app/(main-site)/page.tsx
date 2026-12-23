@@ -7,6 +7,7 @@ import { FeaturedProjects } from "@/components/main-site/home/featured-projects"
 import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { ServicesList } from "@/components/main-site/home/services-list";
 import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
+import { stockCameraProp } from "@/data/mock/stock";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
@@ -63,6 +64,7 @@ export default async function HomePage() {
           image={lens.coverImage}
           caption={`${lens.title}, ${lens.location}`}
           href={`/portfolio/${categories.find((c) => c.id === lens.categoryId)?.slug ?? "editorial"}/${lens.slug}`}
+          camera={stockCameraProp()}
         />
       ) : null}
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />
