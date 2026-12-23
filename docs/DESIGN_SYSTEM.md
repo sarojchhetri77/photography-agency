@@ -22,7 +22,7 @@ workspace that borrows the brand's type and accent.
    advances with reduced motion.
 5. **Typeset, don't decorate.** Headlines are set in one style and colour. No single
    accent word in italic or brand colour, no dot-and-tracked-caps eyebrows, no pill
-   buttons with sliding arrows. Character comes from size, measure, indents and line breaks.
+   buttons with sliding arrows. Character comes from size, measure and line breaks.
 6. **Honest placeholders.** Missing photography renders as labelled tonal frames,
    never as stock images presented as client work.
 

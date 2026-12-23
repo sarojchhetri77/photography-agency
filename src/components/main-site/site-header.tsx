@@ -99,7 +99,7 @@ export function SiteHeader({ email }: { email: string }) {
                             href={item.href}
                             onClick={() => setMenuOpen(false)}
                             aria-current={isActive(pathname, item.href) ? "page" : undefined}
-                            className="block py-1.5 font-display text-[clamp(2.25rem,9vw,3.5rem)] leading-tight aria-[current=page]:italic aria-[current=page]:text-brand"
+                            className="block py-1.5 font-display text-[clamp(2.25rem,9vw,3.5rem)] leading-tight text-foreground/55 transition-colors hover:text-foreground aria-[current=page]:text-foreground"
                           >
                             {item.label}
                           </Link>

@@ -18,7 +18,7 @@ export interface HeroFrame {
 
 interface ViewfinderHeroProps {
   frames: HeroFrame[];
-  /** Two lines; the second is set with an editorial indent. */
+  /** Two lines, set flush left. */
   lines: [string, string];
   intro: string;
   primary: { label: string; href: string };
@@ -126,7 +126,10 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
         intro
           .to(viewfinder, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.7, ease: "expo.inOut" }, 0)
           .to(zoom, { scale: 1, duration: 2.4, ease: "expo.out" }, 0.25);
-        if (split) intro.to(split.lines, { yPercent: 0, duration: 1.2, stagger: 0.1, ease: "expo.out" }, 0.45);
+        if (split) {
+          // Unwrap the line masks once they've risen, or they clip descenders ("y").
+          intro.to(split.lines, { yPercent: 0, duration: 1.2, stagger: 0.1, ease: "expo.out", onComplete: () => split.revert() }, 0.45);
+        }
         intro
           .to("[data-hero-meta]", { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.08, ease: "power3.out" }, 0.95)
           .to("[data-hero-hud]", { autoAlpha: 1, duration: 0.6 }, 1.35)
@@ -155,9 +158,9 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
       <div className="shell grid gap-10 pt-24 pb-10 sm:pt-28 lg:h-full lg:grid-cols-12 lg:gap-8 lg:pt-28 lg:pb-8">
         {/* ——— Copy ——— */}
         <div data-hero-copy="" className="flex flex-col justify-end lg:col-span-5 lg:pb-16">
-          <h1 id="hero-title" data-hero-await="" className="font-display text-[clamp(3rem,6.2vw,7rem)] leading-[0.92] tracking-[-0.03em]">
+          <h1 id="hero-title" data-hero-await="" className="font-display text-[clamp(3rem,6.2vw,7rem)] leading-[1.02] tracking-[-0.03em]">
             <span className="block">{lines[0]}</span>
-            <span className="block pl-[1.2em]">{lines[1]}</span>
+            <span className="block">{lines[1]}</span>
           </h1>
           <p data-hero-meta="" data-hero-await="" className="mt-8 max-w-md font-sans text-base leading-relaxed text-[#e6ddcf]/75 sm:text-lg">
             {intro}

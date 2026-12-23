@@ -11,9 +11,10 @@ interface CategoryIndexProps {
 }
 
 /**
- * Typographic index of disciplines. On fine pointers a preview photograph
- * follows the cursor (and appears on keyboard focus); on touch each row carries
- * its own thumbnail.
+ * Typographic index of disciplines, numbered like frames on a contact sheet.
+ * Hover or focus pulls focus: the other rows dim back and the active one stays
+ * sharp. On fine pointers a preview photograph follows the cursor (and appears
+ * on keyboard focus); on touch each row carries its own thumbnail.
  */
 export function CategoryIndex({ categories }: CategoryIndexProps) {
   const reduce = useReducedMotion();
@@ -54,7 +55,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
           </Link>
         </div>
 
-        <ul ref={listRef} className="relative" onPointerMove={onPointerMove} onPointerLeave={() => setActive(null)}>
+        <ul ref={listRef} className="group/list relative" onPointerMove={onPointerMove} onPointerLeave={() => setActive(null)}>
           {categories.map((category, index) => {
             const href = category.externalHref ?? `/portfolio/${category.slug}`;
             return (
@@ -72,8 +73,13 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                     label="none"
                     className="row-span-2 w-[4.5rem] sm:hidden"
                   />
-                  <span className="font-display text-[clamp(2rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em] transition-[color,transform] duration-500 ease-cinema group-hover/cat:translate-x-3 group-hover/cat:italic group-hover/cat:text-brand group-focus-visible/cat:italic">
-                    {category.name}
+                  <span className="flex items-start gap-3 transition-[opacity,transform] duration-500 ease-cinema group-focus-within/list:opacity-30 group-hover/list:opacity-30 group-hover/cat:translate-x-2 group-hover/cat:opacity-100! group-focus-visible/cat:translate-x-2 group-focus-visible/cat:opacity-100! sm:gap-5">
+                    <span className="mt-[0.35em] font-sans text-xs text-muted-foreground tabular-nums sm:mt-[0.6em]">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span className="font-display text-[clamp(2rem,6vw,5.5rem)] leading-[0.95] tracking-[-0.02em]">
+                      {category.name}
+                    </span>
                   </span>
                   <span className="font-sans text-sm text-pretty text-muted-foreground sm:max-w-sm sm:text-right">
                     {category.summary}
