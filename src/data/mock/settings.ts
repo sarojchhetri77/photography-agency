@@ -34,4 +34,8 @@ export const mockInstagramPosts: MediaAsset[] = gallery("ig", "stone", [
   ["Lens and notebook on a café table", "portrait", "ember"],
   ["Wedding detail: rings on a linen napkin", "square", "gold"],
   ["Night drive back from a shoot", "portrait", "sea"],
+  ["Grease-pencil selects on a contact sheet", "portrait", "linen"],
+  ["Assistant holding a reflector on a rooftop", "square", "dusk"],
+  ["Morning light across a hotel corridor", "portrait", "sage"],
+  ["Film canisters lined up on a windowsill", "square"],
 ]);
