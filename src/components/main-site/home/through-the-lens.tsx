@@ -294,8 +294,20 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
                 transformOrigin: `${camera.lens.x * 100}% ${camera.lens.y * 100}%`,
               }}
             >
-              <Image src={camera.src} alt="" fill sizes="100vw" className="object-cover brightness-[0.6] contrast-[1.1]" />
+              {/* Decoded up front (sync + decode()) so Chrome never paints it in
+                  half-decoded tiles as it scrolls in; 2048px is plenty under the falloff. */}
+              <Image
+                src={camera.src}
+                alt=""
+                fill
+                sizes="1024px"
+                decoding="sync"
+                onLoad={(event) => void event.currentTarget.decode().catch(() => {})}
+                className="object-cover"
+              />
             </div>
+            {/* exposure: darken with a flat layer instead of a filter on the scaled image */}
+            <div className="absolute inset-0 bg-black/40" />
             {/* studio falloff into the page */}
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_42%_50%_at_50%_50%,transparent_24%,var(--background)_100%)]" />
           </div>
