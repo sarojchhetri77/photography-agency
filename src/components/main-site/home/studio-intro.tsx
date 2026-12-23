@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRef } from "react";
 import { Parallax } from "@/components/animations/parallax";
 import { Photo } from "@/components/shared/photo";
-import { MOTION, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
+import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+import { focusLines } from "@/lib/scroll-focus";
 import type { MediaAsset } from "@/types/media";
 import { CameraPlate, type LensCamera } from "./camera-plate";
 
@@ -42,24 +43,7 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
 
       mm.add(MOTION.ok, () => {
         const text = q("[data-intro-text]")[0] as HTMLElement;
-        const split = SplitText.create(text, {
-          type: "lines",
-          autoSplit: true,
-          onSplit(self) {
-            return gsap.fromTo(
-              self.lines,
-              { opacity: 0.16, filter: "blur(5px)", yPercent: 14 },
-              {
-                opacity: 1,
-                filter: "blur(0px)",
-                yPercent: 0,
-                ease: "none",
-                stagger: 0.35,
-                scrollTrigger: { trigger: text, start: "top 82%", end: "bottom 46%", scrub: true },
-              },
-            );
-          },
-        });
+        const revertLines = focusLines(text);
 
         const frame = q("[data-intro-wide]")[0] as HTMLElement;
         const photo = frame.querySelector<HTMLElement>("[data-photo] > img");
@@ -81,7 +65,7 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
           { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.12, scrollTrigger: { trigger: text, start: "bottom 80%", once: true } },
         );
 
-        return () => split.revert();
+        return revertLines;
       });
 
       mm.add(MOTION.desktop, () => {

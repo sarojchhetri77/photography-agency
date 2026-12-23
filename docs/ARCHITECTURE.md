@@ -185,6 +185,9 @@ UI component ──▶ feature service ──▶ data/mock (today)
   prerender under Cache Components.
 - GSAP is registered once in `lib/gsap.ts`; components use `useGSAP` with a scope ref
   so animations are cleaned up automatically.
+- The home page's "focus pull" scroll language (text sharpening from blur as it
+  crosses the viewport, hairlines drawing in) lives in `lib/scroll-focus.ts`
+  (`focusLines`, `focusGroup`, `drawRule`), so every section that uses it moves the same way.
 - Every scroll effect is wrapped in `gsap.matchMedia()` with
   `(prefers-reduced-motion: no-preference)`; heavy effects (pinning, horizontal
   scroll, 3D) also require `(min-width: 1024px)`. Mobile gets native scrolling with
