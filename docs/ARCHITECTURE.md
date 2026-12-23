@@ -205,6 +205,11 @@ UI component ──▶ feature service ──▶ data/mock (today)
   the timeline animates *from* a measured start (for example, "Through the lens"
   scales the print to cover the stage, then returns it to the layout). Phones,
   reduced motion and no-JS simply see the resting layout.
+- A pinned element is moved by GSAP into a `.pin-spacer`. Next keeps visited routes
+  alive in React `<Activity>` and inserts a sibling route before a route's first DOM node,
+  so **a route's first DOM node must never be pinned** (React would throw "insertBefore:
+  not a child of this node"). The home page wraps its sections in a plain `<div>` for
+  this; pin inner elements, never the outermost node of a page.
 
 ## Images
 

@@ -78,8 +78,11 @@ export default async function HomePage() {
   const moreWords = testimonials.filter((t) => !featuredWords.some((f) => f.id === t.id));
   const promoImages = [weddings[1]!.gallery[1]!, weddings[0]!.coverImage, weddings[2]!.gallery[3]!] as const;
 
+  // A plain wrapper as the route's first DOM node. The hero pins, and GSAP moves a pinned element into a
+  // .pin-spacer; Next keeps visited routes alive (React Activity) and inserts a sibling route before this
+  // one's first node, so that node must be one GSAP never moves, or React throws "insertBefore … not a child".
   return (
-    <>
+    <div>
       <ViewfinderHero
         frames={heroFrames}
         lines={["Every frame", "is a scene."]}
@@ -105,6 +108,6 @@ export default async function HomePage() {
       <AboutStudio team={team} city={settings.city} />
       <KindWords featured={featuredWords} more={moreWords} />
       <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
-    </>
+    </div>
   );
 }
