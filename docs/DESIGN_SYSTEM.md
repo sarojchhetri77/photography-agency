@@ -4,7 +4,7 @@ Two public identities share one family resemblance: **cinema at night** for the
 agency, **the same light at golden hour** for weddings. The admin is a quiet
 workspace that borrows the brand's type and accent.
 
-> Brand names (Atelier Vesper / Vesper Weddings), contact details and all imagery
+> Brand names (Saki Creatives / Saki Weddings), contact details and all imagery
 > are placeholders. Change them in `src/config/site.ts` and `public/images/`.
 
 ## Principles

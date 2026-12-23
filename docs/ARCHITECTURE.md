@@ -7,8 +7,8 @@ This repository holds **three frontend experiences in one Next.js project**:
 
 | Experience | URL prefix | Route group | Theme (`<html data-site>`) |
 | --- | --- | --- | --- |
-| Photography agency (Atelier Vesper) | `/` | `src/app/(main-site)` | `main` (dark, cinematic) |
-| Wedding photography (Vesper Weddings) | `/weddings` | `src/app/(wedding-site)` | `wedding` (warm ivory) |
+| Photography agency (Saki Creatives) | `/` | `src/app/(main-site)` | `main` (dark, cinematic) |
+| Wedding photography (Saki Weddings) | `/weddings` | `src/app/(wedding-site)` | `wedding` (warm ivory) |
 | Admin dashboard (mock data) | `/admin` | `src/app/(admin)` | `admin` (light workspace) |
 
 This is a **frontend-only phase**. There is no database, API, authentication or
@@ -149,7 +149,7 @@ UI component ──▶ feature service ──▶ data/mock (today)
   module state: shared module state on a server would leak between requests.
   The caller (admin context or form) holds the result in local state.
 - **Public enquiry forms** call `enquiryService.create()`. Mock mode validates,
-  waits, and copies the submission into `localStorage` (`vesper.demo.enquiries`) so it
+  waits, and copies the submission into `localStorage` (`saki.demo.enquiries`) so it
   can be loaded into the admin inbox from the same browser. The UI says plainly
   that nothing was sent.
 - **Admin state** is `AdminDataProvider` (`components/admin/admin-data-provider.tsx`),

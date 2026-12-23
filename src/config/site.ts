@@ -16,21 +16,21 @@ export const siteConfig = {
   demoMode: true,
 
   agency: {
-    name: "Atelier Vesper",
-    shortName: "Vesper",
+    name: "Saki Creatives",
+    shortName: "Saki",
     description:
-      "Atelier Vesper is a photography studio for editorial, portrait, brand and interior work, with photographs made to carry the weight of a film still.",
+      "Saki Creatives is a photography studio for editorial, portrait, brand and interior work, with photographs made to carry the weight of a film still.",
   },
 
   wedding: {
-    name: "Vesper Weddings",
+    name: "Saki Weddings",
     basePath: "/weddings",
     description:
-      "Vesper Weddings photographs weddings and pre-wedding stories across Europe and beyond, quietly, honestly and with a filmmaker's eye.",
+      "Saki Weddings photographs weddings and pre-wedding stories across Europe and beyond, quietly, honestly and with a filmmaker's eye.",
   },
 
   admin: {
-    name: "Vesper Studio Admin",
+    name: "Saki Creatives Admin",
   },
 } as const;
 

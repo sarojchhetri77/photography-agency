@@ -22,9 +22,9 @@ export default function GlobalNotFound() {
             The page you were looking for has moved or never existed. Check the address, or carry on from one of these.
           </p>
           <nav aria-label="Recovery" className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-sm">
-            <Link href="/" className="link-underline text-brand">Atelier Vesper home</Link>
+            <Link href="/" className="link-underline text-brand">Saki Creatives home</Link>
             <Link href="/portfolio" className="link-underline">Portfolio</Link>
-            <Link href="/weddings" className="link-underline">Vesper Weddings</Link>
+            <Link href="/weddings" className="link-underline">Saki Weddings</Link>
             <Link href="/contact" className="link-underline">Contact</Link>
           </nav>
         </main>

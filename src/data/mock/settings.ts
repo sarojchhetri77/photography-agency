@@ -7,17 +7,17 @@ import { gallery } from "./media";
  * are reserved for documentation and reach nobody.
  */
 export const mockSettings: SiteSettings = {
-  agencyName: "Atelier Vesper",
-  weddingName: "Vesper Weddings",
+  agencyName: "Saki Creatives",
+  weddingName: "Saki Weddings",
   tagline: "Photographs with the weight of a film still.",
-  contactEmail: "studio@ateliervesper.example",
+  contactEmail: "studio@sakicreatives.example",
   phone: "+351 555 014 229",
   studioAddress: "Rua das Flores 28, 2nd floor",
   city: "Lisbon",
-  instagramHandle: "@ateliervesper",
+  instagramHandle: "@sakicreatives",
   instagramUrl: "https://www.instagram.com/",
   responseTime: "within two working days",
-  seoTitle: "Atelier Vesper, photography studio",
+  seoTitle: "Saki Creatives, photography studio",
   seoDescription:
     "Editorial, portrait, brand, event and interior photography from a studio in Lisbon, working worldwide.",
   acceptingBookings: true,

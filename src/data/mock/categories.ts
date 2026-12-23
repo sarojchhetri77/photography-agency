@@ -58,7 +58,7 @@ export const mockCategories: Category[] = [
     slug: "weddings",
     name: "Weddings",
     summary: "Our wedding work has a home of its own.",
-    description: "Wedding stories, pre-wedding sessions and films live on Vesper Weddings.",
+    description: "Wedding stories, pre-wedding sessions and films live on Saki Weddings.",
     coverImage: asset("cat_weddings_cover", "Couple walking away through an olive grove, the veil caught by the wind", "gold", "portrait"),
     order: 6,
     externalHref: "/weddings",

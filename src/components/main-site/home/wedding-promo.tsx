@@ -41,14 +41,14 @@ export function WeddingPromo({ images }: { images: [MediaAsset, MediaAsset, Medi
             Weddings have a home of their own
           </h2>
           <p className="mt-8 max-w-md font-sans text-lg leading-relaxed text-[#5a4636]">
-            Vesper Weddings is where our wedding stories, pre-wedding sessions and films live. The same eye, at a gentler
+            Saki Weddings is where our wedding stories, pre-wedding sessions and films live. The same eye, at a gentler
             pace, for couples marrying across Europe and further afield.
           </p>
           <Link
             href="/weddings"
             className="mt-10 inline-flex min-h-12 items-center border border-[#3a2c22] px-7 font-sans text-sm transition-colors duration-300 hover:bg-[#3a2c22] hover:text-[#f5efe4]"
           >
-            Visit Vesper Weddings
+            Visit Saki Weddings
           </Link>
         </div>
 

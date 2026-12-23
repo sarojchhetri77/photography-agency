@@ -14,7 +14,7 @@ export async function SiteFooter() {
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <p className="font-display text-display-md">
-              Atelier <span className="italic">Vesper</span>
+              Saki <span className="italic">Creatives</span>
             </p>
             <p className="mt-5 max-w-sm text-muted-foreground">{settings.tagline}</p>
           </div>

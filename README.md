@@ -1,4 +1,4 @@
-# Atelier Vesper: photography agency, wedding site & admin (frontend)
+# Saki Creatives: photography agency, wedding site & admin (frontend)
 
 One Next.js 16 project containing three frontend experiences:
 

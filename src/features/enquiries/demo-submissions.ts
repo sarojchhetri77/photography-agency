@@ -7,8 +7,8 @@ import type { Enquiry } from "@/types/engagement";
  * BACKEND: delete this module when enquiries are stored server-side.
  */
 
-const KEY = "vesper.demo.enquiries.v1";
-const EVENT = "vesper:demo-enquiries";
+const KEY = "saki.demo.enquiries.v1";
+const EVENT = "saki:demo-enquiries";
 const EMPTY: Enquiry[] = [];
 
 let cache: { raw: string | null; value: Enquiry[] } = { raw: null, value: EMPTY };

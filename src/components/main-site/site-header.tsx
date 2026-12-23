@@ -42,7 +42,7 @@ export function SiteHeader({ email }: { email: string }) {
       ) : null}
       <div className="shell relative flex h-16 items-center justify-between sm:h-20">
         <Link href="/" className="font-display text-xl tracking-tight sm:text-[1.4rem]" aria-label={`${siteConfig.agency.name}, home`}>
-          Atelier <span className="italic">Vesper</span>
+          Saki <span className="italic">Creatives</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-9 lg:flex">
@@ -83,7 +83,7 @@ export function SiteHeader({ email }: { email: string }) {
                     <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
                     <div className="shell flex h-16 items-center justify-between sm:h-20">
                       <Link href="/" onClick={() => setMenuOpen(false)} className="font-display text-xl tracking-tight">
-                        Atelier <span className="italic">Vesper</span>
+                        Saki <span className="italic">Creatives</span>
                       </Link>
                       <DialogPrimitive.Close className="-mr-3 inline-flex min-h-11 items-center px-3 text-sm">Close</DialogPrimitive.Close>
                     </div>

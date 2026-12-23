@@ -8,7 +8,7 @@ export const settingsFormSchema = z.object({
   phone: z.string().trim().regex(/^[+()\d\s.-]{7,20}$/, "Enter a phone number with 7–20 digits"),
   studioAddress: z.string().trim().min(5, "Add the studio address"),
   city: z.string().trim().min(2, "Add the city"),
-  instagramHandle: z.string().trim().regex(/^@[\w.]{1,30}$/, "Start with @, e.g. @ateliervesper"),
+  instagramHandle: z.string().trim().regex(/^@[\w.]{1,30}$/, "Start with @, e.g. @sakicreatives"),
   instagramUrl: z.url("Enter a full URL starting with https://"),
   responseTime: z.string().trim().min(3, 'Describe your reply time, e.g. "within two working days"'),
   seoTitle: z.string().trim().min(10, "Add a default page title (10+ characters)").max(70, "Search engines cut titles after ~60–70 characters"),

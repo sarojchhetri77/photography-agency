@@ -79,7 +79,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                     {category.summary}
                     <span className="mt-1 block text-xs">
                       {category.externalHref
-                        ? "Opens Vesper Weddings"
+                        ? "Opens Saki Weddings"
                         : `${category.projectCount} ${category.projectCount === 1 ? "project" : "projects"}`}
                     </span>
                   </span>
