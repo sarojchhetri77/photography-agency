@@ -114,7 +114,7 @@ Rules:
 
 | Moment | Library | Behaviour | Reduced motion |
 | --- | --- | --- | --- |
-| Viewfinder hero (agency home) | GSAP timeline + CSS | The viewfinder opens from a letterbox slit while the photo settles from 1.22×; headline lines rise; frame marks and readouts draw in; the contact strip rises. Camera roll: the progress line under the live thumbnail is the timer (6.5s, pauses in place); each change fires a shutter (curtains + flash) and updates readouts and the [nn/nn] counter; the live frame drifts 1.06→1. Scroll-out: copy lifts away, the panel sinks | Static first frame; thumbnails swap frames without the shutter; no auto-advance |
+| Viewfinder hero (agency home) | GSAP timeline + ScrollTrigger pin + CSS | Full-screen featured photo with viewfinder marks; headline in the sans (Hanken Grotesk 500, tight tracking) bottom-left. Intro: the frame opens from a letterbox slit while the photo settles from 1.2×, headline lines rise from masks, readouts and selector fade up. Scroll (lg+): pinned for 90% of a screen, the frame pulls back to 0.84× (anchored low, photo counter-zooms 1.14×), copy lifts away in turn and the legibility shade fades so it ends as a clean print; below lg a light parallax. Camera roll: the selector line is the timer (6.5s, pauses in place, pauses once scrolled); each change fires a shutter and updates readouts and the counter. Transforms and opacity only | Static first frame; selector swaps frames without the shutter; no auto-advance, no pin |
 | Split headlines | GSAP SplitText | Lines rise from a mask on enter | Static |
 | Image reveal | GSAP + ScrollTrigger | Clip-path wipe + slight scale settle | Static |
 | Parallax | ScrollTrigger scrub | ±8–12% y-offset, md+ only | None |
