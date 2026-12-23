@@ -1,0 +1,133 @@
+/*
+ * Theme scopes. Each site's root layout sets <html data-site="…">.
+ * Raw palette values first, then the semantic variables that Tailwind
+ * (see globals.css @theme) and shadcn/ui read.
+ */
+
+:root,
+[data-site="main"] {
+  --ink: #171513;
+  --ink-raised: #211e1b;
+  --ink-line: #35302b;
+  --ivory: #eee6d8;
+  --ivory-dim: #a39a8c;
+  --champagne: #cdb78e;
+
+  --background: var(--ink);
+  --foreground: var(--ivory);
+  --surface: var(--ink-raised);
+  --line: var(--ink-line);
+  --brand: var(--champagne);
+  --brand-foreground: var(--ink);
+
+  --card: var(--ink-raised);
+  --card-foreground: var(--ivory);
+  --popover: var(--ink-raised);
+  --popover-foreground: var(--ivory);
+  --primary: var(--ivory);
+  --primary-foreground: var(--ink);
+  --secondary: #2a2622;
+  --secondary-foreground: var(--ivory);
+  --muted: #2a2622;
+  --muted-foreground: var(--ivory-dim);
+  --accent: #2a2622;
+  --accent-foreground: var(--ivory);
+  --destructive: #e0806e;
+  --border: var(--ink-line);
+  --input: #4a433c;
+  --ring: var(--champagne);
+  --radius: 0rem;
+
+  --site-display: var(--font-bodoni), "Didot", "Bodoni 72", serif;
+  --site-text: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+[data-site="wedding"] {
+  --linen: #f5efe4;
+  --sand: #eadfcd;
+  --champagne-deep: #b39465;
+  --umber: #6b5140;
+  --cocoa: #3a2c22;
+  --taupe: #736050;
+
+  --background: var(--linen);
+  --foreground: var(--cocoa);
+  --surface: var(--sand);
+  --line: #dccdb6;
+  --brand: var(--champagne-deep);
+  --brand-foreground: var(--linen);
+
+  --card: #fbf7f0;
+  --card-foreground: var(--cocoa);
+  --popover: #fbf7f0;
+  --popover-foreground: var(--cocoa);
+  --primary: var(--cocoa);
+  --primary-foreground: var(--linen);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--cocoa);
+  --muted: var(--sand);
+  --muted-foreground: var(--taupe);
+  --accent: var(--sand);
+  --accent-foreground: var(--cocoa);
+  --destructive: #a23b2c;
+  --border: #dccdb6;
+  --input: #cdbba0;
+  --ring: var(--umber);
+  --radius: 0rem;
+
+  --site-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --site-text: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  color-scheme: light;
+}
+
+[data-site="admin"] {
+  --paper: #f6f4f0;
+  --graphite: #1f1c19;
+  --stone: #6e665c;
+  --rule: #e4dfd6;
+  --brass: #9c7f4e;
+
+  --background: var(--paper);
+  --foreground: var(--graphite);
+  --surface: #ffffff;
+  --line: var(--rule);
+  --brand: var(--brass);
+  --brand-foreground: #ffffff;
+
+  --card: #ffffff;
+  --card-foreground: var(--graphite);
+  --popover: #ffffff;
+  --popover-foreground: var(--graphite);
+  --primary: var(--graphite);
+  --primary-foreground: #faf8f5;
+  --secondary: #eeeae3;
+  --secondary-foreground: var(--graphite);
+  --muted: #eeeae3;
+  --muted-foreground: var(--stone);
+  --accent: #eeeae3;
+  --accent-foreground: var(--graphite);
+  --destructive: #a23b2c;
+  --border: var(--rule);
+  --input: #d9d3c8;
+  --ring: #8a7350;
+  --radius: 0.375rem;
+
+  --sidebar: #1b1917;
+  --sidebar-foreground: #e9e3d8;
+  --sidebar-primary: #cdb78e;
+  --sidebar-primary-foreground: #1b1917;
+  --sidebar-accent: #2a2622;
+  --sidebar-accent-foreground: #f3eee6;
+  --sidebar-border: #2e2a26;
+  --sidebar-ring: #cdb78e;
+
+  --status-new: #3e6a8a;
+  --status-contacted: #8a6a2e;
+  --status-booked: #3f6e4e;
+  --status-archived: #7a746c;
+
+  --site-display: var(--font-bodoni), "Didot", serif;
+  --site-text: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+  color-scheme: light;
+}

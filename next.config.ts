@@ -1,9 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    // Three root layouts (agency, weddings, admin) → one global 404 for unmatched URLs.
+    globalNotFound: true,
+  },
   turbopack: {
     rules: {
       "*.css": {

@@ -1,0 +1,37 @@
+import type { SiteSettings } from "@/types/engagement";
+import type { MediaAsset } from "@/types/media";
+import { gallery } from "./media";
+
+/**
+ * MOCK DATA: placeholder contact details. The .example domain and 555 number
+ * are reserved for documentation and reach nobody.
+ */
+export const mockSettings: SiteSettings = {
+  agencyName: "Atelier Vesper",
+  weddingName: "Vesper Weddings",
+  tagline: "Photographs with the weight of a film still.",
+  contactEmail: "studio@ateliervesper.example",
+  phone: "+351 555 014 229",
+  studioAddress: "Rua das Flores 28, 2nd floor",
+  city: "Lisbon",
+  instagramHandle: "@ateliervesper",
+  instagramUrl: "https://www.instagram.com/",
+  responseTime: "within two working days",
+  seoTitle: "Atelier Vesper, photography studio",
+  seoDescription:
+    "Editorial, portrait, brand, event and interior photography from a studio in Lisbon, working worldwide.",
+  acceptingBookings: true,
+  bookingYear: 2027,
+};
+
+/** Recent posts shown in the homepage Instagram strip. */
+export const mockInstagramPosts: MediaAsset[] = gallery("ig", "stone", [
+  ["Behind the scenes: lighting a dune at dusk", "square", "dusk"],
+  ["Contact sheet on a light table", "portrait", "linen"],
+  ["Studio window with prints drying on a line", "square"],
+  ["Portrait outtake, subject laughing", "portrait", "ember"],
+  ["Location scout in an empty chapel", "square", "noir"],
+  ["Lens and notebook on a café table", "portrait", "ember"],
+  ["Wedding detail: rings on a linen napkin", "square", "gold"],
+  ["Night drive back from a shoot", "portrait", "sea"],
+]);

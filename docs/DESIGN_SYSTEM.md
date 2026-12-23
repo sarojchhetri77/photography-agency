@@ -1,0 +1,136 @@
+# Design system
+
+Two public identities share one family resemblance: **cinema at night** for the
+agency, **the same light at golden hour** for weddings. The admin is a quiet
+workspace that borrows the brand's type and accent.
+
+> Brand names (Atelier Vesper / Vesper Weddings), contact details and all imagery
+> are placeholders. Change them in `src/config/site.ts` and `public/images/`.
+
+## Principles
+
+1. **The photograph is the hero.** Type and UI frame the image and never compete
+   with it. Generous negative space, few borders, no decorative gradients.
+2. **One memorable moment per site.** The agency has the letterbox hero: the image
+   opens like a widescreen frame. The wedding site has its scroll-told featured
+   stories. Everything around them stays disciplined.
+3. **Editorial asymmetry over grids of cards.** Compositions offset images, mix
+   aspect ratios and let text sit in the gutters. Card grids appear only in the admin.
+4. **Motion answers the scroll or a person's action.** No looping decoration. All
+   motion has a reduced-motion equivalent.
+5. **Honest placeholders.** Missing photography renders as labelled tonal frames,
+   never as stock images presented as client work.
+
+## Colour
+
+### Agency: `data-site="main"`
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--ink` | `#171513` | Page background (warm charcoal) |
+| `--ink-raised` | `#211E1B` | Raised surfaces, menus, dialogs |
+| `--ink-line` | `#35302B` | Hairlines and borders |
+| `--ivory` | `#EEE6D8` | Primary text |
+| `--ivory-dim` | `#A39A8C` | Secondary text (6.4:1 on ink) |
+| `--champagne` | `#CDB78E` | Accent: links on hover, focus ring, small marks |
+
+### Weddings: `data-site="wedding"`
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--linen` | `#F5EFE4` | Page background (warm ivory) |
+| `--sand` | `#EADFCD` | Beige panels, image mats |
+| `--champagne-deep` | `#B39465` | Ornament and rules only (not body text) |
+| `--umber` | `#6B5140` | Soft brown: accents, links |
+| `--cocoa` | `#3A2C22` | Primary text |
+| `--taupe` | `#736050` | Secondary text (5:1 on linen) |
+
+The wedding palette deliberately has **no terracotta or clay accent**. Warmth comes
+from browns and champagne.
+
+### Admin: `data-site="admin"`
+
+| Token | Hex | Use |
+| --- | --- | --- |
+| `--paper` | `#F6F4F0` | Workspace background |
+| `--card` | `#FFFFFF` | Panels and tables |
+| `--rule` | `#E4DFD6` | Borders |
+| `--graphite` | `#1F1C19` | Text, primary buttons |
+| `--stone` | `#6E665C` | Secondary text |
+| `--sidebar` | `#1B1917` | Navigation rail |
+| `--brass` | `#9C7F4E` | Active indicators |
+
+Status colours (admin only): new `#3E6A8A`, contacted `#8A6A2E`,
+booked `#3F6E4E`, archived `#7A746C`, destructive `#A23B2C`.
+
+All three palettes map onto shadcn's semantic variables (`--background`,
+`--foreground`, `--primary`, `--muted-foreground`, `--border`, `--ring`, …) in
+`src/styles/themes.css`, so shadcn primitives restyle automatically.
+
+## Typography
+
+| Role | Agency | Weddings | Admin |
+| --- | --- | --- | --- |
+| Display | **Bodoni Moda**: high-contrast didone, cinematic and editorial | **Newsreader** (display optical size, italics): literary and romantic | Bodoni Moda (wordmark only) |
+| Text | Hanken Grotesk | Newsreader (text optical size) | Hanken Grotesk |
+| UI / small labels | Hanken Grotesk | Hanken Grotesk | Hanken Grotesk |
+
+Scale (fluid, `clamp`) follows a ~1.333 ratio:
+
+| Step | Size | Typical use |
+| --- | --- | --- |
+| `display-xl` | clamp(3.5rem, 11vw, 11rem) | Hero headline |
+| `display-lg` | clamp(2.75rem, 6.5vw, 6.5rem) | Section statements |
+| `display-md` | clamp(2rem, 4vw, 3.75rem) | Page titles |
+| `display-sm` | clamp(1.5rem, 2.4vw, 2.25rem) | Sub-heads, quotes |
+| `body-lg` | 1.25rem / 1.6 | Lead paragraphs |
+| `body` | 1rem / 1.65 (serif 1.75) | Text |
+| `small` | 0.875rem / 1.5 | Captions, metadata |
+
+Rules:
+
+- Headlines use `text-wrap: balance`; paragraphs use `text-pretty` and stay under ~70ch.
+- No all-caps tracked "eyebrow" labels. Metadata (location, date) is set in small
+  sentence-case text in the secondary colour.
+- No single-word colour or italic accents inside headlines. Wedding headlines may be
+  set entirely in italic.
+- Numbers in tables and prices use `tabular-nums`.
+
+## Layout
+
+- 12-column grid, `max-width: 1600px`, side gutters `clamp(1.25rem, 4vw, 4rem)`.
+- Section rhythm: `clamp(6rem, 14vw, 12rem)` vertical spacing on public sites.
+- Images bleed to the viewport edge at key moments (hero, featured gallery, story
+  covers). Elsewhere they sit off-grid (e.g. columns 2–7 and 9–12) for asymmetry.
+- Radius: **0** for photographs and public UI. Admin uses a small radius (6px) for
+  controls only.
+
+## Motion
+
+| Moment | Library | Behaviour | Reduced motion |
+| --- | --- | --- | --- |
+| Agency hero letterbox | GSAP timeline | Image opens from a widescreen slit; lines rise | Static, fully visible |
+| Split headlines | GSAP SplitText | Lines rise from a mask on enter | Static |
+| Image reveal | GSAP + ScrollTrigger | Clip-path wipe + slight scale settle | Static |
+| Parallax | ScrollTrigger scrub | ±8–12% y-offset, md+ only | None |
+| Featured projects | ScrollTrigger pin | Horizontal track on lg+; swipe and scroll-snap below | Native scroll |
+| Wedding promo stack | ScrollTrigger scrub | Three frames fan out in CSS 3D, lg+ only | Flat |
+| Wedding stories | ScrollTrigger toggles | Sticky image cross-fades with each chapter | Plain list |
+| Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
+
+Easing: `power3.out` / `cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `none` for scrubbed scroll.
+
+## Components (public)
+
+- **Photo**: image or labelled placeholder, fixed aspect ratio (no CLS).
+- **Image placeholder**: tone-based light study + grain + caption ("Image to come").
+- **Header**: transparent over heroes, solid after scroll; full-screen mobile menu.
+- **Lightbox**: keyboard (←/→/Esc), swipe on touch, focus-trapped.
+- **Forms**: underline inputs on public sites, labelled, inline errors, focus on first error.
+
+## Accessibility floor
+
+Visible `:focus-visible` rings (champagne / umber / graphite), a skip link on every
+site, semantic landmarks, alt text for every asset (placeholders expose their
+description via `role="img"`), keyboard-operable dialogs and galleries, and touch
+targets of at least 44px on mobile.

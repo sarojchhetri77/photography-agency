@@ -1,0 +1,75 @@
+import type { Metadata } from "next";
+import { AboutStudio } from "@/components/main-site/home/about-studio";
+import { CategoryIndex } from "@/components/main-site/home/category-index";
+import { CinematicHero } from "@/components/main-site/home/cinematic-hero";
+import { FeaturedProjects } from "@/components/main-site/home/featured-projects";
+import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
+import { ServicesList } from "@/components/main-site/home/services-list";
+import { StudioIntro } from "@/components/main-site/home/studio-intro";
+import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
+import { ContactCta } from "@/components/main-site/contact-cta";
+import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
+import { siteConfig } from "@/config/site";
+import { portfolioService } from "@/features/portfolio/portfolio.service";
+import { serviceService } from "@/features/services/service.service";
+import { settingsService } from "@/features/settings/settings.service";
+import { testimonialService } from "@/features/testimonials/testimonial.service";
+import { weddingService } from "@/features/weddings/wedding.service";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title: `${siteConfig.agency.name}, photography studio`,
+    description: siteConfig.agency.description,
+    path: "/",
+  }),
+  title: { absolute: `${siteConfig.agency.name}, photography studio` },
+};
+
+export default async function HomePage() {
+  const [settings, categories, projects, featured, services, testimonials, posts, weddings] = await Promise.all([
+    settingsService.get(),
+    portfolioService.getCategories(),
+    portfolioService.getAll(),
+    portfolioService.getFeatured(),
+    serviceService.getAll(),
+    testimonialService.getAll({ scope: "agency" }),
+    settingsService.getInstagramPosts(),
+    weddingService.getFeatured(),
+  ]);
+
+  const hero = featured[0]!;
+  const heroCategory = categories.find((c) => c.id === hero.categoryId);
+  const countByCategory = new Map<string, number>();
+  for (const project of projects) countByCategory.set(project.categoryId, (countByCategory.get(project.categoryId) ?? 0) + 1);
+
+  const makers = projects.find((p) => p.slug === "the-makers") ?? featured[1]!;
+  const promoImages = [weddings[1]!.gallery[1]!, weddings[0]!.coverImage, weddings[2]!.gallery[3]!] as const;
+
+  return (
+    <>
+      <CinematicHero
+        image={hero.coverImage}
+        lines={["Every frame", "is a scene."]}
+        intro={`${settings.agencyName} is a photography studio in ${settings.city} for editorial, portrait, brand and interior work.`}
+        credit={{ label: `From ${hero.title}, ${hero.location}`, href: `/portfolio/${heroCategory?.slug}/${hero.slug}` }}
+      />
+      <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
+      <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />
+      <FeaturedProjects projects={featured} categories={categories} />
+      <WeddingPromo images={[...promoImages]} />
+      <ServicesList services={services} heading="How we can work together" />
+      <AboutStudio image={makers.gallery[4] ?? makers.coverImage} city={settings.city} />
+      <section className="section-y-sm border-t border-line" aria-labelledby="testimonials-title">
+        <div className="shell grid gap-10 lg:grid-cols-12">
+          <h2 id="testimonials-title" className="font-display text-display-sm text-muted-foreground lg:col-span-3">
+            Kind words
+          </h2>
+          <TestimonialCarousel testimonials={testimonials} className="lg:col-span-8 lg:col-start-5" />
+        </div>
+      </section>
+      <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
+      <ContactCta email={settings.contactEmail} responseTime={settings.responseTime} />
+    </>
+  );
+}

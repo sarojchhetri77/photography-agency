@@ -1,0 +1,190 @@
+# Architecture
+
+> Living document. Update it in the same commit as any change to routes, folder
+> structure, the data layer or project conventions.
+
+This repository holds **three frontend experiences in one Next.js project**:
+
+| Experience | URL prefix | Route group | Theme (`<html data-site>`) |
+| --- | --- | --- | --- |
+| Photography agency (Atelier Vesper) | `/` | `src/app/(main-site)` | `main` (dark, cinematic) |
+| Wedding photography (Vesper Weddings) | `/weddings` | `src/app/(wedding-site)` | `wedding` (warm ivory) |
+| Admin dashboard (mock data) | `/admin` | `src/app/(admin)` | `admin` (light workspace) |
+
+This is a **frontend-only phase**. There is no database, API, authentication or
+server-side business logic. Every write is simulated in browser memory. See
+[BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md) for how that changes later.
+
+## Stack
+
+- **Next.js 16.5 (App Router, Turbopack)** with `cacheComponents` and
+  `partialPrefetching` enabled (create-next-app defaults).
+- **React 19.3**, **TypeScript** (strict).
+- **Tailwind CSS v4** (CSS-first config in `src/app/globals.css` + `src/styles/`).
+- **shadcn/ui** (Radix base, `radix-nova` style) in `src/components/ui`. Restyled
+  by theme tokens, not by editing every component.
+- **GSAP 3.15 + ScrollTrigger + SplitText** (`@gsap/react` `useGSAP`) for scroll
+  and cinematic motion.
+- **Motion** (`motion/react`) for component-level transitions: menus, lightbox,
+  testimonial carousel, hover states.
+- **Lenis** smooth scrolling on the two public sites only, disabled for
+  `prefers-reduced-motion`, never on the admin.
+- **React Hook Form + Zod 4** for every form, with schemas shared by public forms
+  and admin dialogs.
+- **dnd-kit** for gallery reordering (pointer, touch and keyboard).
+- **Lucide React** icons, **Sonner** toasts.
+
+Not used, deliberately:
+
+- **Three.js / React Three Fiber.** No section needs real-time 3D. The
+  "3D composition" moments are CSS 3D transforms driven by GSAP, which cost
+  nothing on mobile and degrade cleanly. Revisit only for a genuinely 3D feature.
+- **Global state libraries.** Admin state is one React context
+  (`AdminDataProvider`). Public pages are server-rendered from services.
+
+## Why three root layouts
+
+Each route group owns its own root layout (`<html>`/`<body>`). This lets each site:
+
+- set its theme on `<html data-site="…">`, so Radix portals (dialogs, selects,
+  sheets), which render into `<body>`, inherit the correct palette and fonts;
+- preload only its own fonts;
+- set its own `color-scheme`, `theme-color` and metadata defaults.
+
+Trade-offs:
+
+- Navigating between sites (e.g. agency to `/weddings`) is a full page load. Within
+  a site, navigation stays client-side.
+- With no top-level `app/layout.tsx`, unmatched URLs are served by
+  `src/app/global-not-found.tsx` (`experimental.globalNotFound`). `notFound()`
+  calls inside a site render that site's own `not-found.tsx`.
+
+## Folder structure
+
+```
+src/
+  app/
+    globals.css                 Tailwind entry: imports tokens + base styles
+    global-not-found.tsx        404 for URLs that match no route
+    sitemap.ts / robots.ts      SEO (built from services)
+    (main-site)/                agency: root layout + pages at /
+    (wedding-site)/weddings/    wedding site: root layout + pages at /weddings
+    (admin)/admin/              admin: root layout + pages at /admin
+  components/
+    ui/                         shadcn primitives (generated; minimal edits)
+    shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
+    animations/                 GSAP/Lenis client components (reveal, parallax, split text, …)
+    galleries/                  gallery layouts (horizontal, editorial, story, sortable)
+    main-site/                  agency-only sections, header, footer
+    wedding-site/               wedding-only sections, header, footer
+    admin/                      dashboard shell, tables, dialogs, form fields
+  features/<domain>/            per-domain service (data access) + zod schema
+    portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/ settings/
+  data/mock/                    typed mock records: the only place fake data lives
+  types/                        domain models shared by UI, services and mocks
+  config/                       site identity, navigation, data-source flag
+  hooks/                        small reusable client hooks
+  lib/                          utils (cn, format via Intl, seo helpers, gsap setup, simulate)
+  styles/                       design tokens (tokens.css) and theme scopes (themes.css)
+public/images/                  real photography goes here (see public/images/README.md)
+docs/                           this documentation
+```
+
+## Routes
+
+### Agency: `(main-site)`
+
+| Route | Purpose |
+| --- | --- |
+| `/` | Home: hero, intro, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
+| `/about` | Studio story, team, approach |
+| `/services` | Services with process and pricing guidance |
+| `/portfolio` | All categories and projects |
+| `/portfolio/[category]` | Category page (static params from categories) |
+| `/portfolio/[category]/[project]` | Project story with gallery |
+| `/contact` | Enquiry form (simulated submit) |
+
+### Weddings: `(wedding-site)/weddings`
+
+| Route | Purpose |
+| --- | --- |
+| `/weddings` | Home: hero, intro, featured stories, gallery, philosophy, pre-wedding, films, testimonials, packages, CTA |
+| `/weddings/portfolio` | All wedding stories, filterable |
+| `/weddings/stories/[slug]` | Editorial wedding story with ordered gallery |
+| `/weddings/packages` | Collections, add-ons, FAQ |
+| `/weddings/about` | Photographers and philosophy |
+| `/weddings/enquire` | Wedding enquiry form (simulated submit) |
+
+### Admin: `(admin)/admin`
+
+| Route | Purpose |
+| --- | --- |
+| `/admin` | Overview: counts, recent enquiries, quick actions |
+| `/admin/portfolio` | Projects CRUD, search/filter, status, gallery reorder |
+| `/admin/weddings` | Wedding stories CRUD, gallery reorder |
+| `/admin/services` | Services CRUD |
+| `/admin/packages` | Wedding packages CRUD |
+| `/admin/enquiries` | Inbox: search, filter, pagination, status changes |
+| `/admin/testimonials` | Testimonials CRUD, publish toggle |
+| `/admin/settings` | Site settings form |
+
+The admin has **no authentication** in this phase and is marked `noindex`.
+
+## Data layer
+
+```
+UI component ──▶ feature service ──▶ data/mock (today)
+                 (features/*/…service.ts)   └─▶ HTTP API (later)
+```
+
+- **Types** live in `src/types`. UI components accept domain types as props and never
+  import from `data/mock` directly.
+- **Services** (`portfolioService`, `weddingService`, `enquiryService`, …) are the
+  only modules that import mock data. Reads return `Promise`s even though mock
+  data is synchronous, so callers are already written for a network.
+- **Reads** resolve immediately (no artificial delay). Under Cache Components
+  that lets pages prerender without Suspense boundaries.
+- **Writes** (`create`, `update`, `remove`, `reorder…`) wait ~400–700 ms
+  (`lib/simulate.ts`) and return the resulting object. They **do not** mutate
+  module state: shared module state on a server would leak between requests.
+  The caller (admin context or form) holds the result in local state.
+- **Public enquiry forms** call `enquiryService.create()`. Mock mode validates,
+  waits, and copies the submission into `localStorage` (`vesper.demo.enquiries`) so it
+  can be loaded into the admin inbox from the same browser. The UI says plainly
+  that nothing was sent.
+- **Admin state** is `AdminDataProvider` (`components/admin/admin-data-provider.tsx`),
+  initialised by the admin root layout from the services. Changes survive navigation
+  between admin pages and reset on refresh.
+
+## Rendering and animation conventions
+
+- Pages and sections are **Server Components** by default; interactivity is pushed
+  into small client leaves (`"use client"`).
+- Dynamic routes export `generateStaticParams` from service data, so they
+  prerender under Cache Components.
+- GSAP is registered once in `lib/gsap.ts`; components use `useGSAP` with a scope ref
+  so animations are cleaned up automatically.
+- Every scroll effect is wrapped in `gsap.matchMedia()` with
+  `(prefers-reduced-motion: no-preference)`; heavy effects (pinning, horizontal
+  scroll, 3D) also require `(min-width: 1024px)`. Mobile gets native scrolling with
+  CSS scroll-snap.
+- Content is never hidden by CSS alone. Elements reach their initial animation state
+  from JS, so without JS everything is visible.
+
+## Images
+
+`components/shared/photo.tsx` is the single entry point for imagery:
+
+- if a `MediaAsset` has `src`, it renders `next/image` with explicit dimensions and
+  `sizes`;
+- if not, it renders `ImagePlaceholder`: a tonal, art-directed placeholder that is
+  clearly labelled, so placeholder art is never mistaken for client work.
+
+Uploaded admin images use object URLs (`blob:`), rendered with `unoptimized`.
+
+## Conventions
+
+- Imports: `@/…` alias; import components directly (no barrel files).
+- Dates and prices are formatted with `Intl` (`lib/format.ts`).
+- Copy: sentence case, active voice, no "→" in buttons, no all-caps eyebrows.
+- Commit messages: plain, no co-author trailers.
