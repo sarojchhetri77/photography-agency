@@ -51,6 +51,11 @@ Each route group owns its own root layout (`<html>`/`<body>`). This lets each si
 - preload only its own fonts;
 - set its own `color-scheme`, `theme-color` and metadata defaults.
 
+The wedding root layout lives at `src/app/(wedding-site)/layout.tsx`; its pages sit
+under `(wedding-site)/weddings/`, so every wedding URL starts with `/weddings`.
+The wedding header is transparent only on pages that open with a full-bleed photo
+(`/weddings` and `/weddings/stories/*`).
+
 Trade-offs:
 
 - Navigating between sites (e.g. agency to `/weddings`) is a full page load. Within
@@ -110,7 +115,7 @@ docs/                           this documentation
 | Route | Purpose |
 | --- | --- |
 | `/weddings` | Home: hero, intro, featured stories, gallery, philosophy, pre-wedding, films, testimonials, packages, CTA |
-| `/weddings/portfolio` | All wedding stories, filterable |
+| `/weddings/portfolio` | All wedding stories, client-side filter by region |
 | `/weddings/stories/[slug]` | Editorial wedding story with ordered gallery |
 | `/weddings/packages` | Collections, add-ons, FAQ |
 | `/weddings/about` | Photographers and philosophy |

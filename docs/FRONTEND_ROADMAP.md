@@ -7,8 +7,8 @@ Status key: ✅ done, 🚧 in progress, ⏳ planned
 | 1 | Repository inspection, skills, documentation, design system | ✅ |
 | 2 | Next.js setup, Tailwind tokens, packages, shared components, route groups | ✅ |
 | 3 | Agency website (all pages) | ✅ |
-| 4 | Wedding website (all pages) | 🚧 |
-| 5 | Admin dashboard with mock data and local state | ⏳ |
+| 4 | Wedding website (all pages) | ✅ |
+| 5 | Admin dashboard with mock data and local state | 🚧 |
 | 6 | Animations and advanced interactions | ⏳ |
 | 7 | Testing: pages, responsive, accessibility, Lighthouse, fixes | ⏳ |
 

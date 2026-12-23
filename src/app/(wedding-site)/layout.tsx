@@ -1,0 +1,53 @@
+import type { Metadata, Viewport } from "next";
+import "../globals.css";
+import { SmoothScroll } from "@/components/animations/smooth-scroll";
+import { JsClassScript } from "@/components/shared/js-class-script";
+import { SkipLink } from "@/components/shared/skip-link";
+import { Toaster } from "@/components/shared/toaster";
+import { WeddingFooter } from "@/components/wedding-site/wedding-footer";
+import { WeddingHeader } from "@/components/wedding-site/wedding-header";
+import { siteConfig } from "@/config/site";
+import { hanken, newsreader } from "@/lib/fonts";
+import { metadataBase } from "@/lib/seo";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  metadataBase,
+  title: {
+    default: `${siteConfig.wedding.name}, wedding photography & films`,
+    template: `%s | ${siteConfig.wedding.name}`,
+  },
+  description: siteConfig.wedding.description,
+  applicationName: siteConfig.wedding.name,
+  openGraph: {
+    siteName: siteConfig.wedding.name,
+    type: "website",
+    locale: siteConfig.locale.replace("-", "_"),
+  },
+  twitter: { card: "summary_large_image" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f5efe4",
+  colorScheme: "light",
+};
+
+/** Root layout for the independent wedding site (all routes under /weddings). */
+export default function WeddingSiteLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-site="wedding" className={cn(newsreader.variable, hanken.variable)} suppressHydrationWarning>
+      <head>
+        <JsClassScript />
+      </head>
+      <body>
+        <SkipLink />
+        <SmoothScroll>
+          <WeddingHeader />
+          <main id="main">{children}</main>
+          <WeddingFooter />
+        </SmoothScroll>
+        <Toaster theme="light" />
+      </body>
+    </html>
+  );
+}
