@@ -37,3 +37,35 @@ export function focusGroup(targets: Element[], trigger: Element, range = { start
 export function drawRule(el: Element, trigger: Element = el, range = { start: "top 95%", end: "top 60%" }) {
   gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, transformOrigin: "0% 50%", ease: "none", scrollTrigger: { trigger, ...range, scrub: true } });
 }
+
+/** Opens a photograph's frame from an inset while the image inside settles from a zoom. */
+export function openFrame(frame: HTMLElement, from = "inset(14% 12% 14% 12%)") {
+  gsap.fromTo(
+    frame,
+    { clipPath: from },
+    { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "top 30%", scrub: true } },
+  );
+  const image = frame.querySelector("[data-photo] > img");
+  if (image) {
+    gsap.fromTo(
+      image,
+      { scale: 1.25 },
+      { scale: 1, ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "bottom top", scrub: true } },
+    );
+  }
+}
+
+/** Depth: moves an element against the scroll by `amount` % of its height each way. */
+export function drift(el: HTMLElement, amount: number) {
+  gsap.fromTo(
+    el,
+    { yPercent: amount },
+    { yPercent: -amount, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+  );
+}
+
+/** Lifts a group of elements (photographs: no blur) into place in sequence. */
+export function riseGroup(targets: Element[], trigger: Element, range = { start: "top 95%", end: "top 45%" }) {
+  if (!targets.length) return;
+  gsap.fromTo(targets, { y: 80, opacity: 0.2 }, { y: 0, opacity: 1, ease: "none", stagger: 0.12, scrollTrigger: { trigger, ...range, scrub: true } });
+}

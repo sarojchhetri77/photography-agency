@@ -1,70 +1,86 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
+import { ScrollFocus } from "@/components/animations/scroll-focus";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import type { MediaAsset } from "@/types/media";
 
 /**
- * A tonal break into the wedding palette. On large screens three frames sit
- * stacked in perspective and fan apart in 3D as the section scrolls through.
+ * A tonal break into the wedding palette, set like an album page.
+ *
+ * As it scrolls in, the ivory page opens out from the dark one (an inset that
+ * widens to full bleed), the headline pulls into focus, and three photographs
+ * sit at different depths: the large frame opens from an inset while the two
+ * smaller ones drift past at their own speeds. Static for reduced motion.
  */
 export function WeddingPromo({ images }: { images: [MediaAsset, MediaAsset, MediaAsset] }) {
-  const root = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION.desktop, () => {
-        const [left, right, center] = gsap.utils.toArray<HTMLElement>("[data-stack-card]");
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: "[data-stack]", start: "top 85%", end: "bottom 30%", scrub: 1 },
-        });
-        tl.fromTo(left!, { xPercent: 40, rotateY: 0, z: -120 }, { xPercent: -18, rotateY: 22, z: -60, ease: "none" }, 0)
-          .fromTo(right!, { xPercent: -40, rotateY: 0, z: -120 }, { xPercent: 18, rotateY: -22, z: -60, ease: "none" }, 0)
-          .fromTo(center!, { z: -40, yPercent: 6 }, { z: 60, yPercent: -4, ease: "none" }, 0);
+      mm.add(MOTION.ok, () => {
+        gsap.fromTo(
+          "[data-promo-page]",
+          { clipPath: "inset(7% 5% 0% 5%)" },
+          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 20%", scrub: true } },
+        );
       });
     },
-    { scope: root },
+    { scope: ref },
   );
 
   return (
-    <section
-      ref={root}
-      className="overflow-hidden bg-[#f5efe4] text-[#3a2c22] [--brand:#6b5140] [--muted-foreground:#736050]"
-      aria-labelledby="wedding-promo-title"
-    >
-      <div className="shell section-y grid items-center gap-16 lg:grid-cols-12">
-        <div className="lg:col-span-5">
-          <h2 id="wedding-promo-title" className="font-display text-display-lg">
-            Weddings have a home of their own
-          </h2>
-          <p className="mt-8 max-w-md font-sans text-lg leading-relaxed text-[#5a4636]">
-            Saki Weddings is where our wedding stories, pre-wedding sessions and films live. The same eye, at a gentler
-            pace, for couples marrying across Europe and further afield.
-          </p>
-          <Link
-            href="/weddings"
-            className="mt-10 inline-flex min-h-12 items-center border border-[#3a2c22] px-7 font-sans text-sm transition-colors duration-300 hover:bg-[#3a2c22] hover:text-[#f5efe4]"
-          >
-            Visit Saki Weddings
-          </Link>
-        </div>
-
-        <div data-stack className="relative lg:col-span-7 [perspective:1600px]">
-          <div className="relative mx-auto grid w-full max-w-2xl grid-cols-3 items-center gap-3 [transform-style:preserve-3d] lg:block lg:aspect-[5/4]">
-            <div data-stack-card className="lg:absolute lg:top-[12%] lg:left-[6%] lg:w-[38%] [transform-style:preserve-3d]">
-              <Photo image={images[0]} sizes="(min-width: 1024px) 18vw, 30vw" label="none" className="shadow-2xl shadow-black/20" />
-            </div>
-            <div data-stack-card className="lg:absolute lg:top-[12%] lg:right-[6%] lg:w-[38%] [transform-style:preserve-3d]">
-              <Photo image={images[2]} sizes="(min-width: 1024px) 18vw, 30vw" label="none" className="shadow-2xl shadow-black/20" />
-            </div>
-            <div data-stack-card className="col-start-2 row-start-1 lg:absolute lg:top-0 lg:left-[29%] lg:w-[42%]">
-              <Photo image={images[1]} sizes="(min-width: 1024px) 20vw, 30vw" label="minimal" className="shadow-2xl shadow-black/30" />
+    <section ref={ref} className="bg-background" aria-labelledby="wedding-promo-title">
+      <div
+        data-promo-page=""
+        className="overflow-hidden bg-[#f5efe4] text-[#3a2c22] [--brand:#6b5140] [--muted-foreground:#736050] [--line:rgb(58_44_34/0.14)]"
+      >
+        <ScrollFocus className="shell section-y grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <p data-sf-item="" className="font-sans text-xs tracking-[0.18em] text-[#736050] uppercase">
+              Saki Weddings
+            </p>
+            <h2 id="wedding-promo-title" data-sf-lines="" className="mt-6 font-display text-display-lg">
+              Weddings have a home of their own
+            </h2>
+            <p data-sf-item="" className="mt-8 max-w-md font-sans text-lg leading-relaxed text-[#5a4636]">
+              Saki Weddings is where our wedding stories, pre-wedding sessions and films live. The same eye, at a gentler
+              pace, for couples marrying across Europe and further afield.
+            </p>
+            <div data-sf-item="" className="mt-10">
+              <Link
+                href="/weddings"
+                className="group inline-flex min-h-12 items-center gap-3 bg-[#3a2c22] px-7 font-sans text-sm text-[#f5efe4] transition-colors duration-300 hover:bg-[#6b5140]"
+              >
+                Visit Saki Weddings
+                <ArrowUpRight className="size-4 transition-transform duration-500 ease-cinema group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Link>
             </div>
           </div>
-        </div>
+
+          {/* Three frames at three depths. */}
+          <div className="relative aspect-square lg:col-span-7 lg:col-start-6 lg:aspect-[6/5]">
+            <div data-sf-drift="4" className="absolute top-[8%] left-0 w-[56%]">
+              <div data-sf-frame="" className="relative aspect-[4/5] overflow-hidden">
+                <Photo image={images[1]} sizes="(min-width: 1024px) 32vw, 56vw" layout="fill" label="minimal" />
+              </div>
+            </div>
+            <div data-sf-drift="16" className="absolute top-0 right-0 w-[40%]">
+              <div className="relative aspect-[3/2] overflow-hidden">
+                <Photo image={images[0]} sizes="(min-width: 1024px) 24vw, 40vw" layout="fill" label="none" />
+              </div>
+            </div>
+            <div data-sf-drift="-10" className="absolute right-[6%] bottom-0 w-[34%]">
+              <div className="relative aspect-[4/5] overflow-hidden">
+                <Photo image={images[2]} sizes="(min-width: 1024px) 20vw, 34vw" layout="fill" label="none" />
+              </div>
+            </div>
+          </div>
+        </ScrollFocus>
       </div>
     </section>
   );

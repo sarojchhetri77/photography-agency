@@ -188,6 +188,9 @@ UI component ──▶ feature service ──▶ data/mock (today)
 - The home page's "focus pull" scroll language (text sharpening from blur as it
   crosses the viewport, hairlines drawing in) lives in `lib/scroll-focus.ts`
   (`focusLines`, `focusGroup`, `drawRule`), so every section that uses it moves the same way.
+  `components/animations/scroll-focus.tsx` (`ScrollFocus`) applies it to descendants
+  marked with `data-sf-*` attributes, so server components can opt in without becoming
+  client components.
 - Every scroll effect is wrapped in `gsap.matchMedia()` with
   `(prefers-reduced-motion: no-preference)`; heavy effects (pinning, horizontal
   scroll, 3D) also require `(min-width: 1024px)`. Mobile gets native scrolling with

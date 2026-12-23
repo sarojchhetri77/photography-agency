@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Marquee } from "@/components/animations/marquee";
+import { ScrollFocus } from "@/components/animations/scroll-focus";
 import { AboutStudio } from "@/components/main-site/home/about-studio";
 import { CategoryIndex } from "@/components/main-site/home/category-index";
 import { FeaturedProjects } from "@/components/main-site/home/featured-projects";
@@ -89,12 +90,17 @@ export default async function HomePage() {
       <ServicesList services={services} heading="How we can work together" />
       <AboutStudio image={makers.gallery[4] ?? makers.coverImage} city={settings.city} />
       <section className="section-y-sm border-t border-line" aria-labelledby="testimonials-title">
-        <div className="shell grid gap-10 lg:grid-cols-12">
-          <h2 id="testimonials-title" className="font-display text-display-sm text-muted-foreground lg:col-span-3">
-            Kind words
-          </h2>
-          <TestimonialCarousel testimonials={testimonials} className="lg:col-span-8 lg:col-start-5" />
-        </div>
+        <ScrollFocus className="shell grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-3">
+            <h2 id="testimonials-title" data-sf-lines="" className="font-display text-display-sm text-muted-foreground">
+              Kind words
+            </h2>
+            <span data-sf-rule="" aria-hidden="true" className="mt-6 block h-px w-16 bg-brand" />
+          </div>
+          <div data-sf-item="" className="lg:col-span-8 lg:col-start-5">
+            <TestimonialCarousel testimonials={testimonials} />
+          </div>
+        </ScrollFocus>
       </section>
       <InstagramStrip posts={posts} handle={settings.instagramHandle} url={settings.instagramUrl} />
     </>
