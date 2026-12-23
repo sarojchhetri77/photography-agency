@@ -6,6 +6,7 @@ import { CinematicHero } from "@/components/main-site/home/cinematic-hero";
 import { FeaturedProjects } from "@/components/main-site/home/featured-projects";
 import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { ServicesList } from "@/components/main-site/home/services-list";
+import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
@@ -43,6 +44,7 @@ export default async function HomePage() {
   const countByCategory = new Map<string, number>();
   for (const project of projects) countByCategory.set(project.categoryId, (countByCategory.get(project.categoryId) ?? 0) + 1);
 
+  const lens = projects.find((p) => p.slug === "the-quiet-hours" && p.status === "published") ?? featured[1];
   const makers = projects.find((p) => p.slug === "the-makers") ?? featured[1]!;
   const promoImages = [weddings[1]!.gallery[1]!, weddings[0]!.coverImage, weddings[2]!.gallery[3]!] as const;
 
@@ -56,6 +58,13 @@ export default async function HomePage() {
           label: hero.coverImage.stock ? `Temporary stock image. See ${hero.title}` : `From ${hero.title}, ${hero.location}`, href: `/portfolio/${heroCategory?.slug}/${hero.slug}` }}
       />
       <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
+      {lens ? (
+        <ThroughTheLens
+          image={lens.coverImage}
+          caption={`${lens.title}, ${lens.location}`}
+          href={`/portfolio/${categories.find((c) => c.id === lens.categoryId)?.slug ?? "editorial"}/${lens.slug}`}
+        />
+      ) : null}
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />
       <FeaturedProjects projects={featured} categories={categories} />
       <Marquee

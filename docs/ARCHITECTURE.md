@@ -84,7 +84,8 @@ src/
                                 split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,
                                 expand-panel, magnetic, scroll-progress, smooth-scroll (getLenis())
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
-    main-site/                  agency-only sections, header, footer (services/ holds the process timeline)
+    main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
+                                home/through-the-lens.tsx is the pinned camera sequence)
     wedding-site/               wedding-only sections, header, footer
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema
@@ -107,7 +108,7 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: hero, intro, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
+| `/` | Home: hero, intro, "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, testimonials, Instagram, CTA |
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
 | `/portfolio` | All categories and projects |
@@ -185,6 +186,10 @@ UI component ──▶ feature service ──▶ data/mock (today)
   CSS scroll-snap.
 - Content is never hidden by CSS alone. Elements reach their initial animation state
   from JS, so without JS everything is visible.
+- Large sequences are built as FLIP: the DOM's resting layout is the final state, and
+  the timeline animates *from* a measured start (for example, "Through the lens"
+  scales the print to cover the stage, then returns it to the layout). Phones,
+  reduced motion and no-JS simply see the resting layout.
 
 ## Images
 
