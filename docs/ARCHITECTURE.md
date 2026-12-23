@@ -78,7 +78,7 @@ src/
   components/
     ui/                         shadcn primitives (generated; minimal edits)
     shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
-      motion-footer/            MotionFooter shell (curtain reveal, ribbons, wordmark) + BackToTop;
+      motion-footer/            MotionFooter shell (curtain reveal, optional ribbons, ghost or fitted "signature" wordmark) + BackToTop;
                                 site-footer.tsx / wedding-footer.tsx fill it with each site's content
     animations/                 GSAP/Lenis client components: reveal-image, scrub-image, parallax,
                                 split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,

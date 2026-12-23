@@ -15,24 +15,16 @@ export async function SiteFooter() {
 
   return (
     <MotionFooter
-      bands={[
-        categories.map((c) => c.name),
-        ["Taking commissions", `${settings.city} and worldwide`, `Replies ${settings.responseTime}`, "Stills and motion"],
-      ]}
       hideCtaOn={["/contact"]}
       wordmark={settings.agencyName}
+      wordmarkStyle="signature"
       cta={
         <div className="grid items-end gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <p data-footer-rise="" className="text-sm text-brand">
-              Start a project
-            </p>
-            <h2 data-footer-rise="" className="mt-5 max-w-[15ch] font-display text-display-lg">
-              Tell us what you&rsquo;re making.
-            </h2>
-          </div>
+          <h2 data-footer-rise="" className="max-w-[16ch] font-display text-display-md lg:col-span-8">
+            Tell us what you&rsquo;re making.
+          </h2>
           <div className="flex flex-col gap-5 lg:col-span-4 lg:items-end">
-            <div data-footer-rise="" className="flex flex-wrap gap-3">
+            <div data-footer-rise="">
               <Magnetic>
                 <Link
                   href="/contact"
@@ -45,40 +37,35 @@ export async function SiteFooter() {
                   />
                 </Link>
               </Magnetic>
-              <Magnetic>
-                <a
-                  href={`mailto:${settings.contactEmail}`}
-                  className="inline-flex min-h-14 items-center border border-line bg-foreground/[0.03] px-7 text-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-sm transition-colors duration-300 hover:border-brand hover:text-brand"
-                >
-                  {settings.contactEmail}
-                </a>
-              </Magnetic>
             </div>
-            <p data-footer-rise="" className="text-sm text-muted-foreground">
+            <p data-footer-rise="" className="text-sm text-muted-foreground lg:text-right">
+              Or write to{" "}
+              <a href={`mailto:${settings.contactEmail}`} className="link-underline text-foreground">
+                {settings.contactEmail}
+              </a>
+              <br />
               We reply {settings.responseTime}.
             </p>
           </div>
         </div>
       }
     >
-      <div data-footer-rise="" className="grid gap-10 border-t border-line pt-10 text-sm sm:grid-cols-2 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <h2 className="mb-3 text-muted-foreground">The studio</h2>
-          <p className="max-w-xs font-display text-2xl leading-snug">{settings.tagline}</p>
-        </div>
-        <div className="lg:col-span-3">
-          <h2 className="mb-3 text-muted-foreground">Studio</h2>
+      <div data-footer-rise="" className="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-line pt-8 text-sm lg:grid-cols-12 lg:gap-x-10">
+        <div className="col-span-2 lg:col-span-4">
+          <h2 className="mb-4 text-xs tracking-[0.14em] text-muted-foreground uppercase">Visit</h2>
           <address className="not-italic leading-relaxed">
-            {settings.studioAddress}, {settings.city}
+            {settings.studioAddress}
+            <br />
+            {settings.city}
             <br />
             <a className="link-underline" href={`tel:${settings.phone.replace(/\s/g, "")}`}>
               {settings.phone}
             </a>
           </address>
         </div>
-        <nav aria-label="Footer" className="lg:col-span-3">
-          <h2 className="mb-3 text-muted-foreground">Explore</h2>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
+        <nav aria-label="Footer" className="lg:col-span-3 lg:col-start-5">
+          <h2 className="mb-4 text-xs tracking-[0.14em] text-muted-foreground uppercase">Explore</h2>
+          <ul className="grid grid-cols-1 gap-y-2 sm:grid-cols-2 sm:gap-x-6">
             {[...mainNav, { label: "Contact", href: "/contact" }].map((item) => (
               <li key={item.href}>
                 <Link className="link-underline" href={item.href}>
@@ -88,8 +75,20 @@ export async function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <div className="lg:col-span-2">
-          <h2 className="mb-3 text-muted-foreground">Elsewhere</h2>
+        <nav aria-label="Disciplines" className="lg:col-span-3">
+          <h2 className="mb-4 text-xs tracking-[0.14em] text-muted-foreground uppercase">Disciplines</h2>
+          <ul className="grid grid-cols-1 gap-y-2 sm:grid-cols-2 sm:gap-x-6">
+            {categories.map((category) => (
+              <li key={category.id}>
+                <Link className="link-underline" href={category.externalHref ?? `/portfolio/${category.slug}`}>
+                  {category.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="lg:col-span-2 lg:col-start-11">
+          <h2 className="mb-4 text-xs tracking-[0.14em] text-muted-foreground uppercase">Follow</h2>
           <ul className="space-y-2">
             <li>
               <a className="link-underline" href={settings.instagramUrl} target="_blank" rel="noopener noreferrer">
@@ -107,7 +106,7 @@ export async function SiteFooter() {
 
       <div
         data-footer-rise=""
-        className="mt-10 flex flex-col gap-3 border-t border-line pt-6 pb-8 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-8"
+        className="mt-8 flex flex-col gap-3 border-t border-line pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-8"
       >
         <p>
           &copy;{" "}

@@ -7,15 +7,17 @@ import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
 interface MotionFooterProps {
-  /** Two ribbons of words that cross at the top of the footer. */
-  bands: [string[], string[]];
+  /** Two ribbons of words that cross at the top of the footer. Omit for none. */
+  bands?: [string[], string[]];
   /** Call to action (headline + buttons). Hidden on the routes in `hideCtaOn`. */
   cta: React.ReactNode;
   hideCtaOn?: string[];
   /** Links, contact details and the legal row. */
   children: React.ReactNode;
-  /** Oversized ghost wordmark rising out of the bottom edge. */
+  /** The wordmark: a ghost rising out of the bottom edge behind the content, or
+   *  "signature": set in full across the bottom of the footer, fitted to its width. */
   wordmark: string;
+  wordmarkStyle?: "ghost" | "signature";
   wordmarkClassName?: string;
   className?: string;
 }
@@ -35,7 +37,16 @@ interface MotionFooterProps {
  *
  * Without JS or with reduced motion it is a normal, fully visible footer.
  */
-export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, wordmarkClassName, className }: MotionFooterProps) {
+export function MotionFooter({
+  bands,
+  cta,
+  hideCtaOn = [],
+  children,
+  wordmark,
+  wordmarkStyle = "ghost",
+  wordmarkClassName,
+  className,
+}: MotionFooterProps) {
   const ref = useRef<HTMLElement>(null);
   const pathname = usePathname();
   const showCta = !hideCtaOn.includes(pathname);
@@ -58,6 +69,24 @@ export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, w
       window.removeEventListener("resize", check);
     };
   }, [showCta]);
+
+  // Signature wordmark: size the type so the word spans the content width exactly.
+  useEffect(() => {
+    if (wordmarkStyle !== "signature") return;
+    const text = ref.current?.querySelector<HTMLElement>("[data-wordmark-fit]");
+    const box = text?.parentElement;
+    if (!text || !box) return;
+    const fit = () => {
+      text.style.fontSize = "100px";
+      const width = text.scrollWidth;
+      if (width) text.style.fontSize = `${((100 * box.clientWidth) / width).toFixed(2)}px`;
+    };
+    fit();
+    void document.fonts?.ready.then(fit);
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [wordmarkStyle, wordmark]);
 
   useGSAP(
     () => {
@@ -82,10 +111,16 @@ export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, w
           },
         });
 
-        tl.fromTo(q("[data-footer-inner]"), { yPercent: -14 }, { yPercent: 0 }, 0)
-          .fromTo(q("[data-band='a']"), { rotate: 0, yPercent: 40 }, { rotate: -3, yPercent: 0 }, 0)
-          .fromTo(q("[data-band='b']"), { rotate: 0, yPercent: -40 }, { rotate: 2.2, yPercent: 0 }, 0)
-          .fromTo(
+        tl.fromTo(q("[data-footer-inner]"), { yPercent: -14 }, { yPercent: 0 }, 0);
+        if (bands) {
+          tl.fromTo(q("[data-band='a']"), { rotate: 0, yPercent: 40 }, { rotate: -3, yPercent: 0 }, 0).fromTo(
+            q("[data-band='b']"),
+            { rotate: 0, yPercent: -40 },
+            { rotate: 2.2, yPercent: 0 },
+            0,
+          );
+        }
+        tl.fromTo(
             q("[data-footer-rise]"),
             { y: 56, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
@@ -149,6 +184,7 @@ export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, w
 
       <div data-footer-inner="" className="flex flex-1 flex-col">
         {/* Two crossing ribbons. */}
+        {bands ? (
         <div aria-hidden="true" className="relative pt-14 pb-6 sm:pt-20 reveal:pt-28">
           <div data-band="a" className="relative z-[1] -mx-[6vw] -rotate-3">
             <Marquee items={bands[0]} variant="band" loop={42} className="bg-foreground py-3.5 text-[0.7rem] text-background sm:text-xs" />
@@ -163,14 +199,35 @@ export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, w
             />
           </div>
         </div>
+        ) : (
+          <div aria-hidden="true" className="pt-24" />
+        )}
 
         <div className="shell flex flex-1 flex-col">
           {showCta ? <div className="py-12 sm:py-16 reveal:flex reveal:flex-1 reveal:flex-col reveal:justify-center reveal:py-6">{cta}</div> : <div className="flex-1 py-8" />}
           {children}
+          {wordmarkStyle === "signature" ? (
+            // Set in full across the content width (fitted by the effect above); each letter climbs out of its own mask.
+            <div aria-hidden="true" className="pointer-events-none overflow-hidden pt-4 pb-[1.5vw]">
+              <p
+                data-wordmark-fit=""
+                className={cn("inline-flex font-display text-[12vw] leading-[0.9] tracking-[-0.02em] whitespace-nowrap", wordmarkClassName)}
+              >
+                {Array.from(wordmark).map((char, index) => (
+                  <span key={index} className="-mb-[0.06em] inline-block overflow-hidden pb-[0.06em]">
+                    <span data-wordmark-char="" className="inline-block">
+                      {char === " " ? "\u00a0" : char}
+                    </span>
+                  </span>
+                ))}
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
 
       {/* Ghost wordmark rising out of the bottom edge, behind the content. */}
+      {wordmarkStyle === "ghost" ? (
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 translate-y-[22%] overflow-hidden">
         <p
           className={cn(
@@ -190,6 +247,7 @@ export function MotionFooter({ bands, cta, hideCtaOn = [], children, wordmark, w
           ))}
         </p>
       </div>
+      ) : null}
     </footer>
   );
 }
