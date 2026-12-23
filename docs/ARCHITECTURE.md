@@ -151,6 +151,14 @@ docs/                           this documentation
 
 The admin has **no authentication** in this phase and is marked `noindex`.
 
+**Status (Phase 5, in progress):** the building blocks are in `components/admin/`:
+the demo data store (`admin-data-provider.tsx`), the shell and navigation
+(`admin-shell.tsx`), shared UI (`admin-ui.tsx`, `row-actions.tsx`), the image picker
+(`image-field.tsx`), the gallery ordering dialog (`gallery-manager.tsx`), and the
+portfolio and wedding managers with their edit dialogs (`portfolio/`, `weddings/`).
+The `(admin)/admin` route files that mount them are not built yet, so `/admin`
+does not exist; the table above is the plan.
+
 ## Data layer
 
 ```
