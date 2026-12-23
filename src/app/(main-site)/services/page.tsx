@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { RevealImage } from "@/components/animations/reveal-image";
+import { ArrowDownRight } from "lucide-react";
+import { ExpandPanel } from "@/components/animations/expand-panel";
+import { Marquee } from "@/components/animations/marquee";
+import { Parallax } from "@/components/animations/parallax";
+import { ScrubImage } from "@/components/animations/scrub-image";
+import { SplitReveal } from "@/components/animations/split-reveal";
+import { Stagger } from "@/components/animations/stagger";
 import { ContactCta } from "@/components/main-site/contact-cta";
+import { ProcessTimeline } from "@/components/main-site/services/process-timeline";
 import { PageIntro } from "@/components/shared/page-intro";
 import { Photo } from "@/components/shared/photo";
 import { serviceService } from "@/features/services/service.service";
@@ -23,8 +30,11 @@ const PROCESS = [
   { title: "Edit & delivery", text: "A considered edit, hand-graded and retouched, delivered as a private gallery with files sized for print and web." },
 ];
 
+const pad = (n: number) => String(n).padStart(2, "0");
+
 export default async function ServicesPage() {
   const [services, settings] = await Promise.all([serviceService.getAll(), settingsService.get()]);
+  const total = pad(services.length);
 
   return (
     <>
@@ -38,74 +48,156 @@ export default async function ServicesPage() {
         }
       />
 
-      <div className="space-y-28 pb-28 sm:space-y-40">
-        {services.map((service, index) => (
-          <section key={service.id} id={service.slug} aria-labelledby={`${service.slug}-title`} className="shell grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className={cn("lg:col-span-5", index % 2 === 1 ? "lg:order-2 lg:col-start-8" : "lg:col-start-1")}>
-              <RevealImage direction={index % 2 === 1 ? "left" : "right"}>
-                <Photo image={service.image} sizes="(min-width: 1024px) 38vw, 100vw" />
-              </RevealImage>
-            </div>
-            <div className={cn("lg:col-span-6", index % 2 === 1 ? "lg:order-1 lg:col-start-1" : "lg:col-start-7")}>
-              <h2 id={`${service.slug}-title`} className="font-display text-display-md">
-                {service.name}
-              </h2>
-              <p className="mt-6 max-w-xl font-sans text-lg leading-relaxed text-muted-foreground">{service.description}</p>
-              <h3 className="mt-10 font-sans text-sm text-muted-foreground">What&rsquo;s included</h3>
-              <ul className="mt-3 grid gap-x-8 font-sans sm:grid-cols-2">
-                {service.deliverables.map((item) => (
-                  <li key={item} className="border-b border-line py-3">
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans">
-                <p className="text-muted-foreground">
-                  From <span className="font-display text-3xl text-foreground tabular-nums">{formatPrice(service.startingPrice)}</span>
-                </p>
-                <Link href="/contact" className="link-underline text-sm text-brand">
-                  Enquire about {service.name.toLowerCase()}
-                </Link>
-              </div>
-            </div>
-          </section>
-        ))}
-      </div>
-
-      <section className="section-y-sm border-t border-line" aria-labelledby="process-title">
-        <div className="shell grid gap-14 lg:grid-cols-12">
-          <h2 id="process-title" className="font-display text-display-md lg:col-span-4">
-            How a commission runs
-          </h2>
-          <ol className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:col-span-8">
-            {PROCESS.map((step, index) => (
-              <li key={step.title} className="border-t border-line pt-6">
-                <p className="font-display text-4xl text-brand tabular-nums" aria-hidden="true">
-                  {index + 1}
-                </p>
-                <h3 className="mt-4 font-display text-2xl">
-                  <span className="sr-only">Step {index + 1}: </span>
-                  {step.title}
-                </h3>
-                <p className="mt-3 font-sans leading-relaxed text-muted-foreground">{step.text}</p>
+      {/* Index: every service at a glance, each row jumps to its chapter. */}
+      <nav aria-label="Services on this page" className="shell pb-20 sm:pb-28">
+        <Stagger stagger={0.07}>
+          <ol>
+            {services.map((service, index) => (
+              <li key={service.id} className="relative">
+                <span data-line="" aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line" />
+                <a
+                  href={`#${service.slug}`}
+                  data-reveal=""
+                  className="group relative flex items-baseline gap-5 overflow-hidden py-6 sm:gap-8 sm:py-7"
+                >
+                  {/* Hover: a champagne wash rises from the line. */}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 origin-bottom scale-y-0 bg-brand/[0.07] transition-transform duration-500 ease-cinema group-hover:scale-y-100"
+                  />
+                  <span className="relative w-8 font-sans text-sm text-brand tabular-nums">{pad(index + 1)}</span>
+                  <span className="relative font-display text-3xl transition-transform duration-500 ease-cinema group-hover:translate-x-3 sm:text-5xl">
+                    {service.name}
+                  </span>
+                  <span className="relative ml-auto hidden font-sans text-sm text-muted-foreground sm:block">
+                    From {formatPrice(service.startingPrice)}
+                  </span>
+                  <ArrowDownRight
+                    aria-hidden="true"
+                    className="relative size-5 shrink-0 self-center text-muted-foreground transition-[transform,color] duration-500 ease-cinema group-hover:-rotate-45 group-hover:text-brand"
+                  />
+                </a>
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+          <span data-line="" aria-hidden="true" className="block h-px bg-line" />
+        </Stagger>
+      </nav>
 
-      <section className="shell section-y-sm border-t border-line" aria-labelledby="weddings-note">
-        <div className="max-w-2xl">
-          <h2 id="weddings-note" className="font-display text-display-sm">
+      <Marquee items={services.map((s) => s.name)} className="border-y border-line py-8 text-[clamp(3rem,9vw,8.5rem)] text-foreground/90" />
+
+      <div className="space-y-32 py-28 sm:space-y-48 sm:py-40">
+        {services.map((service, index) => {
+          const flipped = index % 2 === 1;
+          return (
+            <section
+              key={service.id}
+              id={service.slug}
+              aria-labelledby={`${service.slug}-title`}
+              className="shell relative scroll-mt-28"
+            >
+              {/* Chapter rule: number, a line that draws in, the total. */}
+              <Stagger className="mb-12 flex items-center gap-5 font-sans text-sm text-muted-foreground sm:mb-16">
+                <span data-reveal="" className="text-brand tabular-nums">
+                  {pad(index + 1)}
+                </span>
+                <span data-line="" aria-hidden="true" className="h-px flex-1 bg-line" />
+                <span data-reveal="" className="tabular-nums">
+                  / {total}
+                </span>
+              </Stagger>
+
+              <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+                <div className={cn("lg:col-span-5", flipped ? "lg:order-2 lg:col-start-8" : "lg:col-start-1")}>
+                  <ScrubImage>
+                    <Photo image={service.image} sizes="(min-width: 1024px) 38vw, 100vw" />
+                  </ScrubImage>
+                </div>
+
+                <div className={cn("relative lg:col-span-6", flipped ? "lg:order-1 lg:col-start-1" : "lg:col-start-7")}>
+                  {/* Oversized outline numeral drifting behind the copy. */}
+                  <Parallax speed={22} className="pointer-events-none absolute -top-24 right-0 hidden lg:block">
+                    <span aria-hidden="true" className="text-outline font-display text-[13rem] leading-none opacity-40">
+                      {pad(index + 1)}
+                    </span>
+                  </Parallax>
+
+                  <SplitReveal className="relative">
+                    <h2 id={`${service.slug}-title`} className="font-display text-display-md">
+                      {service.name}
+                    </h2>
+                  </SplitReveal>
+
+                  <Stagger delay={0.1} className="relative">
+                    <p data-reveal="" className="mt-6 max-w-xl font-sans text-lg leading-relaxed text-muted-foreground">
+                      {service.description}
+                    </p>
+                    <h3 data-reveal="" className="mt-10 font-sans text-sm text-muted-foreground">
+                      What&rsquo;s included
+                    </h3>
+                    <ul className="mt-3 grid gap-x-8 font-sans sm:grid-cols-2">
+                      {service.deliverables.map((item) => (
+                        <li key={item} className="relative py-3">
+                          <span data-reveal="" className="block">
+                            {item}
+                          </span>
+                          <span data-line="" aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-line" />
+                        </li>
+                      ))}
+                    </ul>
+                    <div data-reveal="" className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-4 font-sans">
+                      <p className="text-muted-foreground">
+                        From{" "}
+                        <span className="font-display text-3xl text-foreground tabular-nums">{formatPrice(service.startingPrice)}</span>
+                      </p>
+                      <Link href="/contact" className="link-underline text-sm text-brand">
+                        Enquire about {service.name.toLowerCase()}
+                      </Link>
+                    </div>
+                  </Stagger>
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+
+      {/* Scene change: an ivory panel opens to full bleed for the process. */}
+      <ExpandPanel
+        aria-labelledby="process-title"
+        className="bg-[var(--ivory)] text-[var(--ink)] [--brand:#86683c] [--line:#d6ccbb]"
+      >
+        <div className="shell section-y">
+          <div className="grid gap-8 lg:grid-cols-12">
+            <SplitReveal className="lg:col-span-7">
+              <h2 id="process-title" className="font-display text-display-md">
+                How a commission runs
+              </h2>
+            </SplitReveal>
+            <Stagger className="lg:col-span-4 lg:col-start-9 lg:self-end">
+              <p data-reveal="" className="font-sans text-lg leading-relaxed opacity-75">
+                Four steps, the same for a single portrait or a week-long campaign. You always know what happens next.
+              </p>
+            </Stagger>
+          </div>
+          <div className="mt-20">
+            <ProcessTimeline steps={PROCESS} />
+          </div>
+        </div>
+      </ExpandPanel>
+
+      <section className="shell section-y-sm" aria-labelledby="weddings-note">
+        <Stagger className="max-w-2xl">
+          <h2 id="weddings-note" data-reveal="" className="font-display text-display-sm">
             Looking for wedding photography?
           </h2>
-          <p className="mt-4 font-sans text-lg text-muted-foreground">
+          <p data-reveal="" className="mt-4 font-sans text-lg text-muted-foreground">
             Wedding collections, films and pre-wedding sessions are on {settings.weddingName}.
           </p>
-          <Link href="/weddings/packages" className="link-underline mt-6 inline-block font-sans text-sm text-brand">
+          <Link href="/weddings/packages" data-reveal="" className="link-underline mt-6 inline-block font-sans text-sm text-brand">
             See wedding collections
           </Link>
-        </div>
+        </Stagger>
       </section>
 
       <ContactCta email={settings.contactEmail} responseTime={settings.responseTime} />

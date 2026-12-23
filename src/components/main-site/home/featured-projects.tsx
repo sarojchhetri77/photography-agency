@@ -10,11 +10,15 @@ interface FeaturedProjectsProps {
   categories: Category[];
 }
 
-/** Alternating frame widths give the track a rhythm instead of a uniform card row. */
+/**
+ * Alternating frame widths give the track a rhythm instead of a uniform card row.
+ * On desktop the section is pinned at exactly 100svh, so widths are also capped by
+ * viewport height: a 2:3 portrait at 28vw would overflow a short, wide screen.
+ */
 const WIDTHS = [
-  "w-[80vw] sm:w-[58vw] lg:w-[46vw]",
-  "w-[68vw] sm:w-[40vw] lg:w-[28vw]",
-  "w-[80vw] sm:w-[52vw] lg:w-[38vw]",
+  "w-[80vw] sm:w-[58vw] lg:w-[min(46vw,82svh)]",
+  "w-[68vw] sm:w-[40vw] lg:w-[min(28vw,40svh)]",
+  "w-[80vw] sm:w-[52vw] lg:w-[min(38vw,72svh)]",
 ];
 
 export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps) {

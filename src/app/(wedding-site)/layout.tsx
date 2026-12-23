@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import { ScrollProgress } from "@/components/animations/scroll-progress";
 import { SmoothScroll } from "@/components/animations/smooth-scroll";
 import { JsClassScript } from "@/components/shared/js-class-script";
 import { SkipLink } from "@/components/shared/skip-link";
@@ -41,6 +42,7 @@ export default function WeddingSiteLayout({ children }: { children: React.ReactN
       </head>
       <body>
         <SkipLink />
+        <ScrollProgress />
         <SmoothScroll>
           <WeddingHeader />
           <main id="main">{children}</main>

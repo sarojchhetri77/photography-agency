@@ -116,9 +116,21 @@ Rules:
 | Featured projects | ScrollTrigger pin | Horizontal track on lg+; swipe and scroll-snap below | Native scroll |
 | Wedding promo stack | ScrollTrigger scrub | Three frames fan out in CSS 3D, lg+ only | Flat |
 | Wedding stories | ScrollTrigger toggles | Sticky image cross-fades with each chapter | Plain list |
+| Reading progress | Scroll listener + quickSetter | 2px champagne/umber hairline across the top, both public sites | Hidden |
+| Group entrances (`Stagger`) | ScrollTrigger, once | `[data-reveal]` items rise 28px and fade in, staggered; `[data-line]` hairlines draw from the left | Static |
+| Scrubbed image (`ScrubImage`) | ScrollTrigger scrub | Frame opens from a 10% inset while the photo pulls back from 1.28× zoom, md+ | Static |
+| Velocity marquee | gsap.ticker + ScrollTrigger | Huge display type (alternate words outlined) drifts sideways, speeds up and leans with scroll velocity, follows scroll direction. Decorative, `aria-hidden` | Static row |
+| Scene change (`ExpandPanel`) | ScrollTrigger scrub | Light panel grows from an inset rounded card to full bleed, md+ | Full bleed |
+| Process timeline | ScrollTrigger scrub | Line fills (horizontal lg+, vertical below); each step comes into focus as the line reaches it | All steps shown |
+| Services index rows | CSS | Champagne wash rises, title shifts 12px, arrow turns | Same (no movement) |
 | Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
 
-Easing: `power3.out` / `cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `none` for scrubbed scroll.
+Easing: `power3.out` / `expo.out` / `cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `expo.inOut` for hairlines drawing in, and `none` for scrubbed scroll.
+
+Rules: motion follows the scroll or marks an arrival. Nothing loops for attention except
+the marquee, which only runs while it's on screen. Pinning, scrubbed clip-paths and 3D run
+on md/lg+ only. Every effect is set up inside `gsap.matchMedia()`, so content is never
+hidden without JS or with reduced motion.
 
 ## Components (public)
 

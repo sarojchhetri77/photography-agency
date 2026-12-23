@@ -1,11 +1,23 @@
+import { Stagger } from "@/components/animations/stagger";
 import { LightboxGroup, LightboxTrigger } from "@/components/shared/lightbox";
 import { Photo } from "@/components/shared/photo";
 import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/types/media";
 
-export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; handle: string; url: string }) {
+export function InstagramStrip({
+  posts,
+  handle,
+  url,
+}: {
+  posts: MediaAsset[];
+  handle: string;
+  url: string;
+}) {
   return (
-    <section className="section-y-sm overflow-x-clip" aria-labelledby="instagram-title">
+    <section
+      className="section-y-sm overflow-x-clip"
+      aria-labelledby="instagram-title"
+    >
       <div className="shell mb-8 flex items-end justify-between gap-6">
         <h2 id="instagram-title" className="font-display text-display-sm">
           Notes from the studio
@@ -19,33 +31,38 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
           {handle} on Instagram
         </a>
       </div>
-      <LightboxGroup images={posts} label="Instagram posts">
-        <ul
-          className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1.25rem,4vw,4rem)] pb-2 sm:gap-4"
-          tabIndex={0}
-          aria-label="Recent posts, scrollable"
-        >
-          {posts.map((post, index) => (
-            <li
-              key={post.id}
-              className={cn(
-                "shrink-0 snap-start",
-                post.height > post.width ? "w-[46vw] sm:w-[24vw] lg:w-[15vw]" : "w-[58vw] sm:w-[30vw] lg:w-[19vw]",
-                index % 2 === 1 && "sm:mt-10",
-              )}
-            >
-              <LightboxTrigger index={index} className="overflow-hidden">
-                <Photo
-                  image={post}
-                  sizes="(min-width: 1024px) 19vw, 50vw"
-                  label="none"
-                  className="transition-transform duration-700 ease-cinema group-hover/lb:scale-[1.04]"
-                />
-              </LightboxTrigger>
-            </li>
-          ))}
-        </ul>
-      </LightboxGroup>
+      <Stagger stagger={0.06} y={60}>
+        <LightboxGroup images={posts} label="Instagram posts">
+          <ul
+            className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto px-[clamp(1.25rem,4vw,4rem)] pb-2 sm:gap-4"
+            tabIndex={0}
+            aria-label="Recent posts, scrollable"
+          >
+            {posts.map((post, index) => (
+              <li
+                key={post.id}
+                data-reveal=""
+                className={cn(
+                  "shrink-0 snap-start",
+                  post.height > post.width
+                    ? "w-[46vw] sm:w-[24vw] lg:w-[15vw]"
+                    : "w-[58vw] sm:w-[30vw] lg:w-[19vw]",
+                  index % 2 === 1 && "sm:mt-10",
+                )}
+              >
+                <LightboxTrigger index={index} className="overflow-hidden">
+                  <Photo
+                    image={post}
+                    sizes="(min-width: 1024px) 19vw, 50vw"
+                    label="none"
+                    className="transition-transform duration-700 ease-cinema group-hover/lb:scale-[1.04]"
+                  />
+                </LightboxTrigger>
+              </li>
+            ))}
+          </ul>
+        </LightboxGroup>
+      </Stagger>
     </section>
   );
 }

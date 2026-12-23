@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ParallaxFrame } from "@/components/animations/parallax";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { SplitReveal } from "@/components/animations/split-reveal";
+import { Stagger } from "@/components/animations/stagger";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { Photo } from "@/components/shared/photo";
 import { formatPrice } from "@/lib/format";
@@ -169,9 +170,10 @@ export function PackagesPreview({ packages }: { packages: WeddingPackage[] }) {
 /** Collections side by side, separated by hairlines rather than boxed into cards. */
 export function PackageColumns({ packages, detailed = false }: { packages: WeddingPackage[]; detailed?: boolean }) {
   return (
+    <Stagger stagger={0.12} y={40}>
     <ul className="grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
       {packages.map((pkg) => (
-        <li key={pkg.id} className={cn("relative flex flex-col px-2 py-10 md:px-8 lg:px-12", pkg.highlighted && "bg-[var(--sand)]/45")}>
+        <li key={pkg.id} data-reveal="" className={cn("relative flex flex-col px-2 py-10 md:px-8 lg:px-12", pkg.highlighted && "bg-[var(--sand)]/45")}>
           {pkg.highlighted ? (
             <p className="mb-4 font-sans text-xs text-[var(--umber)]">Most booked</p>
           ) : (
@@ -209,6 +211,7 @@ export function PackageColumns({ packages, detailed = false }: { packages: Weddi
         </li>
       ))}
     </ul>
+    </Stagger>
   );
 }
 

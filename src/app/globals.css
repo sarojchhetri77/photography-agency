@@ -117,6 +117,12 @@
   }
 }
 
+/* Hollow display type (marquee, oversized numerals). */
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--foreground) 55%, transparent);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {

@@ -1,3 +1,4 @@
+import { Marquee } from "@/components/animations/marquee";
 import type { Metadata } from "next";
 import { TestimonialCarousel } from "@/components/shared/testimonial-carousel";
 import { MomentsGallery } from "@/components/wedding-site/home/moments-gallery";
@@ -57,6 +58,11 @@ export default async function WeddingHomePage() {
       <WeddingIntro left={all[1]!.gallery[1]!} right={all[3]!.gallery[1]!} />
       <StoryScroller weddings={featured} />
       <MomentsGallery images={moments} />
+      <Marquee
+        items={["Ceremonies", "Portraits", "Films", "Celebrations", "Elopements"]}
+        loop={46}
+        className="py-12 text-[clamp(3rem,9vw,8rem)] font-light italic text-foreground/85"
+      />
       <Philosophy image={all[0]!.gallery[10]!} />
       <PreWedding images={preWedding} />
       <Films films={films} />

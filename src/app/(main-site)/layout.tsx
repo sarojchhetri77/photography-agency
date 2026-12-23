@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "../globals.css";
+import { ScrollProgress } from "@/components/animations/scroll-progress";
 import { SmoothScroll } from "@/components/animations/smooth-scroll";
 import { SiteFooter } from "@/components/main-site/site-footer";
 import { SiteHeader } from "@/components/main-site/site-header";
@@ -47,6 +48,7 @@ export default async function MainSiteLayout({ children }: LayoutProps<"/">) {
       </head>
       <body>
         <SkipLink />
+        <ScrollProgress />
         <SmoothScroll>
           <SiteHeader email={settings.contactEmail} />
           <main id="main">{children}</main>

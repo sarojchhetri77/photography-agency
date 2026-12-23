@@ -78,9 +78,11 @@ src/
   components/
     ui/                         shadcn primitives (generated; minimal edits)
     shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
-    animations/                 GSAP/Lenis client components (reveal, parallax, split text, …)
+    animations/                 GSAP/Lenis client components: reveal-image, scrub-image, parallax,
+                                split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,
+                                expand-panel, scroll-progress, smooth-scroll
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
-    main-site/                  agency-only sections, header, footer
+    main-site/                  agency-only sections, header, footer (services/ holds the process timeline)
     wedding-site/               wedding-only sections, header, footer
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema

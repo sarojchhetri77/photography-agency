@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Marquee } from "@/components/animations/marquee";
 import { AboutStudio } from "@/components/main-site/home/about-studio";
 import { CategoryIndex } from "@/components/main-site/home/category-index";
 import { CinematicHero } from "@/components/main-site/home/cinematic-hero";
@@ -58,6 +59,10 @@ export default async function HomePage() {
       <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
       <CategoryIndex categories={categories.map((c) => ({ ...c, projectCount: countByCategory.get(c.id) ?? 0 }))} />
       <FeaturedProjects projects={featured} categories={categories} />
+      <Marquee
+        items={categories.filter((c) => !c.externalHref).map((c) => c.name)}
+        className="border-y border-line py-10 text-[clamp(3.5rem,11vw,10rem)] text-foreground/90"
+      />
       <WeddingPromo images={[...promoImages]} />
       <ServicesList services={services} heading="How we can work together" />
       <AboutStudio image={makers.gallery[4] ?? makers.coverImage} city={settings.city} />
