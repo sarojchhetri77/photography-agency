@@ -88,6 +88,7 @@ src/
                                 home/viewfinder-hero.tsx is the camera-roll hero,
                                 home/kind-words.tsx the pinned testimonial reading (featured quotes beside their project's photograph) and drifting cards for the rest;
                                 home/instagram-strip.tsx the Instagram wall;
+                                home/showreel.tsx the pinned showreel (opens the film in shared/film-dialog.tsx);
                                 home/through-the-lens.tsx the pinned camera sequence; its camera
                                 prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts.
                                 home/camera-plate.tsx renders that camera shot for both
@@ -100,6 +101,7 @@ src/
     settings/                   settings + team services (studio-level content)
   data/mock/                    typed mock records: the only place fake data lives
     stock.ts                    TEMPORARY Unsplash stand-ins, mapped to assets by id prefix
+                                (media.ts → showreel is a TEMPORARY hotlinked Pexels clip)
   types/                        domain models shared by UI, services and mocks
   config/                       site identity, navigation, data-source flag
   hooks/                        small reusable client hooks
@@ -115,7 +117,7 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), Instagram wall (four columns sliding past a pinned title), CTA |
+| `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), showreel (a small window that opens to full screen), Instagram wall (four columns sliding past a pinned title), CTA |
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
 | `/portfolio` | All categories and projects |

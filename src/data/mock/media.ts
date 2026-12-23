@@ -1,4 +1,4 @@
-import type { MediaAsset, PlaceholderTone } from "@/types/media";
+import type { FilmAsset, MediaAsset, PlaceholderTone } from "@/types/media";
 import { stockPhoto } from "./stock";
 
 /**
@@ -20,13 +20,7 @@ export const RATIOS = {
 
 export type Ratio = keyof typeof RATIOS;
 
-export function asset(
-  id: string,
-  alt: string,
-  tone: PlaceholderTone,
-  ratio: Ratio = "landscape",
-  caption?: string,
-): MediaAsset {
+export function asset(id: string, alt: string, tone: PlaceholderTone, ratio: Ratio = "landscape", caption?: string): MediaAsset {
   const [width, height] = RATIOS[ratio];
   const src = stockPhoto(id, width, height);
   return src ? { id, alt, tone, width, height, caption, src, stock: true } : { id, alt, tone, width, height, caption };
@@ -52,4 +46,28 @@ export const lensFeature: MediaAsset = {
   height: 2400,
   tone: "stone",
   caption: "Mardi Himal Base Camp, Nepal",
+};
+
+/**
+ * TEMPORARY: the home page showreel. A free Pexels stock clip ("A photographer
+ * and a model during a photo session", pexels.com/video/7963099) stands in
+ * until the studio cuts its own reel. Hotlinked: a 720p file for the muted
+ * inline loop and 1080p for the player. Replace with files under /public/video.
+ */
+export const showreel: FilmAsset = {
+  id: "film_showreel",
+  title: "Studio reel",
+  description: "Temporary stock clip from Pexels, standing in for the studio's own reel.",
+  duration: "0:08",
+  poster: {
+    id: "film_showreel_poster",
+    src: "https://images.pexels.com/videos/7963099/pexels-photo-7963099.jpeg?auto=compress&cs=tinysrgb&w=1920",
+    alt: "A photographer at work with a model on set",
+    width: 1920,
+    height: 1080,
+    tone: "noir",
+    stock: true,
+  },
+  previewUrl: "https://videos.pexels.com/video-files/7963099/7963099-hd_1280_720_25fps.mp4",
+  videoUrl: "https://videos.pexels.com/video-files/7963099/7963099-hd_1920_1080_25fps.mp4",
 };

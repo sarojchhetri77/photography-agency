@@ -33,6 +33,8 @@ export interface FilmAsset {
   poster: MediaAsset;
   /** Absent until the film is uploaded. */
   videoUrl?: string;
+  /** A short, light, muted loop for inline previews (e.g. the home page showreel). */
+  previewUrl?: string;
 }
 
 export type PublishStatus = "draft" | "published";

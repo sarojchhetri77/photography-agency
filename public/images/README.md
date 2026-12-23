@@ -25,3 +25,8 @@ To use real work:
    e.g. `src: "/images/wedding/amara-and-teo/01.jpg"`, and correct `width`/`height`.
 
 Only publish client work with the client's permission. Never use stock photography presented as client work.
+
+The home page showreel is a **temporary Pexels stock clip**, hotlinked from videos.pexels.com
+(see `showreel` in `src/data/mock/media.ts`, labelled "Temporary stock"). Replace it with the
+studio's own reel: put a short muted loop (720p, a few MB) and the full film under `/public/video`
+and point `previewUrl` and `videoUrl` at them.

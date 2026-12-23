@@ -211,6 +211,17 @@
   visibility: hidden !important;
 }
 
+/* Instagram wall: hovering one print quietly dims the rest. */
+[data-ig-post],
+[data-ig-echo] {
+  transition: opacity 0.5s var(--ease-cinema, cubic-bezier(0.22, 1, 0.36, 1));
+}
+@media (hover: hover) and (min-width: 1024px) {
+  [data-ig-wall]:has([data-ig-post]:hover) :is([data-ig-post], [data-ig-echo]):not(:hover) {
+    opacity: 0.4;
+  }
+}
+
 /* Kind words: one half of a doubled card row slides past, then loops. */
 @keyframes kw-drift {
   to {

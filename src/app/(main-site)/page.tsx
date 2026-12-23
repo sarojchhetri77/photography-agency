@@ -6,9 +6,10 @@ import { FeaturedProjects } from "@/components/main-site/home/featured-projects"
 import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { KindWords } from "@/components/main-site/home/kind-words";
 import { ServicesList } from "@/components/main-site/home/services-list";
+import { Showreel } from "@/components/main-site/home/showreel";
 import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
 import { ViewfinderHero } from "@/components/main-site/home/viewfinder-hero";
-import { lensFeature } from "@/data/mock/media";
+import { lensFeature, showreel } from "@/data/mock/media";
 import { stockCameraProp } from "@/data/mock/stock";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
@@ -98,6 +99,7 @@ export default async function HomePage() {
         items={categories.filter((c) => !c.externalHref).map((c) => c.name)}
         className="border-y border-line py-10 text-[clamp(3.5rem,11vw,10rem)] text-foreground/90"
       />
+      <Showreel film={showreel} />
       <WeddingPromo images={[...promoImages]} />
       <ServicesList services={services} heading="How we can work together" />
       <AboutStudio team={team} city={settings.city} />

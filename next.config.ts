@@ -5,7 +5,11 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     // TEMPORARY: Unsplash stock stands in until the studio's own photos arrive (src/data/mock/stock.ts).
-    remotePatterns: [{ protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
+      // TEMPORARY: the showreel's poster frame comes from its Pexels stock clip (src/data/mock/media.ts).
+      { protocol: "https", hostname: "images.pexels.com", pathname: "/videos/**" },
+    ],
     qualities: [75],
   },
   experimental: {

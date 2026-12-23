@@ -46,10 +46,16 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
       const q = gsap.utils.selector(section);
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION.ok, () => {
-        const reverts = (q("[data-ig-title]") as HTMLElement[]).map((title) => focusLines(title, { start: "top 85%", end: "bottom 50%" }));
+      // The copy sits inside the pinned stage on desktop, so it has to be sharp by the time the pin starts.
+      mm.add({ ok: MOTION.ok, desktop: MOTION.desktop }, (context) => {
+        if (!context.conditions?.ok) return;
+        const desktop = Boolean(context.conditions.desktop);
+        const reverts = (q("[data-ig-title]") as HTMLElement[]).map((title) =>
+          focusLines(title, desktop ? { start: "top 95%", end: "top 45%" } : { start: "top 85%", end: "bottom 50%" }),
+        );
         const copy = q("[data-ig-copy]")[0];
-        if (copy) focusGroup(q("[data-ig-item]"), copy, { start: "top 85%", end: "bottom 45%" });
+        if (copy)
+          focusGroup(q("[data-ig-item]"), copy, desktop ? { start: "top 80%", end: "top 5%" } : { start: "top 85%", end: "bottom 45%" });
         return () => reverts.forEach((revert) => revert());
       });
 
@@ -62,18 +68,53 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
         cols.forEach((col) => {
           const [from, to] = TRAVEL[Number(col.dataset.igCol) % TRAVEL.length]!;
           tl.fromTo(col, { yPercent: from }, { yPercent: to, duration: 1 }, 0);
+          // Each print drifts a little inside its frame against the column, like a photograph behind glass.
+          const sign = to < from ? 1 : -1;
+          tl.fromTo(
+            col.querySelectorAll("[data-photo] > img"),
+            { yPercent: -6 * sign, scale: 1.14 },
+            { yPercent: 6 * sign, scale: 1.14, duration: 1 },
+            0,
+          );
         });
+
+        // Prints develop as they reach the middle of the screen and dim again towards the edges.
+        const shades = q("[data-ig-shade]") as HTMLElement[];
+        const setters = shades.map((shade) => gsap.quickSetter(shade, "opacity"));
+        let visible = false;
+        const observer = new IntersectionObserver(([entry]) => {
+          visible = Boolean(entry?.isIntersecting);
+        });
+        observer.observe(stage.current!);
+        const develop = () => {
+          if (!visible) return;
+          const middle = window.innerHeight / 2;
+          const centres = shades.map((shade) => {
+            const box = shade.getBoundingClientRect();
+            return (box.top + box.bottom) / 2;
+          });
+          centres.forEach((centre, i) => {
+            const distance = Math.min(1, Math.abs(centre - middle) / (window.innerHeight * 0.62));
+            setters[i]!(0.04 + distance * distance * 0.62);
+          });
+        };
+        gsap.ticker.add(develop);
+        return () => {
+          gsap.ticker.remove(develop);
+          observer.disconnect();
+          gsap.set(shades, { clearProps: "opacity" });
+        };
       });
 
       mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
-        (q("[data-ig-col]") as HTMLElement[]).forEach((col, c) => {
+        (q("[data-ig-stack]") as HTMLElement[]).forEach((stack, side) => {
           gsap.fromTo(
-            col,
-            { yPercent: c % 2 ? 6 : 0 },
+            stack,
+            { yPercent: side ? 5 : -2 },
             {
-              yPercent: c % 2 ? -4 : 0,
+              yPercent: side ? -5 : 2,
               ease: "none",
-              scrollTrigger: { trigger: col, start: "top bottom", end: "bottom top", scrub: true },
+              scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
             },
           );
         });
@@ -118,6 +159,7 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
         {/* The wall: two columns on phones, four around the title on desktop. */}
         <LightboxGroup images={posts} label="Instagram posts">
           <div
+            data-ig-wall=""
             className={cn(
               "shell mt-14 grid grid-cols-2 items-start gap-3 sm:gap-4",
               "lg:absolute lg:inset-0 lg:mt-0 lg:max-w-none lg:grid-cols-[1fr_1fr_clamp(20rem,28vw,30rem)_1fr_1fr] lg:gap-5",
@@ -137,14 +179,17 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
                   .map(({ column, c }) => (
                     <ul key={c} data-ig-col={c} className={cn("grid gap-3 sm:gap-4 lg:row-start-1 lg:gap-5", DESKTOP_TRACK[c])}>
                       {column.map(({ post, index }) => (
-                        <li key={post.id}>
+                        <li key={post.id} data-ig-post="">
                           <Post post={post} index={index} />
                         </li>
                       ))}
                       {/* Desktop only: repeats so the column never runs short while it slides. */}
                       {column.slice(0, 2).map(({ post }) => (
-                        <li key={`${post.id}-echo`} aria-hidden="true" className="hidden lg:block">
-                          <Photo image={post} sizes="15vw" label="none" />
+                        <li key={`${post.id}-echo`} data-ig-echo="" aria-hidden="true" className="hidden lg:block">
+                          <div className="relative">
+                            <Photo image={post} sizes="15vw" label="none" />
+                            <span data-ig-shade="" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+                          </div>
                         </li>
                       ))}
                     </ul>
@@ -167,6 +212,7 @@ function Post({ post, index }: { post: MediaAsset; index: number }) {
         label="none"
         className="transition-transform duration-700 ease-cinema group-hover/lb:scale-[1.04] group-focus-visible/lb:scale-[1.04]"
       />
+      <span data-ig-shade="" aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
       <span
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-12 font-sans text-xs leading-snug text-white opacity-0 transition-opacity duration-500 group-hover/lb:opacity-100 group-focus-visible/lb:opacity-100"
