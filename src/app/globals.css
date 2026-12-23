@@ -204,6 +204,25 @@
   }
 }
 
+/* Viewfinder hero: contact-strip progress and the slow drift on the live frame. */
+@keyframes hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes hero-drift {
+  from {
+    transform: scale(1.06);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
 @keyframes hero-failsafe {
   to {
     opacity: 1;

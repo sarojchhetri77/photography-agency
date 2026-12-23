@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { Marquee } from "@/components/animations/marquee";
 import { AboutStudio } from "@/components/main-site/home/about-studio";
 import { CategoryIndex } from "@/components/main-site/home/category-index";
-import { CinematicHero } from "@/components/main-site/home/cinematic-hero";
 import { FeaturedProjects } from "@/components/main-site/home/featured-projects";
 import { InstagramStrip } from "@/components/main-site/home/instagram-strip";
 import { ServicesList } from "@/components/main-site/home/services-list";
 import { ThroughTheLens } from "@/components/main-site/home/through-the-lens";
+import { ViewfinderHero } from "@/components/main-site/home/viewfinder-hero";
 import { stockCameraProp } from "@/data/mock/stock";
 import { StudioIntro } from "@/components/main-site/home/studio-intro";
 import { WeddingPromo } from "@/components/main-site/home/wedding-promo";
@@ -40,8 +40,14 @@ export default async function HomePage() {
     weddingService.getFeatured(),
   ]);
 
-  const hero = featured[0]!;
-  const heroCategory = categories.find((c) => c.id === hero.categoryId);
+  const categoryOf = (id: string) => categories.find((c) => c.id === id);
+  const heroFrames = featured.slice(0, 4).map((project) => ({
+    image: project.coverImage,
+    title: project.title,
+    place: project.location,
+    category: categoryOf(project.categoryId)?.name ?? "Selected work",
+    href: `/portfolio/${categoryOf(project.categoryId)?.slug ?? "editorial"}/${project.slug}`,
+  }));
   const countByCategory = new Map<string, number>();
   for (const project of projects) countByCategory.set(project.categoryId, (countByCategory.get(project.categoryId) ?? 0) + 1);
 
@@ -51,12 +57,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <CinematicHero
-        image={hero.coverImage}
+      <ViewfinderHero
+        frames={heroFrames}
         lines={["Every frame", "is a scene."]}
-        intro={`${settings.agencyName} is a photography studio in ${settings.city} for editorial, portrait, brand and interior work.`}
-        credit={{
-          label: hero.coverImage.stock ? `Temporary stock image. See ${hero.title}` : `From ${hero.title}, ${hero.location}`, href: `/portfolio/${heroCategory?.slug}/${hero.slug}` }}
+        intro={`${settings.agencyName} is a photography studio in ${settings.city}. Editorial, portrait, brand and interior work, planned like a film and shot with patience.`}
+        primary={{ label: "See the work", href: "/portfolio" }}
+        secondary={{ label: "start a project", href: "/contact" }}
       />
       <StudioIntro tall={makers.gallery[0]!} wide={{ ...makers.coverImage, caption: `${makers.title}, ${makers.location}` }} />
       {lens ? (

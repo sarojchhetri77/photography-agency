@@ -85,7 +85,8 @@ src/
                                 expand-panel, magnetic, scroll-progress, smooth-scroll (getLenis())
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
     main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
-                                home/through-the-lens.tsx is the pinned camera sequence; its camera
+                                home/viewfinder-hero.tsx is the camera-roll hero,
+                                home/through-the-lens.tsx the pinned camera sequence; its camera
                                 prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts)
     wedding-site/               wedding-only sections, header, footer
     admin/                      dashboard shell, tables, dialogs, form fields

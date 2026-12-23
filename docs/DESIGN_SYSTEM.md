@@ -11,14 +11,19 @@ workspace that borrows the brand's type and accent.
 
 1. **The photograph is the hero.** Type and UI frame the image and never compete
    with it. Generous negative space, few borders, no decorative gradients.
-2. **One memorable moment per site.** The agency has the letterbox hero: the image
-   opens like a widescreen frame. The wedding site has its scroll-told featured
+2. **One memorable language per site.** The agency speaks camera: the viewfinder
+   hero and the "Through the lens" sequence share frame marks, readouts and a shutter. The wedding site has its scroll-told featured
    stories. Everything around them stays disciplined.
 3. **Editorial asymmetry over grids of cards.** Compositions offset images, mix
    aspect ratios and let text sit in the gutters. Card grids appear only in the admin.
 4. **Motion answers the scroll or a person's action.** No looping decoration. All
-   motion has a reduced-motion equivalent.
-5. **Honest placeholders.** Missing photography renders as labelled tonal frames,
+   motion has a reduced-motion equivalent. The hero's camera roll is the one timed
+   exception: it pauses on hover, off screen and from its pause button, and never
+   advances with reduced motion.
+5. **Typeset, don't decorate.** Headlines are set in one style and colour. No single
+   accent word in italic or brand colour, no dot-and-tracked-caps eyebrows, no pill
+   buttons with sliding arrows. Character comes from size, measure, indents and line breaks.
+6. **Honest placeholders.** Missing photography renders as labelled tonal frames,
    never as stock images presented as client work.
 
 ## Colour
@@ -109,7 +114,7 @@ Rules:
 
 | Moment | Library | Behaviour | Reduced motion |
 | --- | --- | --- | --- |
-| Agency hero letterbox | GSAP timeline | Image opens from a widescreen slit; lines rise | Static, fully visible |
+| Viewfinder hero (agency home) | GSAP timeline + CSS | The viewfinder opens from a letterbox slit while the photo settles from 1.22×; headline lines rise; frame marks and readouts draw in; the contact strip rises. Camera roll: the progress line under the live thumbnail is the timer (6.5s, pauses in place); each change fires a shutter (curtains + flash) and updates readouts and the [nn/nn] counter; the live frame drifts 1.06→1. Scroll-out: copy lifts away, the panel sinks | Static first frame; thumbnails swap frames without the shutter; no auto-advance |
 | Split headlines | GSAP SplitText | Lines rise from a mask on enter | Static |
 | Image reveal | GSAP + ScrollTrigger | Clip-path wipe + slight scale settle | Static |
 | Parallax | ScrollTrigger scrub | ±8–12% y-offset, md+ only | None |
