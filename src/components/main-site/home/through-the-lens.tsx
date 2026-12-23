@@ -66,10 +66,10 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
         const distance = q("[data-hud-distance]")[0] as HTMLElement;
         const zoom = q("[data-lens-camera-zoom]")[0] as HTMLElement | undefined;
         // Seconds of timeline given to the push into the camera's lens.
-        const T0 = zoom && camera ? 1.8 : 0;
+        const T0 = zoom && camera ? 3 : 0;
 
         // Geometry of the print inside the stage (offsets ignore transforms).
-        const geo = { sw: 0, sh: 0, bw: 0, bh: 0, x: 0, y: 0, scale: 1 };
+        const geo = { sw: 0, sh: 0, bw: 0, bh: 0, x: 0, y: 0, scale: 1, fill: 1 };
         const measure = () => {
           let left = 0;
           let top = 0;
@@ -86,6 +86,8 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           geo.scale = Math.max(geo.sw / geo.bw, geo.sh / geo.bh) * 1.02;
           geo.x = geo.sw / 2 - (left + geo.bw / 2);
           geo.y = geo.sh / 2 - (top + geo.bh / 2);
+          // Camera push-in: scale at which the lens glass covers the stage diagonal.
+          if (zoom && camera) geo.fill = (Math.hypot(geo.sw, geo.sh) / 2 / (camera.glass * zoom.offsetWidth)) * 1.2;
         };
         measure();
 
@@ -140,7 +142,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           scrollTrigger: {
             trigger: section,
             start: "top top",
-            end: T0 ? "+=340%" : "+=280%",
+            end: T0 ? "+=420%" : "+=280%",
             pin: true,
             scrub: 0.8,
             invalidateOnRefresh: true,
@@ -154,16 +156,22 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
         // Start state: full-bleed, closed iris, soft and zoomed.
         tl.set(q("[data-lens-copy] > *, [data-lens-caption]"), { autoAlpha: 0, y: 40 }, 0);
 
-        // 0. Into the camera: push towards the front glass, accelerating.
+        // 0. Into the camera: a steady push towards the front glass.
         if (zoom && camera) {
-          // Scale about the lens centre until the glass covers the stage diagonal.
-          const fill = () => (Math.hypot(geo.sw, geo.sh) / 2 / (camera.glass * zoom.offsetWidth)) * 1.2;
-          tl.fromTo(q("[data-lens-camera]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.5 }, T0 - 0.5).fromTo(
-            zoom,
-            { scale: 1 },
-            { scale: fill, duration: T0, ease: "power2.in" },
+          // Scale about the lens centre until the glass covers the stage diagonal
+          // (geo.fill). The scale grows geometrically (fill^p), so every bit of scroll
+          // magnifies by the same factor: a steady dolly-in, not a lurch at the end.
+          // Written directly: nothing else animates this element, and the CSS
+          // \`translate\` that centres the lens composes with it.
+          const setScale = (value: number) => (zoom.style.transform = `scale(${value.toFixed(4)})`);
+          const push = { p: 0 };
+          tl.fromTo(q("[data-lens-camera]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.9, ease: "power1.in" }, T0 - 0.9).fromTo(
+            push,
+            { p: 0 },
+            { p: 1, duration: T0, onUpdate: () => setScale(Math.pow(geo.fill, push.p)) },
             0,
           );
+          setScale(1);
         }
 
         tl.fromTo(q("[data-lens-intro]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6 }, T0 ? 0.1 : 0.4)
@@ -222,6 +230,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
         drawFocus();
 
         return () => {
+          if (zoom) zoom.style.transform = "";
           photo.style.clipPath = "";
           inner.style.filter = "";
         };
