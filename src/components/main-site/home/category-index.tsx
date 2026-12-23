@@ -186,8 +186,8 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                       key={category.id}
                       aria-hidden={!on}
                       className={cn(
-                        "flex items-start justify-between gap-8 [grid-area:1/1] transition-[opacity,transform] duration-500 ease-cinema",
-                        on ? "opacity-100" : "pointer-events-none translate-y-2 opacity-0",
+                        "flex items-start justify-between gap-8 [grid-area:1/1] transition-[opacity,transform] ease-cinema",
+                        on ? "opacity-100 delay-150 duration-500" : "pointer-events-none translate-y-2 opacity-0 duration-150",
                       )}
                     >
                       <p className="max-w-sm text-sm text-pretty text-muted-foreground">
