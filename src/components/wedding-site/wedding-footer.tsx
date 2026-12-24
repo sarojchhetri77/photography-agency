@@ -1,7 +1,5 @@
-import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Magnetic } from "@/components/animations/magnetic";
 import { CopyrightYear } from "@/components/shared/copyright-year";
 import { BackToTop } from "@/components/shared/motion-footer/back-to-top";
 import { MotionFooter } from "@/components/shared/motion-footer/motion-footer";
@@ -18,57 +16,43 @@ export async function WeddingFooter() {
   return (
     <MotionFooter
       className="bg-[var(--sand)]"
-      bands={[
-        ["Ceremonies", "Portraits", "Films", "Elopements", "Celebrations"],
-        [
-          settings.acceptingBookings ? `Booking ${settings.bookingYear}` : "Waiting list open",
-          "Europe and further afield",
-          `Replies ${settings.responseTime}`,
-          "Photography and film",
-        ],
-      ]}
       hideCtaOn={["/weddings/enquire"]}
       wordmark={settings.weddingName}
-      wordmarkClassName="italic font-light"
+      wordmarkStyle="signature"
+      wordmarkClassName="font-sans font-light tracking-[-0.05em]"
       cta={
-        <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-          <p data-footer-rise="" className="text-sm text-[var(--umber)]">
-            With love, from {settings.city}
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
+          <p data-footer-rise="" className="font-sans text-sm text-muted-foreground lg:col-span-2 lg:pt-4">
+            From {settings.city}
           </p>
-          <h2 data-footer-rise="" className="mt-5 font-display text-display-lg font-light italic">
-            Tell us about your day
-          </h2>
-          <p data-footer-rise="" className="mt-5 max-w-md text-muted-foreground">
-            {availability}
-          </p>
-          <div data-footer-rise="" className="mt-8 flex flex-wrap justify-center gap-3">
-            <Magnetic>
+          <div className="lg:col-span-10">
+            <h2
+              data-footer-rise=""
+              className="max-w-[16ch] font-sans text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1] font-light tracking-[-0.035em] text-balance"
+            >
+              Tell us about your day.
+            </h2>
+            <p data-footer-rise="" className="mt-6 max-w-[44ch] font-serif text-[1.1875rem] leading-[1.6] text-muted-foreground">
+              {availability}
+            </p>
+            <div data-footer-rise="" className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link
-                href="/weddings/enquire"
-                className="group inline-flex min-h-14 items-center gap-3 bg-foreground px-9 text-sm text-background transition-colors duration-300 hover:bg-[var(--umber)]"
+                href={weddingCta.href}
+                className="inline-flex min-h-12 items-center bg-foreground px-7 font-sans text-sm text-background transition-colors duration-300 hover:bg-[var(--umber)]"
               >
-                Begin your enquiry
-                <ArrowUpRight
-                  aria-hidden="true"
-                  className="size-4 transition-transform duration-500 ease-cinema group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
+                {weddingCta.label}
               </Link>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href={`mailto:${settings.contactEmail}`}
-                className="inline-flex min-h-14 items-center border border-foreground/25 bg-background/50 px-7 text-sm backdrop-blur-sm transition-colors duration-300 hover:border-foreground"
-              >
+              <a href={`mailto:${settings.contactEmail}`} className="link-underline font-sans text-sm">
                 {settings.contactEmail}
               </a>
-            </Magnetic>
+            </div>
           </div>
         </div>
       }
     >
-      <div data-footer-rise="" className="flex flex-col items-center gap-6 border-t border-line pt-10 text-center text-sm">
-        <nav aria-label="Weddings footer">
-          <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3">
+      <div data-footer-rise="" className="grid gap-x-10 gap-y-6 border-t border-line pt-10 font-sans text-sm lg:grid-cols-12">
+        <nav aria-label="Weddings footer" className="lg:col-span-6 lg:col-start-3">
+          <ul className="flex flex-wrap gap-x-8 gap-y-3">
             {[{ label: "Home", href: "/weddings" }, ...weddingNav, weddingCta].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="link-underline">
@@ -83,9 +67,9 @@ export async function WeddingFooter() {
             </li>
           </ul>
         </nav>
-        <p className="max-w-md text-muted-foreground">
+        <p className="max-w-md text-muted-foreground lg:col-span-4">
           {settings.weddingName} is the wedding studio of{" "}
-          <Link href="/" className="link-underline text-[var(--umber)]">
+          <Link href="/" className="link-underline text-foreground">
             {settings.agencyName}
           </Link>
           , a photography studio for editorial, portrait, brand and interior work.
@@ -104,7 +88,9 @@ export async function WeddingFooter() {
           {settings.agencyName}
         </p>
         {siteConfig.demoMode ? (
-          <p className="text-center">Preview build: photographs are temporary Unsplash stock, not our couples; stories, names and quotes are sample content.</p>
+          <p className="text-center">
+            Preview build: photographs are temporary Unsplash stock, not our couples; stories, names and quotes are sample content.
+          </p>
         ) : null}
         <BackToTop className="shrink-0 text-foreground hover:text-[var(--umber)]" />
       </div>
