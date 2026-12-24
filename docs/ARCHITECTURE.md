@@ -54,7 +54,9 @@ Each route group owns its own root layout (`<html>`/`<body>`). This lets each si
 The wedding root layout lives at `src/app/(wedding-site)/layout.tsx`; its pages sit
 under `(wedding-site)/weddings/`, so every wedding URL starts with `/weddings`.
 The wedding header is transparent only on pages that open with a full-bleed photo
-(`/weddings` and `/weddings/stories/*`).
+(`/weddings/stories/*`). On the wedding home it is clear at the top and, once scrolled,
+takes on the light of the hour from two variables `home/the-day.tsx` sets on `<html>`
+(`--day-now`, `--day-now-ink`; removed when the page unmounts or is hidden).
 
 Trade-offs:
 
@@ -95,6 +97,10 @@ src/
                                 studio-intro.tsx, where it travels down the page, and
                                 through-the-lens.tsx, which takes it over when it pins)
     wedding-site/               wedding-only sections, header, footer
+                                (home/the-day.tsx: <TheDay> runs the wedding home's light and clocks,
+                                <Hour> is one section of the day; home/story-order.tsx the recent
+                                weddings list with its following preview; home/wedding-sections.tsx
+                                Philosophy (about page) and PackageColumns (packages page))
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema
     portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
@@ -129,7 +135,7 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/weddings` | Home: hero, intro, featured stories, gallery, philosophy, pre-wedding, films, testimonials, packages, CTA |
+| `/weddings` | Home, "the day in order": seven hours of a wedding day, each a section with its time and moment in a sticky margin (08:30 getting ready: headline and first photographs; 11:40 how we work; 14:00 recent weddings as an order of service; 18:20 golden hour portraits; 20:15 candid photographs and two couples' words; 22:40 films; six weeks later: the gallery, collections and CTA). The page's light shifts from hour to hour as it scrolls |
 | `/weddings/portfolio` | All wedding stories, client-side filter by region |
 | `/weddings/stories/[slug]` | Editorial wedding story with ordered gallery |
 | `/weddings/packages` | Collections, add-ons, FAQ |

@@ -12,8 +12,8 @@ workspace that borrows the brand's type and accent.
 1. **The photograph is the hero.** Type and UI frame the image and never compete
    with it. Generous negative space, few borders, no decorative gradients.
 2. **One memorable language per site.** The agency speaks camera: the viewfinder
-   hero and the "Through the lens" sequence share frame marks, readouts and a shutter. The wedding site has its scroll-told featured
-   stories. Everything around them stays disciplined.
+   hero and the "Through the lens" sequence share frame marks, readouts and a shutter. The wedding home tells a wedding
+   day in order: each section is an hour, its time ticking in the margin while the page's light moves from morning to night. Everything around them stays disciplined.
 3. **Editorial asymmetry over grids of cards.** Compositions offset images, mix
    aspect ratios and let text sit in the gutters. Card grids appear only in the admin.
 4. **Motion answers the scroll or a person's action.** No looping decoration. All
@@ -52,6 +52,21 @@ workspace that borrows the brand's type and accent.
 
 The wedding palette deliberately has **no terracotta or clay accent**. Warmth comes
 from browns and champagne.
+
+#### The light of the day (wedding home)
+
+Each `<Hour>` carries `data-light`; the tokens live in `globals.css` and map onto
+`--foreground`, `--muted-foreground` and `--line` inside the section, so shared
+components restyle with the hour. Reduced motion and no-JS show each hour as its own band.
+
+| Light | Background | Text | Secondary | Rules |
+| --- | --- | --- | --- | --- |
+| `morning`, `after` | `#EEEDE8` | `#2B2623` | `#6B635B` | `#D5D1C7` |
+| `late` | `#EBE6DD` | `#2B2623` | `#6B6157` | `#D6CDBF` |
+| `afternoon` | `#E6DCCB` | `#2B2623` | `#66594B` | `#D0C2AB` |
+| `golden` | `#D8BA88` | `#2A2119` | `#57432E` | `#C2A26F` |
+| `dusk` | `#4A3B3F` | `#F1E8DC` | `#CDBFB2` | `#66555A` |
+| `night` | `#1E1B23` | `#EEE6DA` | `#A99F96` | `#3A3440` |
 
 ### Admin: `data-site="admin"`
 
@@ -97,8 +112,10 @@ Rules:
 - Headlines use `text-wrap: balance`; paragraphs use `text-pretty` and stay under ~70ch.
 - No all-caps tracked "eyebrow" labels. Metadata (location, date) is set in small
   sentence-case text in the secondary colour.
-- No single-word colour or italic accents inside headlines. Wedding headlines may be
-  set entirely in italic.
+- No single-word colour or italic accents inside headlines. Wedding inner-page headlines
+  may be set entirely in italic. The wedding home sets its headlines and clock times in
+  light Hanken Grotesk (300, tight tracking) and its paragraphs and quotes in Newsreader
+  roman: no italics, no centred hero, everything left-aligned to the content column.
 - Numbers in tables and prices use `tabular-nums`.
 
 ## Layout
@@ -125,6 +142,7 @@ Rules:
 | Showreel (home) | ScrollTrigger pin + scrub | lg+: the reel plays silently in a small centred 16:9 window between the words "Show" and "reel"; scrolling opens the window (clip inset) to the full screen while the footage settles from a 1.25 zoom and the words slide out to the edges and fade; at full size a shade rises and the title and a "Watch with sound" button arrive, opening the film player. Below lg: a full-width frame that opens as it scrolls in. The muted loop plays only while on screen | Poster frame, no autoplay; the button still opens the player |
 | Wedding promo (home) | ScrollTrigger scrub | An ivory album page opens out of the dark one (clip inset → full bleed); the headline pulls into focus; three frames at three depths: the large one opens from an inset while the two small ones drift at their own speeds (`data-sf-drift`) | Static page and frames |
 | Services, About, Kind words, Instagram (home) | ScrollTrigger scrub via `ScrollFocus` | Same focus-pull language: headings sharpen line by line, service rows draw their hairline then sharpen number, name and price, the crew call sheet (lg+: pinned; the four role cards arrive as a loose pile of prints and scrolling deals them out one at a time, each straightening, losing its shadow and settling its photograph, then its text pulls into focus while the rule draws and the "on set" count ticks 00 → 04; below lg they lift in as their frames open), kind words (lg+: three featured quotes pinned, each beside a photograph from its shoot; the photograph wipes up over the last while the quote develops word by word from faint and soft to sharp, the author and project link settle in, then the quote lifts away for the next; a 01 / 03 counter and a clickable rail let people skip ahead; below lg the featured quotes sit in a column, each frame opening and each quote pulling into focus; every other quote runs as cards in two rows drifting in opposite directions, paused on hover or focus, a scrollable row for reduced motion), "Notes from the studio" (lg+: pinned for one screen; the title, sharp before the pin starts, holds in the centre while four columns of posts slide past it, neighbours in opposite directions and the outer pair faster than the inner, edges fading through a mask; each print drifts inside its frame against its column and develops (a black shade lifts) as it nears the middle of the screen, dimming again towards the edges; hovering one print dims the rest and shows its note, click opens the lightbox; below lg two stacks drift apart slightly; no blur on photographs) | Static |
+| The day in order (wedding home) | ScrollTrigger + SplitText | On load the headline rises line by line from masks, the main photograph opens from the bottom (clip) while settling from 1.15×, and the intro, buttons and second photograph fade up. On scroll the page's light holds through each hour, then turns to the next hour's over the last third of a screen (background and rules linearly, text over the middle third so it never sits on its own tone); the header follows it. Each hour's clock in the margin ticks from its time to the next hour's (the dancing stops at 00:30; "six weeks later" stands still). Headings pull into focus and photographs open or drift through `ScrollFocus`. Recent weddings: on lg+ a sticky 4:5 preview crossfades to the row that's hovered or focused; phones show a thumbnail per row | Bands of colour, fixed times, static headline and photographs |
 | Wedding stories | ScrollTrigger toggles | Sticky image cross-fades with each chapter | Plain list |
 | Reading progress | Scroll listener + quickSetter | 2px champagne/umber hairline across the top, both public sites | Hidden |
 | Group entrances (`Stagger`) | ScrollTrigger, once | `[data-reveal]` items rise 28px and fade in, staggered; `[data-line]` hairlines draw from the left | Static |
