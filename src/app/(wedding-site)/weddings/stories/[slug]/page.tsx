@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ParallaxFrame } from "@/components/animations/parallax";
 import { RevealImage } from "@/components/animations/reveal-image";
 import { SplitReveal } from "@/components/animations/split-reveal";
@@ -30,7 +31,54 @@ export async function generateMetadata({ params }: PageProps<"/weddings/stories/
   });
 }
 
-export default async function WeddingStoryPage({ params }: PageProps<"/weddings/stories/[slug]">) {
+/**
+ * Every story page shares one prefetched shell: the cover-shaped placeholder
+ * below. The story itself depends on the URL, so it reads `params` inside the
+ * Suspense boundary and streams in, which keeps clicks from the stories list
+ * instant (reading `params` up here would tie the shell to a single story).
+ */
+export default function WeddingStoryPage({ params }: PageProps<"/weddings/stories/[slug]">) {
+  return (
+    <Suspense fallback={<StoryPlaceholder />}>
+      <Story params={params} />
+    </Suspense>
+  );
+}
+
+/** The shape of a story while it arrives: the dark cover with the names low on the left, then the facts beside the summary. */
+function StoryPlaceholder() {
+  return (
+    <article aria-busy="true" aria-label="Loading the story">
+      <div className="relative h-[100svh] min-h-[620px] bg-[#221d1a] text-[#f4f1ea]">
+        <div className={cn(grid, "h-full content-end gap-y-4 pb-14 sm:pb-20")}>
+          <div className={margin}>
+            <div className="h-3.5 w-20 bg-current opacity-15 lg:mb-4" />
+          </div>
+          <div className={content}>
+            <div className="h-[clamp(3rem,9vw,8.5rem)] w-[min(36rem,80%)] bg-current opacity-10" />
+            <div className="mt-6 h-4 w-64 max-w-full bg-current opacity-15" />
+          </div>
+        </div>
+      </div>
+      <div className={cn(grid, "gap-y-10 py-[clamp(4rem,8vw,7rem)]")}>
+        <div className={cn(margin, "space-y-5")}>
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="space-y-2">
+              <div className="h-3 w-14 bg-line" />
+              <div className="h-3.5 w-24 bg-line" />
+            </div>
+          ))}
+        </div>
+        <div className={cn(content, "space-y-4")}>
+          <div className="h-8 w-[min(34rem,90%)] bg-line" />
+          <div className="h-8 w-[min(26rem,70%)] bg-line" />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+async function Story({ params }: { params: PageProps<"/weddings/stories/[slug]">["params"] }) {
   const { slug } = await params;
   const wedding = await weddingService.getBySlug(slug);
   if (!wedding) notFound();
