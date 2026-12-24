@@ -5,6 +5,7 @@ import { useRef } from "react";
 import { Photo } from "@/components/shared/photo";
 import { CameraPlate, type LensCamera } from "./camera-plate";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
+import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import type { MediaAsset } from "@/types/media";
 
 interface ThroughTheLensProps {
@@ -178,7 +179,12 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           // 1. Iris
           .fromTo(inner, { scale: 1.18 }, { scale: 1.04, duration: 5 }, T0)
           .fromTo(q("[data-lens-blades]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.4 }, T0 + 2.4)
-          .fromTo(iris, { open: 0, turn: 0 }, { open: 1, turn: Math.PI / 3, duration: 2.6, ease: "power1.inOut", onUpdate: drawIris }, T0 + 0.2)
+          .fromTo(
+            iris,
+            { open: 0, turn: 0 },
+            { open: 1, turn: Math.PI / 3, duration: 2.6, ease: "power1.inOut", onUpdate: drawIris },
+            T0 + 0.2,
+          )
           // 2. HUD
           .fromTo(q("[data-hud]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, T0 + 1.9)
           .fromTo(q("[data-hud-corner]"), { scale: 1.25 }, { scale: 1, duration: 0.8, ease: "power2.out" }, T0 + 1.9)
@@ -235,12 +241,52 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           inner.style.filter = "";
         };
       });
+
+      // Phones: the print arrives through an opening aperture, turning straight as the f-number steps down to f/2.8.
+      mm.add(MOTION.phone, () => {
+        const section = ref.current;
+        if (!section) return;
+        const q = gsap.utils.selector(section);
+        const photo = q("[data-lens-photo]")[0] as HTMLElement;
+        const image = q("[data-lens-inner] [data-photo] > img")[0];
+        const fstop = q("[data-lens-fstop]")[0] as HTMLElement | undefined;
+        const tl = gsap.timeline({
+          defaults: { ease: "none" },
+          scrollTrigger: {
+            trigger: photo,
+            start: "top 92%",
+            end: "center 45%",
+            scrub: 0.6,
+            onUpdate: (self) => {
+              if (fstop) fstop.textContent = `f/${F_STOPS[Math.min(F_STOPS.length - 1, Math.floor(self.progress * F_STOPS.length))]}`;
+            },
+          },
+        });
+        tl.fromTo(
+          photo,
+          { clipPath: "circle(9% at 50% 50%)", rotation: 9, scale: 0.86 },
+          { clipPath: "circle(75% at 50% 50%)", rotation: 0, scale: 1, duration: 1 },
+          0,
+        );
+        if (image) tl.fromTo(image, { scale: 1.4 }, { scale: 1, duration: 1 }, 0);
+        const revert = focusLines(q("#lens-title")[0] as HTMLElement, { start: "top 88%", end: "bottom 55%" });
+        focusGroup(q("[data-lens-copy] > :not(h2)"), q("[data-lens-copy]")[0]!, { start: "top 85%", end: "bottom 60%" });
+        return () => {
+          revert();
+          if (fstop) fstop.textContent = "f/2.8";
+        };
+      });
     },
     { scope: ref },
   );
 
   return (
-    <section ref={ref} data-lens-section="" aria-labelledby="lens-title" className="relative overflow-hidden border-t border-line bg-background">
+    <section
+      ref={ref}
+      data-lens-section=""
+      aria-labelledby="lens-title"
+      className="relative overflow-hidden border-t border-line bg-background"
+    >
       <div data-lens-stage="" className="relative lg:h-[100svh]">
         <div className="shell grid items-center gap-12 py-24 sm:py-32 lg:h-full lg:grid-cols-12 lg:py-0">
           <figure className="mx-auto w-full max-w-md px-3 sm:px-0 lg:col-span-5 lg:col-start-2 lg:w-[min(100%,calc((100svh-13rem)*0.8))] lg:max-w-none">
@@ -252,10 +298,13 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
                 <Photo image={image} sizes="(min-width: 1024px) 100vw, 90vw" layout="fill" label="none" />
               </div>
             </div>
-            <figcaption data-lens-caption="" className="mt-8 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground tabular-nums">
+            <figcaption
+              data-lens-caption=""
+              className="mt-8 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground tabular-nums"
+            >
               <span className="text-foreground">{caption}</span>
               <span>
-                f/2.8 · {SHUTTER} · ISO {ISO}
+                <span data-lens-fstop="">f/2.8</span> · {SHUTTER} · ISO {ISO}
               </span>
               {image.stock ? <span className="uppercase tracking-[0.14em]">Temporary stock</span> : null}
             </figcaption>
@@ -267,8 +316,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
               Every frame is composed before it&rsquo;s captured.
             </h2>
             <p className="mt-6 max-w-md font-sans text-lg leading-relaxed text-muted-foreground">
-              Light, distance and timing are decided long before the shutter. That patience is the difference
-              between a picture and a scene.
+              Light, distance and timing are decided long before the shutter. That patience is the difference between a picture and a scene.
             </p>
             <Link href={href} className="link-underline mt-8 inline-block font-sans text-sm text-brand">
               See the full story
@@ -285,13 +333,21 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
 
         {/* Opening shot: a real camera, lens-on. The push-in is scaled about the lens centre. */}
         {camera ? (
-          <div data-lens-camera="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 hidden lg:block z-[25] overflow-hidden bg-background">
+          <div
+            data-lens-camera=""
+            aria-hidden="true"
+            className="pointer-events-none invisible absolute inset-0 hidden lg:block z-[25] overflow-hidden bg-background"
+          >
             <CameraPlate camera={camera} />
           </div>
         ) : null}
 
         {/* Intro label */}
-        <div data-lens-intro="" aria-hidden="true" className="pointer-events-none invisible absolute inset-x-0 bottom-[9%] z-[26] text-center">
+        <div
+          data-lens-intro=""
+          aria-hidden="true"
+          className="pointer-events-none invisible absolute inset-x-0 bottom-[9%] z-[26] text-center"
+        >
           <p className="font-sans text-xs tracking-[0.4em] text-muted-foreground uppercase">Through the lens</p>
           <p className="mt-3 font-sans text-[11px] tracking-[0.2em] text-muted-foreground/60 uppercase">Scroll to look closer</p>
         </div>
@@ -299,8 +355,16 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
         <ViewfinderHud />
 
         {/* Shutter curtains and flash */}
-        <div data-shutter="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-40 h-1/2 origin-top scale-y-0 bg-black" />
-        <div data-shutter="" aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-1/2 origin-bottom scale-y-0 bg-black" />
+        <div
+          data-shutter=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-40 h-1/2 origin-top scale-y-0 bg-black"
+        />
+        <div
+          data-shutter=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-1/2 origin-bottom scale-y-0 bg-black"
+        />
         <div data-flash="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 z-40 bg-white" />
       </div>
     </section>
@@ -311,7 +375,11 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
 function ViewfinderHud() {
   const corner = "absolute size-9 border-[var(--ivory)]/80";
   return (
-    <div data-hud="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 z-30 font-sans text-[11px] tracking-[0.12em] text-[var(--ivory)]/85 uppercase tabular-nums">
+    <div
+      data-hud=""
+      aria-hidden="true"
+      className="pointer-events-none invisible absolute inset-0 z-30 font-sans text-[11px] tracking-[0.12em] text-[var(--ivory)]/85 uppercase tabular-nums"
+    >
       {/* soft vignette */}
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgb(0_0_0/0.45))]" />
 
@@ -399,7 +467,10 @@ function ViewfinderHud() {
             ))}
           </div>
           <div className="relative h-2 w-full">
-            <span data-hud-needle="" className="absolute top-0 left-1/2 block size-0 -translate-x-1/2 border-x-[4px] border-b-[6px] border-x-transparent border-b-brand" />
+            <span
+              data-hud-needle=""
+              className="absolute top-0 left-1/2 block size-0 -translate-x-1/2 border-x-[4px] border-b-[6px] border-x-transparent border-b-brand"
+            />
           </div>
           <div className="flex w-full justify-between text-[9px] text-[var(--ivory)]/60">
             <span>−2</span>
