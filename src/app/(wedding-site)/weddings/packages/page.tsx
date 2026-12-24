@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PackageColumns } from "@/components/wedding-site/home/wedding-sections";
-import { WeddingPageIntro } from "@/components/wedding-site/wedding-intro";
+import { PackageColumns } from "@/components/wedding-site/package-columns";
+import { PageHead, Part, type } from "@/components/wedding-site/page-parts";
 import { packageService } from "@/features/packages/package.service";
 import { formatPrice } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "Collections & pricing",
@@ -46,100 +47,82 @@ const FAQ = [
 ];
 
 export default async function PackagesPage() {
-  const [packages, addOns] = await Promise.all([
-    packageService.getAll(),
-    packageService.getAddOns(),
-  ]);
+  const [packages, addOns] = await Promise.all([packageService.getAll(), packageService.getAddOns()]);
+  const from = Math.min(...packages.map((pkg) => pkg.price));
 
   return (
     <>
-      <WeddingPageIntro
-        title="Collections"
-        lead={
-          <p>
-            Three starting points for your day. Every wedding is different, so after we talk we&rsquo;ll send a quote
-            shaped around yours.
-          </p>
-        }
+      <PageHead
+        note={`From ${formatPrice(from)}`}
+        title="Three starting points, shaped around your day."
+        lead={<p>Every wedding is different, so these are where we start. After we talk, we&rsquo;ll send a quote built around yours.</p>}
       />
 
-      <div className="shell">
-        <PackageColumns packages={packages} detailed />
-      </div>
+      <Part id="collections-title" title="Collections" aside="Starting prices. Travel is quoted at cost." className="pt-0">
+        <PackageColumns packages={packages} />
+      </Part>
 
-      <section className="shell section-y-sm" aria-labelledby="addons-title">
-        <div className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 id="addons-title" className="font-display text-display-md italic font-light">
-              Add to any collection
-            </h2>
-          </div>
-          <dl className="lg:col-span-7 lg:col-start-6">
-            {addOns.map((addOn) => (
-              <div key={addOn.id} className="grid gap-2 border-t border-line py-6 last:border-b sm:grid-cols-[1fr_auto] sm:gap-10">
-                <div>
-                  <dt className="font-display text-2xl italic">{addOn.name}</dt>
-                  <dd className="mt-1 text-muted-foreground">{addOn.description}</dd>
-                </div>
-                <dd className="font-sans text-sm text-muted-foreground tabular-nums sm:pt-2">
-                  From <span className="text-foreground">{formatPrice(addOn.price)}</span>
-                </dd>
+      <Part id="addons-title" title="Add to any collection">
+        <dl className="border-t border-line">
+          {addOns.map((addOn) => (
+            <div key={addOn.id} className="grid gap-x-10 gap-y-1 border-b border-line py-6 sm:grid-cols-[1fr_auto]">
+              <div>
+                <dt className="font-sans text-xl font-light tracking-[-0.015em]">{addOn.name}</dt>
+                <dd className="mt-1 max-w-[56ch] font-serif text-base text-muted-foreground">{addOn.description}</dd>
               </div>
-            ))}
-          </dl>
-        </div>
-      </section>
+              <dd className="font-sans text-sm text-muted-foreground tabular-nums sm:pt-1.5">
+                From <span className="text-foreground">{formatPrice(addOn.price)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </Part>
 
-      <section className="section-y-sm bg-[var(--sand)]/60" aria-labelledby="steps-title">
-        <div className="shell">
-          <h2 id="steps-title" className="text-center font-display text-display-md italic font-light">
-            From hello to your gallery
-          </h2>
-          <ol className="mt-16 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {STEPS.map((step, index) => (
-              <li key={step.title} className="border-t border-[var(--champagne-deep)]/50 pt-6">
-                <p className="font-display text-3xl italic text-[var(--umber)]" aria-hidden="true">
-                  {index + 1}
-                </p>
-                <h3 className="mt-3 font-display text-2xl">
-                  <span className="sr-only">Step {index + 1}: </span>
-                  {step.title}
-                </h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Part id="steps-title" title="From hello to your gallery" aside="Six steps, usually over a year or so">
+        <ol className="grid gap-x-10 gap-y-12 border-t border-line pt-10 sm:grid-cols-2 lg:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title}>
+              <p aria-hidden="true" className="font-sans text-[2.5rem] leading-none font-light tracking-[-0.04em] tabular-nums">
+                {index + 1}
+              </p>
+              <h3 className="mt-5 font-sans text-xl font-light tracking-[-0.015em]">
+                <span className="sr-only">Step {index + 1}: </span>
+                {step.title}
+              </h3>
+              <p className={cn(type.body, "mt-2 text-base")}>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </Part>
 
-      <section className="shell section-y-sm" aria-labelledby="faq-title">
-        <div className="mx-auto max-w-3xl">
-          <h2 id="faq-title" className="text-center font-display text-display-md italic font-light">
-            Questions couples ask
-          </h2>
-          <div className="mt-14 border-t border-line">
-            {FAQ.map((item) => (
-              <details key={item.q} className="group/faq border-b border-line">
-                <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 font-display text-xl marker:hidden sm:text-2xl [&::-webkit-details-marker]:hidden">
-                  {item.q}
-                  <span
-                    aria-hidden="true"
-                    className="relative size-4 shrink-0 before:absolute before:top-1/2 before:left-0 before:h-px before:w-4 before:bg-current after:absolute after:top-0 after:left-1/2 after:h-4 after:w-px after:bg-current after:transition-transform after:duration-300 group-open/faq:after:scale-y-0"
-                  />
-                </summary>
-                <p className="max-w-2xl pb-6 text-lg leading-relaxed text-muted-foreground">{item.a}</p>
-              </details>
-            ))}
-          </div>
-          <p className="mt-10 text-center font-sans text-sm text-muted-foreground">
+      <Part
+        id="faq-title"
+        title="Questions couples ask"
+        aside={
+          <>
             Something else?{" "}
-            <Link href="/weddings/enquire" className="link-underline text-[var(--umber)]">
+            <Link href="/weddings/enquire" className="link-underline text-foreground">
               Ask us directly
             </Link>
-          </p>
+          </>
+        }
+        className="pb-[clamp(5rem,10vw,8rem)]"
+      >
+        <div className="max-w-3xl border-t border-line">
+          {FAQ.map((item) => (
+            <details key={item.q} className="group/faq border-b border-line">
+              <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-6 py-5 font-sans text-lg leading-snug font-light tracking-[-0.01em] marker:hidden sm:text-xl [&::-webkit-details-marker]:hidden">
+                {item.q}
+                <span
+                  aria-hidden="true"
+                  className="relative size-3.5 shrink-0 before:absolute before:top-1/2 before:left-0 before:h-px before:w-3.5 before:bg-current after:absolute after:top-0 after:left-1/2 after:h-3.5 after:w-px after:bg-current after:transition-transform after:duration-300 group-open/faq:after:scale-y-0"
+                />
+              </summary>
+              <p className={cn(type.body, "max-w-[60ch] pb-6")}>{item.a}</p>
+            </details>
+          ))}
         </div>
-      </section>
-
+      </Part>
     </>
   );
 }
