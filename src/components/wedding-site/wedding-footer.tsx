@@ -5,7 +5,7 @@ import { Magnetic } from "@/components/animations/magnetic";
 import { CopyrightYear } from "@/components/shared/copyright-year";
 import { BackToTop } from "@/components/shared/motion-footer/back-to-top";
 import { MotionFooter } from "@/components/shared/motion-footer/motion-footer";
-import { weddingNavLeft, weddingNavRight } from "@/config/navigation";
+import { weddingCta, weddingNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { settingsService } from "@/features/settings/settings.service";
 
@@ -69,7 +69,7 @@ export async function WeddingFooter() {
       <div data-footer-rise="" className="flex flex-col items-center gap-6 border-t border-line pt-10 text-center text-sm">
         <nav aria-label="Weddings footer">
           <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3">
-            {[{ label: "Home", href: "/weddings" }, ...weddingNavLeft, ...weddingNavRight].map((item) => (
+            {[{ label: "Home", href: "/weddings" }, ...weddingNav, weddingCta].map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className="link-underline">
                   {item.label}

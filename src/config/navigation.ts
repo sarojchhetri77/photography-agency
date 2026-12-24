@@ -12,15 +12,14 @@ export const mainNav: NavItem[] = [
 
 export const mainCta: NavItem = { label: "Start a project", href: "/contact" };
 
-export const weddingNavLeft: NavItem[] = [
+export const weddingNav: NavItem[] = [
   { label: "Stories", href: "/weddings/portfolio" },
   { label: "Collections", href: "/weddings/packages" },
+  { label: "About us", href: "/weddings/about" },
 ];
 
-export const weddingNavRight: NavItem[] = [
-  { label: "About us", href: "/weddings/about" },
-  { label: "Enquire", href: "/weddings/enquire" },
-];
+/** The wedding site's one action, named the same everywhere it appears. */
+export const weddingCta: NavItem = { label: "Check your date", href: "/weddings/enquire" };
 
 export const adminNav = [
   { label: "Overview", href: "/admin", icon: "layout" },

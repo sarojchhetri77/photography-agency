@@ -8,6 +8,7 @@ import { Toaster } from "@/components/shared/toaster";
 import { WeddingFooter } from "@/components/wedding-site/wedding-footer";
 import { WeddingHeader } from "@/components/wedding-site/wedding-header";
 import { siteConfig } from "@/config/site";
+import { settingsService } from "@/features/settings/settings.service";
 import { hanken, newsreader } from "@/lib/fonts";
 import { metadataBase } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -34,7 +35,10 @@ export const viewport: Viewport = {
 };
 
 /** Root layout for the independent wedding site (all routes under /weddings). */
-export default function WeddingSiteLayout({ children }: { children: React.ReactNode }) {
+export default async function WeddingSiteLayout({ children }: { children: React.ReactNode }) {
+  const settings = await settingsService.get();
+  const booking = settings.acceptingBookings ? `Booking ${settings.bookingYear}` : "Waiting list open";
+
   return (
     <html lang="en" data-site="wedding" className={cn(newsreader.variable, hanken.variable)} suppressHydrationWarning>
       <head>
@@ -44,8 +48,14 @@ export default function WeddingSiteLayout({ children }: { children: React.ReactN
         <SkipLink />
         <ScrollProgress />
         <SmoothScroll>
-          <WeddingHeader />
-          <main id="main" tabIndex={-1} className="relative z-10 bg-background outline-none reveal:shadow-[0_48px_80px_-24px_rgb(0_0_0/0.45)]">{children}</main>
+          <WeddingHeader booking={booking} />
+          <main
+            id="main"
+            tabIndex={-1}
+            className="relative z-10 bg-background outline-none reveal:shadow-[0_48px_80px_-24px_rgb(0_0_0/0.45)]"
+          >
+            {children}
+          </main>
           <WeddingFooter />
         </SmoothScroll>
         <Toaster theme="light" />
