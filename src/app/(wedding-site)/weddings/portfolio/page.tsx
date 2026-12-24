@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/components/wedding-site/page-parts";
 import { StoryList } from "@/components/wedding-site/story-list";
-import { WeddingPageIntro } from "@/components/wedding-site/wedding-intro";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { pageMetadata } from "@/lib/seo";
 
@@ -16,9 +16,10 @@ export default async function WeddingPortfolioPage() {
 
   return (
     <>
-      <WeddingPageIntro
-        title="Love stories"
-        lead={<p>Every wedding here is told in order, from the quiet morning to the last dance.</p>}
+      <PageHead
+        note={`${weddings.length} weddings`}
+        title="Every wedding, told in order."
+        lead={<p>Each story runs from the quiet of the morning to the last song, the way the day happened.</p>}
       />
       <StoryList weddings={weddings} />
     </>
