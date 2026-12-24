@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { StockMark } from "@/components/shared/photo";
 import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines, openFrame } from "@/lib/scroll-focus";
+import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { FilmAsset } from "@/types/media";
 
@@ -107,10 +107,15 @@ export function Showreel({ film }: { film: FilmAsset }) {
         return () => setPinned(false);
       });
 
-      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
+      mm.add(MOTION.phone, () => {
         const revert = focusLines(q("[data-reel-title]")[0] as HTMLElement, { start: "top 90%", end: "bottom 60%" });
         focusGroup(q("[data-reel-intro]"), section, { start: "top 85%", end: "top 45%" });
-        openFrame(q("[data-reel-frame]")[0] as HTMLElement, "inset(12% 10% 12% 10%)");
+        const frame = q("[data-reel-frame]")[0] as HTMLElement;
+        gsap
+          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: frame, start: "top 95%", end: "center 50%", scrub: 0.6 } })
+          .fromTo(frame, { clipPath: "inset(18% 24% 18% 24%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1 }, 0)
+          .fromTo(q("[data-reel-video]"), { scale: 1.35 }, { scale: 1, duration: 1 }, 0)
+          .fromTo(q("[data-reel-end]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.7);
         return revert;
       });
     },
