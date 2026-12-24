@@ -62,6 +62,42 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
 
       mm.add(MOTION.ok, () => focusLines(q("[data-work-title]")[0] as HTMLElement));
 
+      mm.add(MOTION.phone, () => {
+        const scroller = q("[data-work-scroller]")[0] as HTMLElement | undefined;
+        if (!scroller) return;
+        const cells = q("[data-work-cell]") as HTMLElement[];
+        const dims = q("[data-work-dim]") as HTMLElement[];
+        const images = cells.map((cell) => cell.querySelector("[data-photo] > img") as HTMLElement | null);
+        gsap.fromTo(
+          q("[data-work-feed]"),
+          { xPercent: 35 },
+          { xPercent: 0, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "top 35%", scrub: true } },
+        );
+        // Swiping: the frame nearest the middle is lit and sharp, its neighbours sink back.
+        let frame = 0;
+        const light = () => {
+          frame = 0;
+          const centre = scroller.scrollLeft + scroller.clientWidth / 2;
+          cells.forEach((cell, i) => {
+            const offset = Math.min(1, Math.abs(cell.offsetLeft + cell.offsetWidth / 2 - centre) / cell.offsetWidth);
+            if (dims[i]) dims[i].style.opacity = String(offset * 0.6);
+            const image = images[i];
+            if (image) image.style.transform = `scale(${1 + offset * 0.12})`;
+          });
+        };
+        const onScroll = () => {
+          if (!frame) frame = requestAnimationFrame(light);
+        };
+        light();
+        scroller.addEventListener("scroll", onScroll, { passive: true });
+        return () => {
+          scroller.removeEventListener("scroll", onScroll);
+          cancelAnimationFrame(frame);
+          dims.forEach((dim) => (dim.style.opacity = ""));
+          images.forEach((image) => image && (image.style.transform = ""));
+        };
+      });
+
       mm.add(MOTION.desktop, () => {
         const track = q("[data-work-track]")[0] as HTMLElement;
         const cells = q("[data-work-cell]") as HTMLElement[];
@@ -147,16 +183,22 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
       </div>
 
       {/* The strip. Native horizontal scroll until the gate takes over. */}
-      <div className={cn("relative", gate ? "overflow-hidden" : "no-scrollbar snap-x snap-mandatory overflow-x-auto")}>
+      <div
+        data-work-scroller=""
+        className={cn("relative", gate ? "overflow-hidden" : "no-scrollbar snap-x snap-mandatory overflow-x-auto")}
+      >
         <div data-work-feed="">
-          <ol
-            data-work-track=""
-            className={cn("relative flex w-max", gate ? "px-[50vw]" : "px-[clamp(1.25rem,4vw,4rem)]")}
-          >
+          <ol data-work-track="" className={cn("relative flex w-max", gate ? "px-[50vw]" : "px-[clamp(1.25rem,4vw,4rem)]")}>
             {/* film base, with sprockets top and bottom */}
             <li aria-hidden="true" role="presentation" className="absolute inset-x-0 top-0 h-[calc(var(--fh)+var(--bp)*2)] bg-[#0b0a09]">
-              <span className="absolute inset-x-0 top-0 h-[var(--bp)]" style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 32%" }} />
-              <span className="absolute inset-x-0 bottom-0 h-[var(--bp)]" style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 68%" }} />
+              <span
+                className="absolute inset-x-0 top-0 h-[var(--bp)]"
+                style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 32%" }}
+              />
+              <span
+                className="absolute inset-x-0 bottom-0 h-[var(--bp)]"
+                style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 68%" }}
+              />
             </li>
 
             {items.map(({ project, href, meta }, index) => (
@@ -235,7 +277,9 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
                 <p className="font-display text-[clamp(1.75rem,2.6vw,2.5rem)] leading-tight">{item ? item.project.title : "The archive"}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {item ? item.meta : `${items.length} featured here; every project lives in the portfolio`}
-                  {item?.project.coverImage.stock ? <span className="ml-3 text-xs tracking-[0.14em] uppercase">Temporary stock</span> : null}
+                  {item?.project.coverImage.stock ? (
+                    <span className="ml-3 text-xs tracking-[0.14em] uppercase">Temporary stock</span>
+                  ) : null}
                 </p>
                 <Link
                   href={item ? item.href : "/portfolio"}
