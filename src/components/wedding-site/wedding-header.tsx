@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 
 /** Pages that open with a full-bleed photograph under a transparent header. */
 function hasHero(pathname: string) {
-  return pathname === "/weddings" || pathname.startsWith("/weddings/stories/");
+  return pathname.startsWith("/weddings/stories/");
 }
 
 function Wordmark({ className }: { className?: string }) {
@@ -31,17 +31,27 @@ export function WeddingHeader() {
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 40));
 
   const overHero = hasHero(pathname) && !scrolled;
+  const home = pathname === "/weddings";
   const links = [...weddingNavLeft, ...weddingNavRight];
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
-  const linkClass =
-    "link-underline py-2 font-sans text-[0.8125rem] tracking-wide aria-[current=page]:[background-size:100%_1px]";
+  const linkClass = "link-underline py-2 font-sans text-[0.8125rem] tracking-wide aria-[current=page]:[background-size:100%_1px]";
 
   return (
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-[background-color,color,border-color] duration-500",
-        overHero ? "border-b border-transparent text-[#fbf7f0]" : "border-b border-line/80 bg-background/92 text-foreground backdrop-blur-md",
+        home
+          ? // On the wedding home the bar takes on the light of the hour (home/the-day.tsx sets these), clear until you scroll.
+            cn(
+              "border-b text-[var(--day-now-ink,var(--foreground))]",
+              scrolled
+                ? "border-[color-mix(in_srgb,var(--day-now-ink,var(--foreground))_12%,transparent)] bg-[color-mix(in_srgb,var(--day-now,var(--background))_92%,transparent)] backdrop-blur-md"
+                : "border-transparent",
+            )
+          : overHero
+            ? "border-b border-transparent text-[#fbf7f0]"
+            : "border-b border-line/80 bg-background/92 text-foreground backdrop-blur-md",
       )}
     >
       {overHero ? (
@@ -70,7 +80,10 @@ export function WeddingHeader() {
         </nav>
 
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
-          <DialogPrimitive.Trigger className="-mr-3 inline-flex min-h-11 items-center justify-self-end px-3 font-sans text-sm lg:hidden" aria-label="Open menu">
+          <DialogPrimitive.Trigger
+            className="-mr-3 inline-flex min-h-11 items-center justify-self-end px-3 font-sans text-sm lg:hidden"
+            aria-label="Open menu"
+          >
             Menu
           </DialogPrimitive.Trigger>
           <AnimatePresence>
