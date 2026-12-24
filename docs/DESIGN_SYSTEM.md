@@ -43,12 +43,12 @@ workspace that borrows the brand's type and accent.
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `--linen` | `#F5EFE4` | Page background (warm ivory) |
-| `--sand` | `#EADFCD` | Beige panels, image mats |
+| `--linen` | `#EEEDE8` | Page background (morning ivory: cool, not cream) |
+| `--sand` | `#E3DDD1` | Panels (footer, the highlighted collection), image mats |
 | `--champagne-deep` | `#B39465` | Ornament and rules only (not body text) |
 | `--umber` | `#6B5140` | Soft brown: accents, links |
-| `--cocoa` | `#3A2C22` | Primary text |
-| `--taupe` | `#736050` | Secondary text (5:1 on linen) |
+| `--cocoa` | `#2B2623` | Primary text |
+| `--taupe` | `#6B635B` | Secondary text (5.4:1 on linen) |
 
 The wedding palette deliberately has **no terracotta or clay accent**. Warmth comes
 from browns and champagne.
@@ -91,8 +91,8 @@ All three palettes map onto shadcn's semantic variables (`--background`,
 
 | Role | Agency | Weddings | Admin |
 | --- | --- | --- | --- |
-| Display | **Bodoni Moda**: high-contrast didone, cinematic and editorial | **Newsreader** (display optical size, italics): literary and romantic | Bodoni Moda (wordmark only) |
-| Text | Hanken Grotesk | Newsreader (text optical size) | Hanken Grotesk |
+| Display | **Bodoni Moda**: high-contrast didone, cinematic and editorial | **Hanken Grotesk** light (300, tight tracking): headlines, names, times and prices | Bodoni Moda (wordmark only) |
+| Text | Hanken Grotesk | Newsreader roman (text optical size): paragraphs, quotes, places | Hanken Grotesk |
 | UI / small labels | Hanken Grotesk | Hanken Grotesk | Hanken Grotesk |
 
 Scale (fluid, `clamp`) follows a ~1.333 ratio:
@@ -112,8 +112,7 @@ Rules:
 - Headlines use `text-wrap: balance`; paragraphs use `text-pretty` and stay under ~70ch.
 - No all-caps tracked "eyebrow" labels. Metadata (location, date) is set in small
   sentence-case text in the secondary colour.
-- No single-word colour or italic accents inside headlines. Wedding inner-page headlines
-  may be set entirely in italic. The wedding home sets its headlines and clock times in
+- No single-word colour or italic accents inside headlines. The wedding site sets its headlines and clock times in
   light Hanken Grotesk (300, tight tracking) and its paragraphs and quotes in Newsreader
   roman: no italics, no centred hero, everything left-aligned to the content column.
 - Numbers in tables and prices use `tabular-nums`.
@@ -121,7 +120,15 @@ Rules:
 ## Layout
 
 - 12-column grid, `max-width: 1600px`, side gutters `clamp(1.25rem, 4vw, 4rem)`.
-- Section rhythm: `clamp(6rem, 14vw, 12rem)` vertical spacing on public sites.
+- Section rhythm: `clamp(6rem, 14vw, 12rem)` vertical spacing on the agency site.
+- Wedding pages: every page shares the home page's grid, a two-column margin and ten
+  columns of content (the header's links start where the content does). Inner pages open
+  with `<PageHead>`: one useful fact in the margin (how many weddings, the starting price,
+  where we're based, the booking year), then a light sans headline written as a sentence and a
+  Newsreader lead. Later sections are `<Part>`s whose heading is a side head in the margin,
+  held in view on large screens. No centred blocks, no italics, no card grids; hairlines only
+  where they divide rows of a list. The footer follows the same grid and sets the name
+  "Saki Weddings" in light Hanken across its full width.
 - Images bleed to the viewport edge at key moments (hero, featured gallery, story
   covers). Elsewhere they sit off-grid (e.g. columns 2–7 and 9–12) for asymmetry.
 - Radius: **0** for photographs and public UI. Admin uses a small radius (6px) for
