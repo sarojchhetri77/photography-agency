@@ -14,7 +14,7 @@ import { drawRule, drift, focusGroup, focusLines, openFrame, riseGroup } from "@
  * - `data-sf-row`    a list row: its `data-sf-rule` draws in, then its `data-sf-focus` parts sharpen
  * - `data-sf-rule`   (outside a row) a hairline that draws from the left
  * - `data-sf-frame`  a photograph's frame opens from an inset, the image settles
- * - `data-sf-drift`  moves against the scroll by that many % (tablet and up)
+ * - `data-sf-drift`  moves against the scroll by that many % (gentler on phones)
  * - `data-sf-rise`   its `data-sf-rise-item` descendants lift in, in sequence
  *
  * Reduced motion and no-JS: everything is simply there.
@@ -46,8 +46,9 @@ export function ScrollFocus({ children, className }: { children: React.ReactNode
         return () => reverts.forEach((revert) => revert());
       });
 
-      mm.add(MOTION.tablet, () => {
-        all("[data-sf-drift]").forEach((el) => drift(el, Number(el.dataset.sfDrift) || 6));
+      mm.add({ tablet: MOTION.tablet, phone: MOTION.phone }, (context) => {
+        const depth = context.conditions?.tablet ? 1 : 0.7;
+        all("[data-sf-drift]").forEach((el) => drift(el, (Number(el.dataset.sfDrift) || 6) * depth));
       });
     },
     { scope: ref },
