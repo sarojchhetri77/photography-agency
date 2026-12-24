@@ -106,13 +106,24 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
         };
       });
 
-      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
+      mm.add(MOTION.phone, () => {
         (q("[data-ig-stack]") as HTMLElement[]).forEach((stack, side) => {
           gsap.fromTo(
             stack,
-            { yPercent: side ? 5 : -2 },
+            { yPercent: side ? 10 : -3 },
             {
-              yPercent: side ? -5 : 2,
+              yPercent: side ? -10 : 3,
+              ease: "none",
+              scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
+            },
+          );
+          // Each print drifts inside its frame against its stack.
+          gsap.fromTo(
+            stack.querySelectorAll("[data-ig-post] [data-photo] > img"),
+            { yPercent: side ? 7 : -7, scale: 1.14 },
+            {
+              yPercent: side ? -7 : 7,
+              scale: 1.14,
               ease: "none",
               scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
             },
