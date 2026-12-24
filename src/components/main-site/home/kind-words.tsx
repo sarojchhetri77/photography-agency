@@ -132,9 +132,23 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
         };
       });
 
-      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
+      mm.add(MOTION.phone, () => {
         (q("[data-kw-frame]") as HTMLElement[]).forEach((frame) => openFrame(frame, "inset(10% 8% 10% 8%)"));
-        const reverts = (q("[data-kw-text]") as HTMLElement[]).map((text) => focusLines(text, { start: "top 85%", end: "bottom 55%" }));
+        const reverts = (q("[data-kw-text]") as HTMLElement[]).map((text) => {
+          const split = SplitText.create(text, { type: "words" });
+          gsap.fromTo(
+            split.words,
+            { opacity: 0.12, filter: "blur(3px)" },
+            {
+              opacity: 1,
+              filter: "blur(0px)",
+              ease: "none",
+              stagger: 0.12,
+              scrollTrigger: { trigger: text, start: "top 88%", end: "bottom 50%", scrub: 0.6 },
+            },
+          );
+          return () => split.revert();
+        });
         (q("[data-kw-caption]") as HTMLElement[]).forEach((caption) =>
           focusGroup([caption], caption, { start: "top 95%", end: "top 75%" }),
         );
