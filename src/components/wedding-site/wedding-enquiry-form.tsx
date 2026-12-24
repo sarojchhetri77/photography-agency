@@ -7,13 +7,7 @@ import { type Resolver, useForm } from "react-hook-form";
 import { Field, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/shared/forms/fields";
 import { siteConfig } from "@/config/site";
 import { enquiryService } from "@/features/enquiries/enquiry.service";
-import {
-  BUDGET_RANGES,
-  WEDDING_SERVICES,
-  type WeddingEnquiryInput,
-  weddingEnquirySchema,
-} from "@/features/enquiries/schema";
-import { cn } from "@/lib/utils";
+import { BUDGET_RANGES, WEDDING_SERVICES, type WeddingEnquiryInput, weddingEnquirySchema } from "@/features/enquiries/schema";
 
 type FormValues = Omit<WeddingEnquiryInput, "budget"> & { budget: WeddingEnquiryInput["budget"] | "" };
 
@@ -65,10 +59,12 @@ export function WeddingEnquiryForm() {
 
   if (submitted) {
     return (
-      <div ref={resultRef} tabIndex={-1} role="status" className="mx-auto max-w-2xl border-y border-line py-14 text-center outline-none">
-        <h2 className="font-display text-display-md italic font-light">Thank you, {submitted.names}</h2>
+      <div ref={resultRef} tabIndex={-1} role="status" className="max-w-2xl border-y border-line py-14 outline-none">
+        <h2 className="font-sans text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] font-light tracking-[-0.03em]">
+          Thank you, {submitted.names}.
+        </h2>
         {siteConfig.demoMode ? (
-          <div className="mx-auto mt-6 max-w-lg space-y-4 text-lg text-muted-foreground">
+          <div className="mt-6 max-w-lg space-y-4 font-serif text-lg text-muted-foreground">
             <p>
               Your enquiry is complete and valid. This preview build has no backend, so{" "}
               <strong className="font-medium text-foreground">nothing was sent and no email will arrive</strong>.
@@ -82,9 +78,9 @@ export function WeddingEnquiryForm() {
             </p>
           </div>
         ) : (
-          <p className="mt-6 text-lg text-muted-foreground">We&rsquo;ll be in touch within two working days.</p>
+          <p className="mt-6 font-serif text-lg text-muted-foreground">We&rsquo;ll be in touch within two working days.</p>
         )}
-        <button type="button" onClick={() => setSubmitted(null)} className="link-underline mt-10 font-sans text-sm text-[var(--umber)]">
+        <button type="button" onClick={() => setSubmitted(null)} className="link-underline mt-10 font-sans text-sm">
           Send another enquiry
         </button>
       </div>
@@ -92,33 +88,66 @@ export function WeddingEnquiryForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Wedding enquiry" className="mx-auto max-w-3xl">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate aria-label="Wedding enquiry" className="max-w-3xl">
       <fieldset className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
-        <legend className="mb-8 font-display text-2xl italic">The two of you</legend>
+        <legend className="mb-8 font-sans text-xl font-light tracking-[-0.015em]">The two of you</legend>
         <Field label="Your name" error={errors.name?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} autoComplete="name" placeholder="Isabel Costa…" aria-describedby={describedBy} aria-invalid={invalid} {...register("name")} />
+            <TextInput
+              id={id}
+              autoComplete="name"
+              placeholder="Isabel Costa…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("name")}
+            />
           )}
         </Field>
         <Field label="Your partner's name" error={errors.partnerName?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} autoComplete="off" placeholder="Rui Mendes…" aria-describedby={describedBy} aria-invalid={invalid} {...register("partnerName")} />
+            <TextInput
+              id={id}
+              autoComplete="off"
+              placeholder="Rui Mendes…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("partnerName")}
+            />
           )}
         </Field>
         <Field label="Email" error={errors.email?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} type="email" inputMode="email" autoComplete="email" spellCheck={false} placeholder="isabel@example.com…" aria-describedby={describedBy} aria-invalid={invalid} {...register("email")} />
+            <TextInput
+              id={id}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              spellCheck={false}
+              placeholder="isabel@example.com…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("email")}
+            />
           )}
         </Field>
         <Field label="Phone" optional error={errors.phone?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} type="tel" inputMode="tel" autoComplete="tel" placeholder="+351 912 345 678…" aria-describedby={describedBy} aria-invalid={invalid} {...register("phone")} />
+            <TextInput
+              id={id}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+351 912 345 678…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("phone")}
+            />
           )}
         </Field>
       </fieldset>
 
       <fieldset className="mt-16 grid gap-x-10 gap-y-9 sm:grid-cols-2">
-        <legend className="mb-8 font-display text-2xl italic">The day</legend>
+        <legend className="mb-8 font-sans text-xl font-light tracking-[-0.015em]">The day</legend>
         <Field label="Wedding date" hint="Not fixed yet? Choose your best guess." error={errors.weddingDate?.message}>
           {({ id, describedBy, invalid }) => (
             <TextInput id={id} type="date" aria-describedby={describedBy} aria-invalid={invalid} {...register("weddingDate")} />
@@ -126,28 +155,52 @@ export function WeddingEnquiryForm() {
         </Field>
         <Field label="Estimated guests" error={errors.guestCount?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} type="number" inputMode="numeric" min={1} max={2000} placeholder="80…" aria-describedby={describedBy} aria-invalid={invalid} {...register("guestCount", { valueAsNumber: true })} />
+            <TextInput
+              id={id}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={2000}
+              placeholder="80…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("guestCount", { valueAsNumber: true })}
+            />
           )}
         </Field>
         <Field label="Venue" optional error={errors.venue?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} autoComplete="off" placeholder="Quinta das Oliveiras…" aria-describedby={describedBy} aria-invalid={invalid} {...register("venue")} />
+            <TextInput
+              id={id}
+              autoComplete="off"
+              placeholder="Quinta das Oliveiras…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("venue")}
+            />
           )}
         </Field>
         <Field label="Location" error={errors.location?.message}>
           {({ id, describedBy, invalid }) => (
-            <TextInput id={id} autoComplete="off" placeholder="Sintra, Portugal…" aria-describedby={describedBy} aria-invalid={invalid} {...register("location")} />
+            <TextInput
+              id={id}
+              autoComplete="off"
+              placeholder="Sintra, Portugal…"
+              aria-describedby={describedBy}
+              aria-invalid={invalid}
+              {...register("location")}
+            />
           )}
         </Field>
       </fieldset>
 
       <fieldset className="mt-16" aria-describedby={errors.services ? "services-error" : undefined}>
-        <legend className="mb-6 font-display text-2xl italic">What you&rsquo;d like</legend>
+        <legend className="mb-6 font-sans text-xl font-light tracking-[-0.015em]">What you&rsquo;d like</legend>
         <div className="grid gap-3 sm:grid-cols-2">
           {WEDDING_SERVICES.map((service) => (
             <label
               key={service}
-              className="flex min-h-12 cursor-pointer items-center gap-3 border border-line px-4 font-sans text-sm transition-colors has-[:checked]:border-foreground has-[:checked]:bg-[var(--sand)]/50 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
+              className="flex min-h-12 cursor-pointer items-center gap-3 border border-line px-4 font-sans text-sm transition-colors has-[:checked]:border-foreground has-[:checked]:bg-[var(--sand)]/70 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring"
             >
               <input type="checkbox" value={service} className="size-4 accent-[var(--umber)]" {...register("services")} />
               {service}
@@ -188,14 +241,13 @@ export function WeddingEnquiryForm() {
         </Field>
       </div>
 
-      <div className={cn("mt-12 flex flex-col items-center gap-5 text-center")}>
+      <div className="mt-12 flex flex-col items-start gap-5">
         <SubmitButton pending={isSubmitting} pendingLabel="Sending your enquiry…">
           Send our enquiry
         </SubmitButton>
         {siteConfig.demoMode ? (
           <p className="max-w-sm font-sans text-xs text-muted-foreground">
-            Preview build: submissions are simulated and not sent. Include &ldquo;#fail&rdquo; in the last field to preview the
-            error state.
+            Preview build: submissions are simulated and not sent. Include &ldquo;#fail&rdquo; in the last field to preview the error state.
           </p>
         ) : null}
         {requestError ? (
