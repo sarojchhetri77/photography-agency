@@ -211,6 +211,59 @@
   visibility: hidden !important;
 }
 
+/* Wedding home, "the day in order": each hour has its own light. The section's own colours apply as
+   bands (reduced motion, no JS); with motion the page's light is interpolated between hours instead. */
+[data-light] {
+  background: var(--day-bg);
+  color: var(--day-ink);
+  --foreground: var(--day-ink);
+  --muted-foreground: var(--day-muted);
+  --line: var(--day-line);
+}
+[data-light="morning"],
+[data-light="after"] {
+  --day-bg: #eeede8;
+  --day-ink: #2b2623;
+  --day-muted: #6b635b;
+  --day-line: #d5d1c7;
+}
+[data-light="late"] {
+  --day-bg: #ebe6dd;
+  --day-ink: #2b2623;
+  --day-muted: #6b6157;
+  --day-line: #d6cdbf;
+}
+[data-light="afternoon"] {
+  --day-bg: #e6dccb;
+  --day-ink: #2b2623;
+  --day-muted: #66594b;
+  --day-line: #d0c2ab;
+}
+[data-light="golden"] {
+  --day-bg: #d8ba88;
+  --day-ink: #2a2119;
+  --day-muted: #57432e;
+  --day-line: #c2a26f;
+}
+[data-light="dusk"] {
+  --day-bg: #4a3b3f;
+  --day-ink: #f1e8dc;
+  --day-muted: #cdbfb2;
+  --day-line: #66555a;
+}
+[data-light="night"] {
+  --day-bg: #1e1b23;
+  --day-ink: #eee6da;
+  --day-muted: #a99f96;
+  --day-line: #3a3440;
+}
+[data-day-live] [data-light] {
+  background: transparent;
+  --day-ink: var(--live-ink);
+  --day-muted: var(--live-muted);
+  --day-line: var(--live-line);
+}
+
 /* Instagram wall: hovering one print quietly dims the rest. */
 [data-ig-post],
 [data-ig-echo] {
