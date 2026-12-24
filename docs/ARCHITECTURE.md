@@ -53,8 +53,11 @@ Each route group owns its own root layout (`<html>`/`<body>`). This lets each si
 
 The wedding root layout lives at `src/app/(wedding-site)/layout.tsx`; its pages sit
 under `(wedding-site)/weddings/`, so every wedding URL starts with `/weddings`.
-The wedding header is transparent only on pages that open with a full-bleed photo
-(`/weddings/stories/*`). On the wedding home it is clear at the top and, once scrolled,
+The wedding header sits on the pages' 12-column grid: the name over the margin
+columns, the links (`weddingNav` in `config/navigation.ts`) where headlines start, then
+the booking status (from settings, passed in by the wedding layout) and the one action,
+`weddingCta` ("Check your date"). It is transparent only on pages that open with a
+full-bleed photo (`/weddings/stories/*`). On the wedding home it is clear at the top and, once scrolled,
 takes on the light of the hour from two variables `home/the-day.tsx` sets on `<html>`
 (`--day-now`, `--day-now-ink`; removed when the page unmounts or is hidden).
 
