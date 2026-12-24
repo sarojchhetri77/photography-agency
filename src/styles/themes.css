@@ -44,23 +44,23 @@
 }
 
 [data-site="wedding"] {
-  --linen: #f5efe4;
-  --sand: #eadfcd;
+  --linen: #eeede8;
+  --sand: #e3ddd1;
   --champagne-deep: #b39465;
   --umber: #6b5140;
-  --cocoa: #3a2c22;
-  --taupe: #736050;
+  --cocoa: #2b2623;
+  --taupe: #6b635b;
 
   --background: var(--linen);
   --foreground: var(--cocoa);
   --surface: var(--sand);
-  --line: #dccdb6;
+  --line: #d5d1c7;
   --brand: var(--champagne-deep);
   --brand-foreground: var(--linen);
 
-  --card: #fbf7f0;
+  --card: #f6f5f1;
   --card-foreground: var(--cocoa);
-  --popover: #fbf7f0;
+  --popover: #f6f5f1;
   --popover-foreground: var(--cocoa);
   --primary: var(--cocoa);
   --primary-foreground: var(--linen);
@@ -71,8 +71,8 @@
   --accent: var(--sand);
   --accent-foreground: var(--cocoa);
   --destructive: #a23b2c;
-  --border: #dccdb6;
-  --input: #cdbba0;
+  --border: #d5d1c7;
+  --input: #bfb8aa;
   --ring: var(--umber);
   --radius: 0rem;
 
