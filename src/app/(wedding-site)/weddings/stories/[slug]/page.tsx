@@ -7,12 +7,11 @@ import { SplitReveal } from "@/components/animations/split-reveal";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { LightboxGroup, LightboxTrigger } from "@/components/shared/lightbox";
 import { Photo, StockMark } from "@/components/shared/photo";
+import { Part, content, grid, margin, type } from "@/components/wedding-site/page-parts";
 import { weddingService } from "@/features/weddings/wedding.service";
 import { coupleNames, formatDate } from "@/lib/format";
 import { pageMetadata } from "@/lib/seo";
 import { cn } from "@/lib/utils";
-
-const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 
 export async function generateStaticParams() {
   const weddings = await weddingService.getAll();
@@ -41,63 +40,97 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
   const indexById = new Map(wedding.gallery.map((image, index) => [image.id, index]));
   const names = coupleNames(wedding);
 
+  const facts = [
+    { term: "Date", detail: <time dateTime={wedding.date}>{formatDate(wedding.date)}</time> },
+    { term: "Venue", detail: wedding.venue },
+    { term: "Place", detail: wedding.location },
+    { term: "Photographs", detail: `${wedding.gallery.length}, in order` },
+    ...(wedding.film ? [{ term: "Film", detail: wedding.film.duration }] : []),
+  ];
+
   return (
     <article>
-      <header className="relative h-[100svh] min-h-[620px] overflow-hidden bg-[#2a211b] text-[#fbf7f0]">
+      {/* The cover, full bleed: the names sit low on the left, on the site grid. */}
+      <header className="relative h-[100svh] min-h-[620px] overflow-hidden bg-[#221d1a] text-[#f4f1ea]">
         <ParallaxFrame className="absolute inset-0" speed={8}>
-          <Photo image={wedding.coverImage} sizes="100vw" preload layout="fill" label="minimal" labelPosition="top-right" stockMark={false} />
+          <Photo
+            image={wedding.coverImage}
+            sizes="100vw"
+            preload
+            layout="fill"
+            label="minimal"
+            labelPosition="top-right"
+            stockMark={false}
+          />
         </ParallaxFrame>
         {wedding.coverImage.stock ? <StockMark belowHeader /> : null}
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#2a211b]/85 via-[#2a211b]/20 to-[#2a211b]/30" />
-        <div className="shell relative flex h-full flex-col items-center justify-end pb-16 text-center sm:pb-24">
-          <p className="font-sans text-sm text-[#fbf7f0]/80">
-            {wedding.venue}, {wedding.location}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#221d1a]/85 via-[#221d1a]/15 to-[#221d1a]/30" />
+        <div className={cn(grid, "relative h-full content-end gap-y-4 pb-14 sm:pb-20")}>
+          <p className={cn(margin, "font-sans text-sm tabular-nums opacity-85 lg:pb-4")}>
+            <time dateTime={wedding.date}>{formatDate(wedding.date, "month")}</time>
           </p>
-          <SplitReveal>
-            <h1 className="mt-4 font-display text-display-xl italic font-light">{names}</h1>
-          </SplitReveal>
-          <p className="mt-6 font-sans text-sm text-[#fbf7f0]/80">
-            <time dateTime={wedding.date}>{formatDate(wedding.date)}</time>
-          </p>
+          <div className={content}>
+            <SplitReveal>
+              <h1 className={cn(type.title, "max-w-[14ch] text-[clamp(3rem,9vw,8.5rem)] leading-[0.95]")}>{names}</h1>
+            </SplitReveal>
+            <p className="mt-5 font-serif text-lg opacity-85">
+              {wedding.venue}, {wedding.location}
+            </p>
+          </div>
         </div>
       </header>
 
-      <section className="shell section-y-sm text-center" aria-label="About this wedding">
-        <p className="mx-auto max-w-3xl font-display text-display-sm italic text-balance">{wedding.summary}</p>
-        <div className="mx-auto mt-10 max-w-2xl space-y-5 text-lg leading-relaxed text-muted-foreground">
-          {wedding.description.map((paragraph) => (
-            <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+      {/* The facts of the day in the margin, their story beside them. */}
+      <section aria-label="About this wedding" className={cn(grid, "gap-y-10 py-[clamp(4rem,8vw,7rem)]")}>
+        <dl className={cn(margin, "grid grid-cols-2 gap-x-6 gap-y-5 font-sans text-sm sm:grid-cols-3 lg:block lg:space-y-5")}>
+          {facts.map((fact) => (
+            <div key={fact.term}>
+              <dt className="text-muted-foreground">{fact.term}</dt>
+              <dd className="mt-1">{fact.detail}</dd>
+            </div>
           ))}
+        </dl>
+        <div className={content}>
+          <p className="max-w-[34ch] font-serif text-[clamp(1.5rem,2.4vw,2.125rem)] leading-[1.4] text-balance">{wedding.summary}</p>
+          <div className={cn(type.body, "mt-10 max-w-[60ch] space-y-5")}>
+            {wedding.description.map((paragraph) => (
+              <p key={paragraph.slice(0, 32)}>{paragraph}</p>
+            ))}
+          </div>
         </div>
       </section>
 
       <LightboxGroup images={wedding.gallery} label={`${names} gallery`}>
-        <div className="space-y-28 sm:space-y-40">
+        {/* The chapters of the day, numbered in the margin the way the home page keeps the time. */}
+        <div className="space-y-24 sm:space-y-32">
           {wedding.chapters.map((chapter, chapterIndex) => {
-            const images = chapter.imageIds
-              .map((id) => wedding.gallery[indexById.get(id) ?? -1])
-              .filter((image) => image !== undefined);
+            const images = chapter.imageIds.map((id) => wedding.gallery[indexById.get(id) ?? -1]).filter((image) => image !== undefined);
             const [lead, ...others] = images;
             return (
-              <section key={chapter.title} aria-labelledby={`chapter-${chapterIndex}`} className="shell">
-                <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-                  <div className={cn("lg:col-span-4 lg:pt-10", chapterIndex % 2 === 1 && "lg:order-2 lg:col-start-9")}>
-                    <div className="lg:sticky lg:top-32">
-                      <p className="font-display text-3xl italic text-[var(--champagne-deep)]" aria-hidden="true">
-                        {ROMAN[chapterIndex] ?? chapterIndex + 1}
-                      </p>
-                      <h2 id={`chapter-${chapterIndex}`} className="mt-3 font-display text-display-md italic font-light">
+              <section key={chapter.title} aria-labelledby={`chapter-${chapterIndex}`} className={cn(grid, "gap-y-8")}>
+                <div className={margin}>
+                  <p
+                    aria-hidden="true"
+                    className="font-sans text-[clamp(2rem,4vw,3.75rem)] leading-none font-light tracking-[-0.04em] tabular-nums lg:sticky lg:top-28"
+                  >
+                    {chapterIndex + 1}
+                  </p>
+                </div>
+                <div className={cn(content, "grid gap-10 lg:grid-cols-10")}>
+                  <div className="lg:col-span-3">
+                    <div className="lg:sticky lg:top-28">
+                      <h2 id={`chapter-${chapterIndex}`} className={cn(type.title, "text-[clamp(1.75rem,2.6vw,2.5rem)] leading-[1.05]")}>
                         <span className="sr-only">Chapter {chapterIndex + 1}: </span>
                         {chapter.title}
                       </h2>
-                      <p className="mt-5 max-w-sm text-lg leading-relaxed text-muted-foreground">{chapter.text}</p>
+                      <p className={cn(type.body, "mt-5 max-w-[34ch]")}>{chapter.text}</p>
                     </div>
                   </div>
-                  <div className={cn("space-y-6 sm:space-y-10 lg:col-span-8", chapterIndex % 2 === 1 && "lg:order-1 lg:col-start-1")}>
+                  <div className="space-y-5 sm:space-y-8 lg:col-span-7">
                     {lead ? (
                       <RevealImage>
                         <LightboxTrigger index={indexById.get(lead.id) ?? 0}>
-                          <Photo image={lead} sizes="(min-width: 1024px) 60vw, 100vw" />
+                          <Photo image={lead} sizes="(min-width: 1024px) 50vw, 100vw" />
                         </LightboxTrigger>
                       </RevealImage>
                     ) : null}
@@ -109,11 +142,11 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
                             delay={i * 0.1}
                             className={cn(
                               i % 2 === 1 && "mt-12 sm:mt-24",
-                              others.length % 2 === 1 && i === others.length - 1 && "col-span-2 mx-auto w-3/4",
+                              others.length % 2 === 1 && i === others.length - 1 && "col-span-2 w-3/4",
                             )}
                           >
                             <LightboxTrigger index={indexById.get(image.id) ?? 0}>
-                              <Photo image={image} sizes="(min-width: 1024px) 30vw, 50vw" />
+                              <Photo image={image} sizes="(min-width: 1024px) 25vw, 50vw" />
                             </LightboxTrigger>
                           </RevealImage>
                         ))}
@@ -127,32 +160,25 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
         </div>
 
         {wedding.quote ? (
-          <section className="shell section-y text-center" aria-label={`In ${names}'s words`}>
-            <blockquote>
-              <p className="mx-auto max-w-4xl font-display text-display-md italic font-light">&ldquo;{wedding.quote}&rdquo;</p>
-              <footer className="mt-6 font-sans text-sm text-muted-foreground">{names}</footer>
-            </blockquote>
+          <section aria-label={`In ${names}'s words`} className={cn(grid, "py-[clamp(5rem,10vw,9rem)]")}>
+            <figure className={cn(content, "lg:col-start-3")}>
+              <blockquote>
+                <p className="max-w-[30ch] font-serif text-[clamp(1.75rem,3.2vw,2.875rem)] leading-[1.3] text-balance">
+                  &ldquo;{wedding.quote}&rdquo;
+                </p>
+              </blockquote>
+              <figcaption className="mt-6 font-sans text-sm text-muted-foreground">{names}</figcaption>
+            </figure>
           </section>
         ) : null}
 
         {wedding.film ? (
-          <section className="shell pb-28" aria-labelledby="film-title">
-            <h2 id="film-title" className="mb-8 text-center font-display text-display-sm italic">
-              Their film
-            </h2>
-            <div className="mx-auto max-w-5xl">
-              <FilmDialog film={wedding.film} sizes="(min-width: 1024px) 64rem, 100vw" />
-            </div>
-          </section>
+          <Part id="film-title" title="Their film" aside={wedding.film.duration} className="pt-0">
+            <FilmDialog film={wedding.film} sizes="(min-width: 1024px) 80vw, 100vw" />
+          </Part>
         ) : null}
 
-        <section className="shell pb-28" aria-labelledby="full-gallery-title">
-          <div className="mb-10 flex items-end justify-between gap-6 border-t border-line pt-10">
-            <h2 id="full-gallery-title" className="font-display text-display-sm italic">
-              The full gallery
-            </h2>
-            <p className="font-sans text-sm text-muted-foreground">{wedding.gallery.length} photographs, in order</p>
-          </div>
+        <Part id="full-gallery-title" title="The full gallery" aside={`${wedding.gallery.length} photographs, in order`}>
           <ol className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3 lg:grid-cols-6">
             {wedding.gallery.map((image, index) => (
               <li key={image.id}>
@@ -160,7 +186,7 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
                   <div className="relative aspect-square">
                     <Photo
                       image={image}
-                      sizes="(min-width: 1024px) 16vw, 33vw"
+                      sizes="(min-width: 1024px) 14vw, 33vw"
                       layout="fill"
                       label="none"
                       className="transition-transform duration-700 ease-cinema group-hover/lb:scale-105"
@@ -170,29 +196,30 @@ export default async function WeddingStoryPage({ params }: PageProps<"/weddings/
               </li>
             ))}
           </ol>
-        </section>
+        </Part>
       </LightboxGroup>
 
       <nav aria-label="Next story" className="border-t border-line">
-        <Link href={`/weddings/stories/${next.slug}`} className="group/next shell grid items-center gap-8 py-20 sm:grid-cols-2 sm:py-28">
-          <div>
-            <p className="font-sans text-sm text-muted-foreground">Next story</p>
-            <p className="mt-3 font-display text-display-lg italic font-light transition-colors group-hover/next:text-[var(--umber)]">
+        <Link href={`/weddings/stories/${next.slug}`} className={cn(grid, "group/next items-center gap-y-8 py-16 sm:py-24")}>
+          <p className={cn(margin, "font-sans text-sm text-muted-foreground")}>Next story</p>
+          <div className="lg:col-span-5">
+            <p className={cn(type.title, "text-[clamp(2.25rem,4.6vw,4.25rem)] leading-[1] transition-opacity group-hover/next:opacity-70")}>
               {coupleNames(next)}
             </p>
-            <p className="mt-2 font-sans text-sm text-muted-foreground">{next.location}</p>
+            <p className="mt-3 font-serif text-base text-muted-foreground">
+              {next.venue}, {next.location}
+            </p>
           </div>
-          <div className="overflow-hidden">
+          <div className="overflow-hidden lg:col-span-5">
             <Photo
               image={next.coverImage}
-              sizes="(min-width: 640px) 45vw, 100vw"
+              sizes="(min-width: 1024px) 38vw, 100vw"
               label="minimal"
               className="transition-transform duration-[1.4s] ease-cinema group-hover/next:scale-[1.04]"
             />
           </div>
         </Link>
       </nav>
-
     </article>
   );
 }
