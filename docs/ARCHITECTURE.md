@@ -142,7 +142,7 @@ docs/                           this documentation
 | --- | --- |
 | `/weddings` | Home, "the day in order": seven hours of a wedding day, each a section with its time and moment in a sticky margin (08:30 getting ready: headline and first photographs; 11:40 how we work; 14:00 recent weddings as an order of service; 18:20 golden hour portraits; 20:15 candid photographs and two couples' words; 22:40 films; six weeks later: the gallery, collections and CTA). The page's light shifts from hour to hour as it scrolls |
 | `/weddings/portfolio` | Every story as a row: month in the margin, names, place, three photographs from across the day (morning, ceremony, night), summary; client-side filter by country |
-| `/weddings/stories/[slug]` | Full-bleed cover with the names low on the left; the day's facts in the margin beside the summary; numbered chapters with sticky text and photographs; quote, film, full gallery, next story |
+| `/weddings/stories/[slug]` | Full-bleed cover with the names low on the left; the day's facts in the margin beside the summary; numbered chapters with sticky text and photographs; quote, film, full gallery, next story. The story reads `params` inside a `<Suspense>` boundary behind a cover-shaped placeholder, so every story link shares one prefetched shell and navigations stay instant |
 | `/weddings/packages` | Collections side by side, add-ons, the six steps from hello to gallery, FAQ (each part with a side head) |
 | `/weddings/about` | Photographers, what we believe, every couple's quote |
 | `/weddings/enquire` | "Check your date": wedding enquiry form (simulated submit) |
