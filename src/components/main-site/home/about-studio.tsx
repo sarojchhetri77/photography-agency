@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { ScrollFocus } from "@/components/animations/scroll-focus";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
-import { openFrame, riseGroup } from "@/lib/scroll-focus";
+import { openFrame } from "@/lib/scroll-focus";
 import type { TeamMember } from "@/types/team";
 
 /** Resting angles of the cards while they lie in the pile. */
@@ -85,8 +85,22 @@ export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }
         };
       });
 
-      mm.add("(prefers-reduced-motion: no-preference) and (max-width: 1023px)", () => {
-        riseGroup(q("[data-crew-card]"), q("[data-crew-row]")[0]!);
+      mm.add(MOTION.phone, () => {
+        (q("[data-crew-card]") as HTMLElement[]).forEach((card, i) => {
+          const side = i % 2 ? 1 : -1;
+          gsap.fromTo(
+            card,
+            { x: 46 * side, y: 70, rotation: 7 * side, opacity: 0.25 },
+            {
+              x: 0,
+              y: 0,
+              rotation: 0,
+              opacity: 1,
+              ease: "none",
+              scrollTrigger: { trigger: card, start: "top 98%", end: "top 55%", scrub: 0.6 },
+            },
+          );
+        });
         (q("[data-crew-frame]") as HTMLElement[]).forEach((frame) => openFrame(frame));
       });
     },
@@ -106,8 +120,8 @@ export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }
           </h2>
           <div data-sf-group="" className="font-sans lg:col-span-4 lg:col-start-9">
             <p data-sf-focus="" className="leading-relaxed text-muted-foreground">
-              Photographers, a producer and a retoucher who work as one crew. The people you meet on the first call are
-              the people on set, and the people who deliver the final edit.
+              Photographers, a producer and a retoucher who work as one crew. The people you meet on the first call are the people on set,
+              and the people who deliver the final edit.
             </p>
             <Link data-sf-focus="" href="/about" className="link-underline mt-5 inline-block text-sm text-brand">
               Meet the studio
