@@ -138,6 +138,22 @@ Rules:
 | Magnetic buttons | gsap.quickTo | Footer CTAs lean toward the cursor, spring back on leave (fine pointers) | None |
 | Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
 
+### Phones and tablets (`MOTION.phone`, below 1024px)
+
+The desktop sequences pin; phones get unpinned, scroll-scrubbed versions of the same ideas so the motion is just as present without holding the page:
+
+- **Through the lens**: the print arrives through an opening circular aperture, turning straight and settling from a zoom while the caption's f-number steps from f/16 to f/2.8.
+- **What we photograph**: each card's photograph opens from an off-centre inset (alternating sides) and settles from a zoom.
+- **Selected work**: the film strip feeds in from the right; while swiping, the frame nearest the centre is lit and sharp and its neighbours sink back (darker, slightly zoomed).
+- **Showreel**: a narrow window grows edge to edge as the footage settles from a zoom; the "Watch with sound" button rises in at the end.
+- **Wedding promo**: the three frames drift at their own depths (70% of the desktop amount).
+- **The crew**: the cards are dealt in from alternate sides, straightening as they land, while their photographs open.
+- **Kind words**: each featured quote develops word by word.
+- **Notes from the studio**: the two stacks drift apart further and each print drifts inside its frame against its stack.
+
+`ScrollTrigger.config({ ignoreMobileResize: true })` keeps triggers from re-measuring as the mobile address bar slides.
+
+
 Easing: `power3.out` / `expo.out` / `cubic-bezier(0.22, 1, 0.36, 1)` for entrances, `expo.inOut` for hairlines drawing in, and `none` for scrubbed scroll.
 
 Rules: motion follows the scroll or marks an arrival. Nothing loops for attention except
