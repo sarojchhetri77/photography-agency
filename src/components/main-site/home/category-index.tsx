@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines } from "@/lib/scroll-focus";
+import { focusGroup, focusLines, openFrame } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types/portfolio";
 
@@ -49,6 +49,12 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
         return () => reverts.forEach((revert) => revert());
       });
 
+      mm.add(MOTION.phone, () => {
+        (q("[data-cat-frame]") as HTMLElement[]).forEach((frame, i) =>
+          openFrame(frame, i % 2 ? "inset(16% 0% 16% 22%)" : "inset(16% 22% 16% 0%)"),
+        );
+      });
+
       mm.add(MOTION.desktop, () => {
         const stage = q("[data-cat-stage]")[0] as HTMLElement;
         const list = q("[data-cat-list]")[0] as HTMLElement;
@@ -59,7 +65,11 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
         gsap.fromTo(
           q("[data-cat-window]"),
           { clipPath: "inset(12% 10% 12% 10%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: stage, start: "top bottom", end: "top top", scrub: true } },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: { trigger: stage, start: "top bottom", end: "top top", scrub: true },
+          },
         );
         focusGroup(q("[data-cat-name]"), list, { start: "top 88%", end: "top 30%" });
 
@@ -67,12 +77,24 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
         // [i - 0.8, i - 0.2], so each frame holds for a moment before the next.
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: stage, start: "top top", end: () => `+=${(total - 1) * 70}%`, pin: true, scrub: 0.8, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: stage,
+            start: "top top",
+            end: () => `+=${(total - 1) * 70}%`,
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
         });
         frames.forEach((frame, i) => {
           if (i === 0) return;
           const at = i - 0.8;
-          tl.fromTo(frame, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" }, at);
+          tl.fromTo(
+            frame,
+            { clipPath: "inset(100% 0% 0% 0%)" },
+            { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "power2.inOut" },
+            at,
+          );
           const incoming = photoOf(frame);
           if (incoming) tl.fromTo(incoming, { scale: 1.18 }, { scale: 1, duration: 0.9, ease: "power2.out" }, at);
           const outgoing = photoOf(frames[i - 1]!);
@@ -230,7 +252,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
           {categories.map((category, index) => (
             <li key={category.id} data-cat-card="">
               <Link href={category.externalHref ?? `/portfolio/${category.slug}`} className="group/card block">
-                <div className="relative aspect-[4/5] overflow-hidden">
+                <div data-cat-frame="" className="relative aspect-[4/5] overflow-hidden">
                   <Photo
                     image={category.coverImage}
                     sizes="(min-width: 640px) 45vw, 90vw"
