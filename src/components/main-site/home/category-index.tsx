@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines, openFrame } from "@/lib/scroll-focus";
+import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { Category } from "@/types/portfolio";
 
@@ -18,15 +18,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /**
  * "What we photograph", set like a focus dial.
  *
- * Desktop: the disciplines are listed beside a focus scale; one large framed
- * photograph shows the active one. With motion allowed the section pins and
+ * The disciplines are listed beside a focus scale; one large framed photograph
+ * shows the active one (beside the list from lg, between the title and the
+ * list on phones, so the whole dial fits one screen on every size). With motion allowed the section pins and
  * each stretch of scroll turns the dial: the next photograph wipes up over the
  * last and settles from a slight zoom while the outgoing one drifts up beneath
  * it (scrubbed, so the reader controls the move); the marker, name and caption
  * follow. With reduced motion it doesn't pin, and pointing at or focusing a
  * name switches the frame instead.
- *
- * Phones get a card grid whose text pulls into focus as it scrolls in.
  */
 export function CategoryIndex({ categories }: CategoryIndexProps) {
   const ref = useRef<HTMLElement>(null);
@@ -42,20 +41,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
       const mm = gsap.matchMedia();
 
       mm.add(MOTION.ok, () => {
-        const reverts = (q("[data-cat-title]") as HTMLElement[]).map((title) => focusLines(title));
-        for (const card of q("[data-cat-card]") as HTMLElement[]) {
-          focusGroup(Array.from(card.querySelectorAll("[data-cat-focus]")), card, { start: "top 92%", end: "top 60%" });
-        }
-        return () => reverts.forEach((revert) => revert());
-      });
-
-      mm.add(MOTION.phone, () => {
-        (q("[data-cat-frame]") as HTMLElement[]).forEach((frame, i) =>
-          openFrame(frame, i % 2 ? "inset(16% 0% 16% 22%)" : "inset(16% 22% 16% 0%)"),
-        );
-      });
-
-      mm.add(MOTION.desktop, () => {
+        const revertTitle = focusLines(q("[data-cat-title]")[0] as HTMLElement);
         const stage = q("[data-cat-stage]")[0] as HTMLElement;
         const list = q("[data-cat-list]")[0] as HTMLElement;
         const frames = q("[data-cat-frame]") as HTMLElement[];
@@ -111,6 +97,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
 
         setScrubbing(true);
         return () => {
+          revertTitle();
           setScrubbing(false);
           setActive(0);
         };
@@ -125,15 +112,16 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
 
   return (
     <section ref={ref} className="border-t border-line" aria-labelledby="categories-title">
-      {/* ——— Desktop: focus dial ——— */}
-      <div data-cat-stage="" className="relative hidden h-[100svh] min-h-[640px] lg:block">
-        <div className="shell grid h-full grid-cols-12 items-center gap-x-10 pt-20 pb-8">
-          <div className="col-span-5 flex flex-col">
-            <h2 id="categories-title" data-cat-title="" className="font-display text-display-md">
+      {/* ——— The focus dial: one screen on every size ——— */}
+      {/* Phones stack title, frame, caption, list and link (the left column dissolves into the stack); lg sets them in two columns. */}
+      <div data-cat-stage="" className="relative h-[100svh] min-h-[600px] lg:min-h-[640px]">
+        <div className="shell flex h-full flex-col justify-center gap-4 pt-20 pb-6 lg:grid lg:grid-cols-12 lg:items-center lg:gap-x-10 lg:gap-y-0 lg:pb-8">
+          <div className="contents lg:col-span-5 lg:flex lg:flex-col">
+            <h2 id="categories-title" data-cat-title="" className="order-1 font-display text-display-md lg:order-none">
               What we photograph
             </h2>
 
-            <div data-cat-list="" className="relative mt-[clamp(1.75rem,5svh,3.5rem)] pl-8">
+            <div data-cat-list="" className="relative order-3 mt-2 pl-6 lg:order-none lg:mt-[clamp(1.75rem,5svh,3.5rem)] lg:pl-8">
               {/* focus scale: one tick per discipline, the brass marker on the active one */}
               <div aria-hidden="true" className="absolute inset-y-0 left-0 w-px bg-line">
                 <span
@@ -143,7 +131,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
               </div>
               <ol>
                 {categories.map((category, index) => (
-                  <li key={category.id} className="h-[clamp(2.75rem,7.4svh,4.75rem)]">
+                  <li key={category.id} className="h-[clamp(2rem,4.2svh,2.5rem)] lg:h-[clamp(2.75rem,7.4svh,4.75rem)]">
                     <Link
                       href={category.externalHref ?? `/portfolio/${category.slug}`}
                       aria-current={index === active ? "true" : undefined}
@@ -154,9 +142,9 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                         index === active ? "translate-x-2 opacity-100" : "opacity-25 hover:opacity-60",
                       )}
                     >
-                      <span data-cat-name="" className="flex items-baseline gap-5">
+                      <span data-cat-name="" className="flex items-baseline gap-4 lg:gap-5">
                         <span className="w-5 font-sans text-xs text-muted-foreground tabular-nums">{pad(index + 1)}</span>
-                        <span className="font-display text-[clamp(1.75rem,min(3.3vw,5.4svh),3.5rem)] leading-none tracking-[-0.02em]">
+                        <span className="font-display text-[1.375rem] leading-none tracking-[-0.02em] lg:text-[clamp(1.75rem,min(3.3vw,5.4svh),3.5rem)]">
                           {category.name}
                         </span>
                       </span>
@@ -166,13 +154,16 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
               </ol>
             </div>
 
-            <Link href="/portfolio" className="link-underline mt-[clamp(1.5rem,5svh,3rem)] self-start font-sans text-sm text-brand">
+            <Link
+              href="/portfolio"
+              className="link-underline order-4 self-start font-sans text-sm text-brand lg:order-none lg:mt-[clamp(1.5rem,5svh,3rem)]"
+            >
               Full portfolio
             </Link>
           </div>
 
-          <div className="col-span-7 col-start-6">
-            <div className="ml-auto w-[calc(min(60svh,42vw)*1.25)]">
+          <div className="order-2 lg:order-none lg:col-span-7 lg:col-start-6">
+            <div className="w-[min(100%,calc((100svh-32rem)*1.25))] lg:ml-auto lg:w-[calc(min(60svh,42vw)*1.25)]">
               <div data-cat-window="" aria-hidden="true" className="relative aspect-[5/4] w-full overflow-hidden bg-surface">
                 {categories.map((category, index) => (
                   <div
@@ -200,7 +191,7 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                 </div>
               </div>
 
-              <div className="relative mt-5 grid font-sans">
+              <div className="relative mt-3 grid font-sans lg:mt-5">
                 {categories.map((category, index) => {
                   const on = index === active;
                   return (
@@ -208,11 +199,11 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
                       key={category.id}
                       aria-hidden={!on}
                       className={cn(
-                        "flex items-start justify-between gap-8 [grid-area:1/1] transition-[opacity,transform] ease-cinema",
+                        "flex items-start justify-between gap-5 [grid-area:1/1] transition-[opacity,transform] ease-cinema lg:gap-8",
                         on ? "opacity-100 delay-150 duration-500" : "pointer-events-none translate-y-2 opacity-0 duration-150",
                       )}
                     >
-                      <p className="max-w-sm text-sm text-pretty text-muted-foreground">
+                      <p className="max-w-sm text-[13px] text-pretty text-muted-foreground lg:text-sm">
                         {category.summary}
                         <span className="mt-1 block text-xs tabular-nums">
                           {category.externalHref
@@ -236,51 +227,6 @@ export function CategoryIndex({ categories }: CategoryIndexProps) {
             </div>
           </div>
         </div>
-      </div>
-
-      {/* ——— Phones and tablets: card grid ——— */}
-      <div className="shell section-y-sm lg:hidden">
-        <div className="mb-10 flex items-end justify-between gap-6">
-          <h2 data-cat-title="" className="font-display text-display-md">
-            What we photograph
-          </h2>
-          <Link href="/portfolio" className="link-underline hidden shrink-0 font-sans text-sm text-brand sm:inline">
-            Full portfolio
-          </Link>
-        </div>
-        <ul className="grid gap-x-5 gap-y-12 sm:grid-cols-2">
-          {categories.map((category, index) => (
-            <li key={category.id} data-cat-card="">
-              <Link href={category.externalHref ?? `/portfolio/${category.slug}`} className="group/card block">
-                <div data-cat-frame="" className="relative aspect-[4/5] overflow-hidden">
-                  <Photo
-                    image={category.coverImage}
-                    sizes="(min-width: 640px) 45vw, 90vw"
-                    layout="fill"
-                    label="minimal"
-                    imageClassName="transition-transform duration-700 ease-cinema group-hover/card:scale-[1.03]"
-                  />
-                </div>
-                <div data-cat-focus="" className="mt-4 flex items-baseline gap-3">
-                  <span className="font-sans text-xs text-muted-foreground tabular-nums">{pad(index + 1)}</span>
-                  <span className="font-display text-3xl">{category.name}</span>
-                </div>
-                <p data-cat-focus="" className="mt-2 font-sans text-sm text-pretty text-muted-foreground">
-                  {category.summary}{" "}
-                  <span className="text-xs whitespace-nowrap">
-                    ·{" "}
-                    {category.externalHref
-                      ? "Opens Saki Weddings"
-                      : `${category.projectCount} ${category.projectCount === 1 ? "project" : "projects"}`}
-                  </span>
-                </p>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Link href="/portfolio" className="link-underline mt-10 inline-block font-sans text-sm text-brand sm:hidden">
-          Full portfolio
-        </Link>
       </div>
     </section>
   );
