@@ -1,7 +1,6 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type Resolver, useForm } from "react-hook-form";
 import { Field, SelectInput, SubmitButton, TextArea, TextInput } from "@/components/shared/forms/fields";
@@ -69,13 +68,7 @@ export function WeddingEnquiryForm() {
               Your enquiry is complete and valid. This preview build has no backend, so{" "}
               <strong className="font-medium text-foreground">nothing was sent and no email will arrive</strong>.
             </p>
-            <p className="font-sans text-sm">
-              A copy is kept in this browser only, so you can see it in the{" "}
-              <Link href="/admin/enquiries" className="link-underline text-foreground">
-                demo admin inbox
-              </Link>
-              .
-            </p>
+            <p className="font-sans text-sm">A copy is kept in this browser only.</p>
           </div>
         ) : (
           <p className="mt-6 font-serif text-lg text-muted-foreground">We&rsquo;ll be in touch within two working days.</p>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { getLenis } from "@/components/animations/smooth-scroll";
@@ -142,12 +141,8 @@ export function EnquiryPrint({ cover, photographs, responseTime, studio }: Enqui
               {siteConfig.demoMode ? (
                 <p className="mt-4 max-w-[58ch] font-sans leading-relaxed text-pretty">
                   Your enquiry is complete, but this is a preview build:{" "}
-                  <strong className="font-semibold">nothing was sent and no email will arrive</strong>. A copy was kept in this browser, so
-                  you can see it in the{" "}
-                  <Link href="/admin/enquiries" className="link-underline">
-                    demo admin inbox
-                  </Link>
-                  .
+                  <strong className="font-semibold">nothing was sent and no email will arrive</strong>. A copy was kept in this browser
+                  only.
                 </p>
               ) : (
                 <p className="mt-4 max-w-[58ch] font-sans leading-relaxed">We&rsquo;ll reply {responseTime}.</p>
