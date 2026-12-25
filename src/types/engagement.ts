@@ -61,6 +61,8 @@ export interface SiteSettings {
   phone: string;
   studioAddress: string;
   city: string;
+  /** Where the studio stands, for the sunset time on the about page. */
+  location: { latitude: number; longitude: number; timeZone: string };
   instagramHandle: string;
   instagramUrl: string;
   responseTime: string;

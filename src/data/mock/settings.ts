@@ -14,6 +14,7 @@ export const mockSettings: SiteSettings = {
   phone: "+351 555 014 229",
   studioAddress: "Rua das Flores 28, 2nd floor",
   city: "Lisbon",
+  location: { latitude: 38.7223, longitude: -9.1393, timeZone: "Europe/Lisbon" },
   instagramHandle: "@sakicreatives",
   instagramUrl: "https://www.instagram.com/",
   responseTime: "within two working days",
