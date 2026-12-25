@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { getLenis } from "@/components/animations/smooth-scroll";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, ScrollTrigger, SplitText, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines, openFrame } from "@/lib/scroll-focus";
+import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { Testimonial } from "@/types/engagement";
 import type { MediaAsset } from "@/types/media";
@@ -32,12 +32,12 @@ interface KindWordsProps {
  * "Kind words": three featured quotes read at the pace of the scroll, then the
  * rest as cards that drift past.
  *
- * Desktop (motion allowed): the reading pins. Each quote's photograph wipes up
+ * Motion allowed (every screen size): the reading pins. Each quote's photograph wipes up
  * over the last one while the quote develops word by word (faint and soft →
  * sharp), the author settles in, and the quote lifts away for the next. A
  * counter and a clickable rail track the reading and let people skip ahead.
- * Below lg and for reduced motion the featured quotes sit in a column, each
- * photograph opening and each quote pulling into focus.
+ * On phones the photograph sits above the quote. For reduced motion the
+ * featured quotes sit in a column.
  *
  * The cards below run in two rows drifting in opposite directions (paused on
  * hover or focus; a plain scrollable row for reduced motion), so any number of
@@ -50,7 +50,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
   const [stacked, setStacked] = useState(false);
   const total = featured.length;
 
-  // The stacked (pinned) layout applies once the desktop timeline exists; re-measure after the switch.
+  // The stacked (pinned) layout applies once the timeline exists; re-measure after the switch.
   useEffect(() => {
     ScrollTrigger.refresh();
   }, [stacked]);
@@ -72,7 +72,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
 
       if (!total) return;
 
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const quotes = q("[data-kw-quote]") as HTMLElement[];
         const bars = q("[data-kw-bar]") as HTMLElement[];
         const count = q("[data-kw-count]")[0] as HTMLElement | undefined;
@@ -131,29 +131,6 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
           setStacked(false);
         };
       });
-
-      mm.add(MOTION.phone, () => {
-        (q("[data-kw-frame]") as HTMLElement[]).forEach((frame) => openFrame(frame, "inset(10% 8% 10% 8%)"));
-        const reverts = (q("[data-kw-text]") as HTMLElement[]).map((text) => {
-          const split = SplitText.create(text, { type: "words" });
-          gsap.fromTo(
-            split.words,
-            { opacity: 0.12, filter: "blur(3px)" },
-            {
-              opacity: 1,
-              filter: "blur(0px)",
-              ease: "none",
-              stagger: 0.12,
-              scrollTrigger: { trigger: text, start: "top 88%", end: "bottom 50%", scrub: 0.6 },
-            },
-          );
-          return () => split.revert();
-        });
-        (q("[data-kw-caption]") as HTMLElement[]).forEach((caption) =>
-          focusGroup([caption], caption, { start: "top 95%", end: "top 75%" }),
-        );
-        return () => reverts.forEach((revert) => revert());
-      });
     },
     { scope: ref },
   );
@@ -174,7 +151,13 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
 
   return (
     <section ref={ref} aria-labelledby="testimonials-title" className="border-t border-line">
-      <div ref={pinRef} className={cn("pt-[clamp(4rem,9vw,8rem)]", stacked && "flex h-[100svh] min-h-[640px] flex-col pt-24 pb-12")}>
+      <div
+        ref={pinRef}
+        className={cn(
+          "pt-[clamp(4rem,9vw,8rem)]",
+          stacked && "flex h-[100svh] min-h-[600px] flex-col pt-20 pb-8 lg:min-h-[640px] lg:pt-24 lg:pb-12",
+        )}
+      >
         <div className="shell flex w-full flex-1 flex-col">
           <div className="flex items-end justify-between gap-6">
             <h2 id="testimonials-title" data-kw-title="" className="font-display text-display-sm text-muted-foreground">
@@ -191,7 +174,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
                     type="button"
                     onClick={() => goTo(index)}
                     aria-label={`Read quote ${index + 1} of ${total}`}
-                    className="group/bar flex h-6 w-12 cursor-pointer items-center focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                    className="group/bar flex h-6 w-8 cursor-pointer items-center sm:w-12 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-brand"
                   >
                     <span className="relative h-px w-full overflow-hidden bg-line transition-colors duration-300 group-hover/bar:bg-muted-foreground">
                       <span data-kw-bar="" className="absolute inset-0 origin-left scale-x-0 bg-brand" />
@@ -203,12 +186,15 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
           </div>
 
           {total ? (
-            <ol className={cn("mt-12 grid gap-20 sm:gap-24", stacked && "mt-8 flex-1 items-center gap-0 sm:gap-0")}>
+            <ol className={cn("mt-12 grid gap-20 sm:gap-24", stacked && "mt-6 flex-1 items-center gap-0 sm:gap-0 lg:mt-8")}>
               {featured.map((t, index) => (
                 <li
                   key={t.id}
                   data-kw-quote=""
-                  className={cn("grid items-center gap-8 lg:grid-cols-12 lg:gap-10", stacked && "pointer-events-none [grid-area:1/1]")}
+                  className={cn(
+                    "grid items-center gap-8 lg:grid-cols-12 lg:gap-10",
+                    stacked && "pointer-events-none gap-5 [grid-area:1/1] lg:gap-10",
+                  )}
                 >
                   {/* The photograph from that shoot. */}
                   <figure className="lg:col-span-5">
@@ -216,7 +202,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
                       data-kw-frame=""
                       className={cn(
                         "relative aspect-[3/2] overflow-hidden bg-surface sm:aspect-[16/10] lg:aspect-[4/5]",
-                        stacked && "aspect-auto h-[min(58svh,40vw)] sm:aspect-auto lg:aspect-auto",
+                        stacked && "aspect-auto h-[26svh] sm:aspect-auto lg:aspect-auto lg:h-[min(58svh,40vw)]",
                       )}
                     >
                       <Photo image={t.image} sizes="(min-width: 1024px) 36vw, 100vw" layout="fill" label="minimal" />
@@ -236,7 +222,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
 
                   <figure
                     data-kw-body=""
-                    className={cn("grid gap-5 lg:col-span-7 lg:grid-cols-7 lg:gap-6", stacked && "pointer-events-auto")}
+                    className={cn("grid gap-5 lg:col-span-7 lg:grid-cols-7 lg:gap-6", stacked && "pointer-events-auto gap-3 lg:gap-6")}
                   >
                     <span
                       data-kw-mark=""
@@ -249,7 +235,7 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
                       <blockquote>
                         <p
                           data-kw-text=""
-                          className="max-w-[30ch] font-display text-[clamp(1.6rem,2.8vw,3rem)] leading-[1.14] text-balance"
+                          className="max-w-[30ch] font-display text-[clamp(1.4rem,2.8vw,3rem)] leading-[1.14] text-balance"
                         >
                           {t.quote}
                         </p>
