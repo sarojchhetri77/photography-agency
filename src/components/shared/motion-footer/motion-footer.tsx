@@ -98,18 +98,7 @@ export function MotionFooter({
         if (!footer || !main) return;
         const q = gsap.utils.selector(footer);
 
-        // Progress 0 → 1 while the footer is uncovered: from the moment the end
-        // of <main> reaches the bottom of the viewport until the page bottom.
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: main,
-            start: "bottom bottom",
-            end: () => `+=${footer.offsetHeight}`,
-            scrub: 0.7,
-            invalidateOnRefresh: true,
-          },
-        });
+        const tl = gsap.timeline({ defaults: { ease: "none" }, paused: true });
 
         tl.fromTo(q("[data-footer-inner]"), { yPercent: -14 }, { yPercent: 0 }, 0);
         if (bands) {
@@ -121,17 +110,37 @@ export function MotionFooter({
           );
         }
         tl.fromTo(
-            q("[data-footer-rise]"),
-            { y: 56, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
-            0.12,
-          )
-          .fromTo(
-            q("[data-wordmark-char]"),
-            { yPercent: 105 },
-            { yPercent: 0, stagger: 0.035, duration: 0.5, ease: "power3.out" },
-            0.3,
-          );
+          q("[data-footer-rise]"),
+          { y: 56, opacity: 0 },
+          { y: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
+          0.12,
+        ).fromTo(q("[data-wordmark-char]"), { yPercent: 105 }, { yPercent: 0, stagger: 0.035, duration: 0.5, ease: "power3.out" }, 0.3);
+
+        // Progress 0 → 1 while the footer is uncovered: from the moment the end
+        // of <main> reaches the bottom of the viewport until the page bottom.
+        // Read live rather than from a ScrollTrigger: the footer outlives each
+        // page, and stored positions go stale when the next one is shorter or
+        // longer, which left the footer (or its first letter) hidden.
+        let target = -1;
+        const sync = () => {
+          const uncovered = window.innerHeight - main.getBoundingClientRect().bottom;
+          const next = gsap.utils.clamp(0, 1, (uncovered + 1) / footer.offsetHeight);
+          if (next === target) return;
+          target = next;
+          gsap.to(tl, { progress: next, duration: 0.7, ease: "power3", overwrite: true });
+        };
+        sync();
+        window.addEventListener("scroll", sync, { passive: true });
+        window.addEventListener("resize", sync);
+        const observer = new ResizeObserver(sync);
+        observer.observe(main);
+        observer.observe(footer);
+        return () => {
+          window.removeEventListener("scroll", sync);
+          window.removeEventListener("resize", sync);
+          observer.disconnect();
+          gsap.killTweensOf(tl);
+        };
       });
 
       // Pointer spotlight: mouse/trackpad only.
@@ -185,26 +194,35 @@ export function MotionFooter({
       <div data-footer-inner="" className="flex flex-1 flex-col">
         {/* Two crossing ribbons. */}
         {bands ? (
-        <div aria-hidden="true" className="relative pt-14 pb-6 sm:pt-20 reveal:pt-28">
-          <div data-band="a" className="relative z-[1] -mx-[6vw] -rotate-3">
-            <Marquee items={bands[0]} variant="band" loop={42} className="bg-foreground py-3.5 text-[0.7rem] text-background sm:text-xs" />
+          <div aria-hidden="true" className="relative pt-14 pb-6 sm:pt-20 reveal:pt-28">
+            <div data-band="a" className="relative z-[1] -mx-[6vw] -rotate-3">
+              <Marquee
+                items={bands[0]}
+                variant="band"
+                loop={42}
+                className="bg-foreground py-3.5 text-[0.7rem] text-background sm:text-xs"
+              />
+            </div>
+            <div data-band="b" className="relative -mx-[6vw] -mt-2 rotate-[2.2deg]">
+              <Marquee
+                items={bands[1]}
+                variant="band"
+                reverse
+                loop={52}
+                className="border-y border-line bg-background/70 py-3.5 text-[0.7rem] text-muted-foreground backdrop-blur-sm sm:text-xs"
+              />
+            </div>
           </div>
-          <div data-band="b" className="relative -mx-[6vw] -mt-2 rotate-[2.2deg]">
-            <Marquee
-              items={bands[1]}
-              variant="band"
-              reverse
-              loop={52}
-              className="border-y border-line bg-background/70 py-3.5 text-[0.7rem] text-muted-foreground backdrop-blur-sm sm:text-xs"
-            />
-          </div>
-        </div>
         ) : (
           <div aria-hidden="true" className="pt-24" />
         )}
 
         <div className="shell flex flex-1 flex-col">
-          {showCta ? <div className="py-12 sm:py-16 reveal:flex reveal:flex-1 reveal:flex-col reveal:justify-center reveal:py-6">{cta}</div> : <div className="flex-1 py-8" />}
+          {showCta ? (
+            <div className="py-12 sm:py-16 reveal:flex reveal:flex-1 reveal:flex-col reveal:justify-center reveal:py-6">{cta}</div>
+          ) : (
+            <div className="flex-1 py-8" />
+          )}
           {children}
           {wordmarkStyle === "signature" ? (
             // Set in full across the content width (fitted by the effect above); each letter climbs out of its own mask.
@@ -228,25 +246,25 @@ export function MotionFooter({
 
       {/* Ghost wordmark rising out of the bottom edge, behind the content. */}
       {wordmarkStyle === "ghost" ? (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 translate-y-[22%] overflow-hidden">
-        <p
-          className={cn(
-            "flex justify-center font-display text-[clamp(4.5rem,17vw,19rem)] leading-[0.95] whitespace-nowrap",
-            wordmarkClassName,
-          )}
-        >
-          {Array.from(wordmark).map((char, index) => (
-            <span key={index} className="inline-block overflow-hidden">
-              <span
-                data-wordmark-char=""
-                className="inline-block bg-gradient-to-b from-foreground/[0.16] to-foreground/0 bg-clip-text text-transparent"
-              >
-                {char === " " ? "\u00a0" : char}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 translate-y-[22%] overflow-hidden">
+          <p
+            className={cn(
+              "flex justify-center font-display text-[clamp(4.5rem,17vw,19rem)] leading-[0.95] whitespace-nowrap",
+              wordmarkClassName,
+            )}
+          >
+            {Array.from(wordmark).map((char, index) => (
+              <span key={index} className="inline-block overflow-hidden">
+                <span
+                  data-wordmark-char=""
+                  className="inline-block bg-gradient-to-b from-foreground/[0.16] to-foreground/0 bg-clip-text text-transparent"
+                >
+                  {char === " " ? "\u00a0" : char}
+                </span>
               </span>
-            </span>
-          ))}
-        </p>
-      </div>
+            ))}
+          </p>
+        </div>
       ) : null}
     </footer>
   );
