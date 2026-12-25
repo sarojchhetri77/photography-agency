@@ -2,13 +2,41 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Marquee } from "@/components/animations/marquee";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
+const settle = gsap.parseEase("power2.out");
+const climb = gsap.parseEase("power3.out");
+
+/**
+ * Draws the footer at `progress` (0 covered, 1 fully uncovered). A pure function
+ * of that one number, applied to whatever is in the footer now: no part keeps a
+ * state of its own that could be left behind. At 1 every inline style is removed,
+ * so the footer at rest is plain, visible markup.
+ */
+function drawFooter(footer: HTMLElement, progress: number) {
+  const inner = footer.querySelector<HTMLElement>("[data-footer-inner]");
+  const rises = footer.querySelectorAll<HTMLElement>("[data-footer-rise]");
+  const letters = footer.querySelectorAll<HTMLElement>("[data-wordmark-char]");
+  const done = progress >= 1;
+  // One clock for everything: the last letter lands as it reaches `length`.
+  const length = Math.max(1, 0.8 + 0.035 * Math.max(0, letters.length - 1));
+  const time = progress * length;
+  const part = (start: number, duration: number) => gsap.utils.clamp(0, 1, (time - start) / duration);
+
+  if (inner) inner.style.transform = done ? "" : `translateY(${(-14 * (1 - part(0, 1))).toFixed(3)}%)`;
+  rises.forEach((el, i) => {
+    const t = settle(part(0.12 + i * 0.05, 0.45));
+    el.style.transform = done ? "" : `translateY(${(56 * (1 - t)).toFixed(2)}px)`;
+    el.style.opacity = done ? "" : t.toFixed(3);
+  });
+  letters.forEach((el, i) => {
+    const t = climb(part(0.3 + i * 0.035, 0.5));
+    el.style.transform = done ? "" : `translateY(${(105 * (1 - t)).toFixed(2)}%)`;
+  });
+}
+
 interface MotionFooterProps {
-  /** Two ribbons of words that cross at the top of the footer. Omit for none. */
-  bands?: [string[], string[]];
   /** Call to action (headline + buttons). Hidden on the routes in `hideCtaOn`. */
   cta: React.ReactNode;
   hideCtaOn?: string[];
@@ -29,16 +57,14 @@ interface MotionFooterProps {
  *   painted beneath <main>, so the page lifts away to uncover it (`reveal:`
  *   variant in globals.css: lg+, at least 720px tall, motion allowed), and only
  *   while the content measurably fits in one screen (`data-fits`).
- * - A scrubbed timeline, driven by how much of the footer is uncovered: the
- *   content settles up from below, the ribbons tilt into place, items marked
- *   [data-footer-rise] rise in sequence and the wordmark's letters climb out of
- *   the bottom edge one by one.
+ * - Driven by how much of the footer is uncovered: the content settles up from
+ *   behind the page, items marked [data-footer-rise] rise in sequence and the
+ *   wordmark's letters climb out of the bottom edge one by one (drawFooter).
  * - A soft spotlight follows the pointer across a faint grid (fine pointers).
  *
  * Without JS or with reduced motion it is a normal, fully visible footer.
  */
 export function MotionFooter({
-  bands,
   cta,
   hideCtaOn = [],
   children,
@@ -96,50 +122,46 @@ export function MotionFooter({
         const footer = ref.current;
         const main = document.getElementById("main");
         if (!footer || !main) return;
-        const q = gsap.utils.selector(footer);
 
-        const tl = gsap.timeline({ defaults: { ease: "none" }, paused: true });
-
-        tl.fromTo(q("[data-footer-inner]"), { yPercent: -14 }, { yPercent: 0 }, 0);
-        if (bands) {
-          tl.fromTo(q("[data-band='a']"), { rotate: 0, yPercent: 40 }, { rotate: -3, yPercent: 0 }, 0).fromTo(
-            q("[data-band='b']"),
-            { rotate: 0, yPercent: -40 },
-            { rotate: 2.2, yPercent: 0 },
-            0,
-          );
-        }
-        tl.fromTo(
-          q("[data-footer-rise]"),
-          { y: 56, opacity: 0 },
-          { y: 0, opacity: 1, stagger: 0.05, duration: 0.45, ease: "power2.out" },
-          0.12,
-        ).fromTo(q("[data-wordmark-char]"), { yPercent: 105 }, { yPercent: 0, stagger: 0.035, duration: 0.5, ease: "power3.out" }, 0.3);
-
-        // Progress 0 → 1 while the footer is uncovered: from the moment the end
-        // of <main> reaches the bottom of the viewport until the page bottom.
-        // Read live rather than from a ScrollTrigger: the footer outlives each
-        // page, and stored positions go stale when the next one is shorter or
-        // longer, which left the footer (or its first letter) hidden.
-        let target = -1;
-        const sync = () => {
-          const uncovered = window.innerHeight - main.getBoundingClientRect().bottom;
-          const next = gsap.utils.clamp(0, 1, (uncovered + 1) / footer.offsetHeight);
-          if (next === target) return;
-          target = next;
-          gsap.to(tl, { progress: next, duration: 0.7, ease: "power3", overwrite: true });
+        // 0 → 1 while the footer is uncovered: from the moment the end of <main>
+        // reaches the bottom of the viewport until the page bottom. Always read
+        // live: the footer outlives each page, so a stored position goes stale.
+        const uncovered = () => {
+          const progress = (window.innerHeight - main.getBoundingClientRect().bottom + 1) / footer.offsetHeight;
+          return progress > 0.995 ? 1 : Math.max(0, progress);
         };
-        sync();
+
+        const shown = { progress: uncovered() };
+        let target = shown.progress;
+        let follow: gsap.core.Tween | undefined;
+        const draw = () => drawFooter(footer, shown.progress);
+        const sync = () => {
+          const next = uncovered();
+          if (next !== target) {
+            target = next;
+            follow?.kill();
+            follow = gsap.to(shown, { progress: next, duration: 0.7, ease: "power3", onUpdate: draw });
+          } else if (!follow?.isActive()) {
+            // Nothing to animate, but redraw: whatever state the parts were left in, this puts them right.
+            shown.progress = next;
+            draw();
+          }
+        };
+
+        draw();
         window.addEventListener("scroll", sync, { passive: true });
         window.addEventListener("resize", sync);
+        window.addEventListener("pageshow", sync);
         const observer = new ResizeObserver(sync);
         observer.observe(main);
         observer.observe(footer);
         return () => {
           window.removeEventListener("scroll", sync);
           window.removeEventListener("resize", sync);
+          window.removeEventListener("pageshow", sync);
           observer.disconnect();
-          gsap.killTweensOf(tl);
+          follow?.kill();
+          drawFooter(footer, 1);
         };
       });
 
@@ -167,7 +189,7 @@ export function MotionFooter({
         };
       });
     },
-    { scope: ref, dependencies: [showCta], revertOnUpdate: true },
+    { scope: ref },
   );
 
   return (
@@ -192,30 +214,7 @@ export function MotionFooter({
       />
 
       <div data-footer-inner="" className="flex flex-1 flex-col">
-        {/* Two crossing ribbons. */}
-        {bands ? (
-          <div aria-hidden="true" className="relative pt-14 pb-6 sm:pt-20 reveal:pt-28">
-            <div data-band="a" className="relative z-[1] -mx-[6vw] -rotate-3">
-              <Marquee
-                items={bands[0]}
-                variant="band"
-                loop={42}
-                className="bg-foreground py-3.5 text-[0.7rem] text-background sm:text-xs"
-              />
-            </div>
-            <div data-band="b" className="relative -mx-[6vw] -mt-2 rotate-[2.2deg]">
-              <Marquee
-                items={bands[1]}
-                variant="band"
-                reverse
-                loop={52}
-                className="border-y border-line bg-background/70 py-3.5 text-[0.7rem] text-muted-foreground backdrop-blur-sm sm:text-xs"
-              />
-            </div>
-          </div>
-        ) : (
-          <div aria-hidden="true" className="pt-24" />
-        )}
+        <div aria-hidden="true" className="pt-24" />
 
         <div className="shell flex flex-1 flex-col">
           {showCta ? (
