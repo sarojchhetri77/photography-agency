@@ -130,22 +130,20 @@ function Chapter({ service, category, recent }: { service: Service; category?: C
       data-chapter=""
       id={service.slug}
       aria-labelledby={titleId}
-      className="scroll-mt-[28svh] pt-20 sm:pt-28 lg:scroll-mt-0 lg:pt-32"
+      className="scroll-mt-[28svh] max-lg:[@media(max-height:500px)]:scroll-mt-0 pt-20 sm:pt-28 lg:scroll-mt-0 lg:pt-32"
     >
       <ScrollFocus>
         <h2 id={titleId} data-sf-lines="" className="font-display text-display-md text-balance">
           {service.name}
         </h2>
-        <div data-sf-frame="" className="mt-7 sm:mt-9">
+        <div data-sf-frame="" data-sf-end="top 62%" className="mt-7 sm:mt-9">
           <Photo image={service.image} sizes="(min-width: 1024px) 46vw, 92vw" />
         </div>
       </ScrollFocus>
 
       <p className="mt-8 max-w-[56ch] font-sans text-lg leading-relaxed text-pretty">{service.description}</p>
-      {/* From lg the plan's own caption says this. */}
-      <p className="mt-4 max-w-[56ch] font-sans leading-relaxed text-pretty text-muted-foreground lg:sr-only">
-        {setupFor(service.slug).note}
-      </p>
+      {/* On screen this is the caption beside the plan, which assistive tech skips. */}
+      <p className="sr-only">{setupFor(service.slug).note}</p>
 
       <div className="mt-10 grid gap-x-10 gap-y-8 font-sans sm:grid-cols-[1fr_auto]">
         <div>
@@ -161,27 +159,24 @@ function Chapter({ service, category, recent }: { service: Service; category?: C
           <p className="mt-1.5 font-display text-4xl leading-none tabular-nums">{formatPrice(service.startingPrice)}</p>
           <Link
             href={`/contact?service=${encodeURIComponent(service.name)}`}
-            className="link-underline mt-5 inline-block text-sm text-brand"
+            className="mt-2 inline-flex min-h-11 items-center text-brand sm:mt-3 sm:text-sm"
           >
-            Enquire about {service.name.toLowerCase()}
+            <span className="link-underline">Enquire about {service.name.toLowerCase()}</span>
           </Link>
         </div>
       </div>
 
       {recent && recentHref ? (
-        <div className="mt-12">
-          <div className="flex items-baseline justify-between gap-6 font-sans text-sm">
-            <p className="text-muted-foreground">
-              Latest shoot:{" "}
-              <Link href={recentHref} className="link-underline text-foreground">
-                {recent.title}
-              </Link>
-            </p>
-            <Link href={`/portfolio/${category!.slug}`} className="link-underline shrink-0 text-muted-foreground">
-              All {category!.name.toLowerCase()}
+        <div className="mt-8">
+          <div className="flex items-center justify-between gap-6 font-sans text-sm">
+            <Link href={recentHref} className="inline-flex min-h-11 items-center gap-1.5 text-muted-foreground">
+              Latest shoot: <span className="link-underline text-foreground">{recent.title}</span>
+            </Link>
+            <Link href={`/portfolio/${category!.slug}`} className="inline-flex min-h-11 shrink-0 items-center text-muted-foreground">
+              <span className="link-underline">All {category!.name.toLowerCase()}</span>
             </Link>
           </div>
-          <DevelopStrips className="mt-4">
+          <DevelopStrips className="mt-2">
             <ContactStrip roll={rollOf(recent)} href={recentHref} sizes="(min-width: 1024px) 8vw, 16vw" />
           </DevelopStrips>
         </div>
