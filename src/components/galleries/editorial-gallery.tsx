@@ -43,10 +43,24 @@ interface EditorialGalleryProps {
   label: string;
   /** Wider gutters and soft mats for the wedding site. */
   variant?: "agency" | "wedding";
+  /** Frame numbers, one per image: each print gets the anchor `#frame-07` and a caption with its number and description. */
+  frames?: string[];
 }
 
-export function EditorialGallery({ images, label, variant = "agency" }: EditorialGalleryProps) {
+function FrameCaption({ frame, image, className }: { frame?: string; image: MediaAsset; className?: string }) {
+  if (!frame) return null;
+  return (
+    <figcaption className={cn("mt-3 flex gap-4 font-sans text-sm text-muted-foreground", className)}>
+      <span className="shrink-0 text-[#c9a26b]/80 tabular-nums">{frame}</span>
+      {/* The description is of the studio's own photograph, so it waits while temporary stock stands in. */}
+      {image.stock ? null : <span className="max-w-[48ch]">{image.alt}</span>}
+    </figcaption>
+  );
+}
+
+export function EditorialGallery({ images, label, variant = "agency", frames }: EditorialGalleryProps) {
   const rows = toRows(images);
+  const anchor = (index: number) => (frames?.[index] ? `frame-${frames[index]}` : undefined);
 
   return (
     <LightboxGroup images={images} label={label}>
@@ -55,12 +69,13 @@ export function EditorialGallery({ images, label, variant = "agency" }: Editoria
           if (row.kind === "full") {
             const [index] = row.items;
             return (
-              <figure key={images[index]!.id} className={cn(variant === "agency" ? "" : "shell")}>
+              <figure key={images[index]!.id} id={anchor(index)} className={cn(variant === "agency" ? "" : "shell")}>
                 <RevealImage>
                   <LightboxTrigger index={index}>
                     <Photo image={images[index]!} sizes="100vw" />
                   </LightboxTrigger>
                 </RevealImage>
+                <FrameCaption frame={frames?.[index]} image={images[index]!} className={variant === "agency" ? "shell" : undefined} />
               </figure>
             );
           }
@@ -69,12 +84,13 @@ export function EditorialGallery({ images, label, variant = "agency" }: Editoria
             return (
               <div key={images[a]!.id} className="shell grid grid-cols-2 items-end gap-4 sm:gap-8 lg:gap-14">
                 {[a, b].map((index, n) => (
-                  <figure key={images[index]!.id} className={cn(n === 1 && "lg:mb-24")}>
+                  <figure key={images[index]!.id} id={anchor(index)} className={cn(n === 1 && "lg:mb-24")}>
                     <RevealImage delay={n * 0.12}>
                       <LightboxTrigger index={index}>
                         <Photo image={images[index]!} sizes="(min-width: 640px) 45vw, 50vw" />
                       </LightboxTrigger>
                     </RevealImage>
+                    <FrameCaption frame={frames?.[index]} image={images[index]!} />
                   </figure>
                 ))}
               </div>
@@ -83,12 +99,13 @@ export function EditorialGallery({ images, label, variant = "agency" }: Editoria
           const [index] = row.items;
           return (
             <div key={images[index]!.id} className="shell grid lg:grid-cols-12">
-              <figure className={cn("lg:col-span-7", row.align === "right" ? "lg:col-start-6" : "lg:col-start-1")}>
+              <figure id={anchor(index)} className={cn("lg:col-span-7", row.align === "right" ? "lg:col-start-6" : "lg:col-start-1")}>
                 <RevealImage direction={row.align === "right" ? "left" : "right"}>
                   <LightboxTrigger index={index}>
                     <Photo image={images[index]!} sizes="(min-width: 1024px) 58vw, 100vw" />
                   </LightboxTrigger>
                 </RevealImage>
+                <FrameCaption frame={frames?.[index]} image={images[index]!} />
               </figure>
             </div>
           );
