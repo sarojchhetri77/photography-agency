@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useReducer } from "react";
+import { createContext, useCallback, useContext, useMemo, useReducer, useSyncExternalStore } from "react";
+import { demoSubmissions } from "@/features/enquiries/demo-submissions";
 import type { PackageAddOn, Service, WeddingPackage } from "@/types/commerce";
 import type { Enquiry, SiteSettings, Testimonial } from "@/types/engagement";
 import type { Category, PortfolioProject } from "@/types/portfolio";
@@ -45,9 +46,7 @@ function reducer(state: AdminState, action: Action): AdminState {
     case "upsert": {
       const list = state[action.key] as Array<{ id: string }>;
       const exists = list.some((entry) => entry.id === action.item.id);
-      const next = exists
-        ? list.map((entry) => (entry.id === action.item.id ? action.item : entry))
-        : [action.item, ...list];
+      const next = exists ? list.map((entry) => (entry.id === action.item.id ? action.item : entry)) : [action.item, ...list];
       return { ...state, [action.key]: next };
     }
     case "remove": {
@@ -87,6 +86,27 @@ export function useCollection<K extends CollectionKey>(key: K) {
   const remove = useCallback((id: string) => dispatch({ type: "remove", key, id } as Action), [dispatch, key]);
   const replace = useCallback((items: AdminCollections[K]) => dispatch({ type: "replace", key, items } as Action), [dispatch, key]);
   return { items: state[key], upsert, remove, replace };
+}
+
+/**
+ * The inbox: the sample enquiries plus any sent from the public forms in this
+ * browser. Once one of those is changed here, the changed copy wins.
+ */
+export function useEnquiries() {
+  const { items, upsert, remove: removeItem } = useCollection("enquiries");
+  const sent = useSyncExternalStore(demoSubmissions.subscribe, demoSubmissions.getSnapshot, demoSubmissions.getServerSnapshot);
+  const enquiries = useMemo(() => {
+    const known = new Set(items.map((entry) => entry.id));
+    return [...sent.filter((entry) => !known.has(entry.id)), ...items].toSorted((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }, [items, sent]);
+  const remove = useCallback(
+    (id: string) => {
+      demoSubmissions.remove(id);
+      removeItem(id);
+    },
+    [removeItem],
+  );
+  return { enquiries, upsert, remove };
 }
 
 export function useAdminSettings() {
