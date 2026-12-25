@@ -20,7 +20,7 @@ import { useState } from "react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { type AdminIconKey, adminNav } from "@/config/navigation";
 import { cn } from "@/lib/utils";
-import { useCollection } from "./admin-data-provider";
+import { useEnquiries } from "./admin-data-provider";
 
 const ICONS: Record<AdminIconKey, LucideIcon> = {
   layout: LayoutGrid,
@@ -35,7 +35,7 @@ const ICONS: Record<AdminIconKey, LucideIcon> = {
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { items: enquiries } = useCollection("enquiries");
+  const { enquiries } = useEnquiries();
   const newCount = enquiries.filter((e) => e.status === "new").length;
 
   return (
@@ -88,7 +88,10 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         <Link href="/" className="flex min-h-9 items-center gap-2 rounded-md px-3 text-sidebar-foreground/70 hover:text-sidebar-foreground">
           <ExternalLink className="size-3.5" aria-hidden="true" /> Agency site
         </Link>
-        <Link href="/weddings" className="flex min-h-9 items-center gap-2 rounded-md px-3 text-sidebar-foreground/70 hover:text-sidebar-foreground">
+        <Link
+          href="/weddings"
+          className="flex min-h-9 items-center gap-2 rounded-md px-3 text-sidebar-foreground/70 hover:text-sidebar-foreground"
+        >
           <ExternalLink className="size-3.5" aria-hidden="true" /> Wedding site
         </Link>
       </div>
@@ -112,14 +115,17 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         >
           <FlaskConical className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden="true" />
           <p>
-            <strong className="font-semibold">Demo mode.</strong> No login, no database: changes are kept in this browser tab
-            only and reset when you refresh.
+            <strong className="font-semibold">Demo mode.</strong> No login, no database: changes are kept in this browser tab only and reset
+            when you refresh.
           </p>
         </div>
 
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur lg:hidden">
           <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted" aria-label="Open navigation">
+            <SheetTrigger
+              className="inline-flex size-10 items-center justify-center rounded-md hover:bg-muted"
+              aria-label="Open navigation"
+            >
               <Menu className="size-5" aria-hidden="true" />
             </SheetTrigger>
             <SheetContent side="left" className="w-72 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
@@ -133,7 +139,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           </span>
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
+        <main id="main" className="mx-auto w-full max-w-7xl px-4 pt-8 pb-28 sm:px-6 lg:px-10 lg:pt-10">
           {children}
         </main>
       </div>
