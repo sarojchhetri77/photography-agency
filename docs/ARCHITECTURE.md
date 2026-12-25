@@ -76,7 +76,8 @@ src/
   app/
     globals.css                 Tailwind entry: imports tokens + base styles
     global-not-found.tsx        404 for URLs that match no route
-    sitemap.ts / robots.ts      SEO (built from services)
+    sitemap.ts / robots.ts      SEO: published pages of both public sites, built from the services;
+                                robots allows everything (the admin carries its own noindex)
     (main-site)/                agency: root layout + pages at /
     (wedding-site)/weddings/    wedding site: root layout + pages at /weddings
     (admin)/admin/              admin: root layout + pages at /admin
@@ -125,7 +126,9 @@ src/
                                 pages' grid: <PageHead> (a fact in the margin, headline and lead) and
                                 <Part> (a section with its heading as a side head); package-columns.tsx
                                 the collections; story-list.tsx every story with a country filter)
-    admin/                      dashboard shell, tables, dialogs, form fields
+    admin/                      dashboard shell, overview, shared table and form parts, the data provider,
+                                and one folder per section (portfolio, weddings, services, packages,
+                                enquiries, testimonials, settings) with its manager and dialog
   features/<domain>/            per-domain service (data access) + zod schema
     portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
                                 (portfolio/roll.ts: rollOf() lays a project out as a roll of film. Frame
@@ -173,24 +176,32 @@ docs/                           this documentation
 
 | Route | Purpose |
 | --- | --- |
-| `/admin` | Overview: counts, recent enquiries, quick actions |
+| `/admin` | Overview: what needs attention, recent enquiries, quick actions |
 | `/admin/portfolio` | Projects CRUD, search/filter, status, gallery reorder |
 | `/admin/weddings` | Wedding stories CRUD, gallery reorder |
-| `/admin/services` | Services CRUD |
-| `/admin/packages` | Wedding packages CRUD |
-| `/admin/enquiries` | Inbox: search, filter, pagination, status changes |
+| `/admin/services` | Services CRUD, order, show or hide |
+| `/admin/packages` | Wedding packages CRUD, order, show or hide; add-ons are read-only |
+| `/admin/enquiries` | Inbox: search, filter, pagination, status changes; a side panel shows the whole enquiry with reply, call and delete |
 | `/admin/testimonials` | Testimonials CRUD, publish toggle |
 | `/admin/settings` | Site settings form |
 
 The admin has **no authentication** in this phase and is marked `noindex`.
 
-**Status (Phase 5, in progress):** the building blocks are in `components/admin/`:
-the demo data store (`admin-data-provider.tsx`), the shell and navigation
-(`admin-shell.tsx`), shared UI (`admin-ui.tsx`, `row-actions.tsx`), the image picker
-(`image-field.tsx`), the gallery ordering dialog (`gallery-manager.tsx`), and the
-portfolio and wedding managers with their edit dialogs (`portfolio/`, `weddings/`).
-The `(admin)/admin` route files that mount them are not built yet, so `/admin`
-does not exist; the table above is the plan.
+How it is put together:
+
+- `(admin)/layout.tsx` loads every collection from the services, drafts included, and
+  hands them to `AdminDataProvider`. Each route file only mounts its manager from
+  `components/admin/<domain>/`.
+- A manager owns its list, search and filters; its dialog (or, for enquiries, the side
+  panel in `enquiries/enquiry-sheet.tsx`) owns the form. `use-order.ts` moves services
+  and packages up and down.
+- `useEnquiries()` merges the sample enquiries with any sent from the public forms in
+  this browser, so the inbox, the overview and the count in the menu always agree.
+- Dialogs are opened from state, not from a Radix trigger. `components/ui/use-return-focus.ts`,
+  built into the dialog, sheet and alert dialog, sends focus back to what opened them.
+- A `Select` whose trigger shows something other than `<SelectValue>` (the status badges)
+  must use `<SelectContent position="popper">`; otherwise its menu opens off the screen.
+- Changes made here do not reach the public pages: those are rendered from the mock data.
 
 ## Data layer
 
@@ -222,8 +233,9 @@ UI component ──▶ feature service ──▶ data/mock (today)
   submit). Typing `#fail` in a message makes the simulated request fail so the
   error state can be reviewed.
 - **Public enquiry forms** call `enquiryService.create()`. Mock mode validates,
-  waits, and copies the submission into `localStorage` (`saki.demo.enquiries`) so it
-  can be loaded into the admin inbox from the same browser. The UI says plainly
+  waits, and copies the submission into `localStorage` (`saki.demo.enquiries.v1`, see
+  `features/enquiries/demo-submissions.ts`), so it appears at the top of the admin inbox
+  in the same browser and survives a refresh until it is deleted there. The UI says plainly
   that nothing was sent.
 - **Admin state** is `AdminDataProvider` (`components/admin/admin-data-provider.tsx`),
   initialised by the admin root layout from the services. Changes survive navigation
