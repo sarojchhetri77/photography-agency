@@ -5,20 +5,19 @@ import { useEffect, useRef, useState } from "react";
 import { FilmDialog } from "@/components/shared/film-dialog";
 import { StockMark } from "@/components/shared/photo";
 import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { FilmAsset } from "@/types/media";
 
 /**
  * The studio reel, walked into like a cinema screen.
  *
- * Desktop (motion allowed): the section pins. The reel plays silently in a
+ * Motion allowed (every screen size): the section pins. The reel plays silently in a
  * small 16:9 window between the words "Show" and "reel"; scrolling opens the
  * window out to the full screen while the footage settles from a slight zoom
  * and the two words slide away to the edges. At full size the title and a
  * "Watch with sound" button arrive, which open the film in the player.
- * Below lg: a full-width frame that opens as it scrolls in. The muted loop
- * plays only while on screen, and never for reduced motion (poster instead).
+ * Reduced motion: a heading above a full-width frame. The muted loop plays
+ * only while on screen, and never for reduced motion (poster instead).
  */
 export function Showreel({ film }: { film: FilmAsset }) {
   const ref = useRef<HTMLElement>(null);
@@ -55,12 +54,12 @@ export function Showreel({ film }: { film: FilmAsset }) {
       const q = gsap.utils.selector(section);
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const frame = q("[data-reel-frame]")[0] as HTMLElement;
         const footage = q("[data-reel-video]")[0] as HTMLElement;
-        // The small window: a centred 16:9 box, about a third of the screen wide.
+        // The small window: a centred 16:9 box, about a third of the screen wide (two fifths on phones).
         const box = () => {
-          const w = Math.min(pin.clientWidth * 0.34, 620);
+          const w = Math.min(pin.clientWidth * (pin.clientWidth < 1024 ? 0.4 : 0.34), 620);
           const h = (w * 9) / 16;
           const y = (pin.clientHeight - h) / 2;
           const x = (pin.clientWidth - w) / 2;
@@ -106,18 +105,6 @@ export function Showreel({ film }: { film: FilmAsset }) {
         setPinned(true);
         return () => setPinned(false);
       });
-
-      mm.add(MOTION.phone, () => {
-        const revert = focusLines(q("[data-reel-title]")[0] as HTMLElement, { start: "top 90%", end: "bottom 60%" });
-        focusGroup(q("[data-reel-intro]"), section, { start: "top 85%", end: "top 45%" });
-        const frame = q("[data-reel-frame]")[0] as HTMLElement;
-        gsap
-          .timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: frame, start: "top 95%", end: "center 50%", scrub: 0.6 } })
-          .fromTo(frame, { clipPath: "inset(18% 24% 18% 24%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1 }, 0)
-          .fromTo(q("[data-reel-video]"), { scale: 1.35 }, { scale: 1, duration: 1 }, 0)
-          .fromTo(q("[data-reel-end]"), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.3 }, 0.7);
-        return revert;
-      });
     },
     { scope: ref },
   );
@@ -138,7 +125,7 @@ export function Showreel({ film }: { film: FilmAsset }) {
   return (
     <section ref={ref} aria-labelledby="showreel-title" className="overflow-x-clip">
       <div ref={stage} className={cn("section-y-sm relative", pinned && "h-[100svh] min-h-[640px] overflow-hidden py-0 sm:py-0")}>
-        {/* Phones and tablets: a heading and a line above the frame. */}
+        {/* Reduced motion: a heading and a line above the frame. */}
         <div className={cn("shell mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4", pinned && "hidden")}>
           <h2 id={pinned ? undefined : "showreel-title"} data-reel-title="" className="font-display text-display-md">
             Showreel
@@ -192,20 +179,23 @@ export function Showreel({ film }: { film: FilmAsset }) {
           </div>
         </div>
 
-        {/* Desktop: the title, split around the small window. */}
+        {/* The title, split around the small window (--reel-w matches box() above). */}
         <div
           aria-hidden={pinned ? undefined : true}
-          className={cn("pointer-events-none absolute inset-0 hidden items-center justify-center", pinned && "flex")}
+          className={cn(
+            "pointer-events-none absolute inset-0 hidden items-center justify-center [--reel-w:40vw] lg:[--reel-w:min(34vw,620px)]",
+            pinned && "flex",
+          )}
         >
           <p
             data-reel-eyebrow=""
-            className="absolute top-[calc(50%-min(34vw,620px)*9/32-3.5rem)] font-sans text-xs tracking-[0.18em] text-muted-foreground uppercase"
+            className="absolute top-[calc(50%-var(--reel-w)*9/32-3.5rem)] font-sans text-xs tracking-[0.18em] text-muted-foreground uppercase"
           >
             Studio reel · {film.duration}
           </p>
           <h2
             id={pinned ? "showreel-title" : undefined}
-            className="flex w-full items-center justify-center gap-[calc(min(34vw,620px)+3vw)] font-display text-[clamp(4rem,11vw,11rem)] leading-none"
+            className="flex w-full items-center justify-center gap-[calc(var(--reel-w)+3vw)] font-display text-[clamp(2.25rem,11vw,11rem)] leading-none"
           >
             <span data-reel-word="l" className="flex-1 text-right">
               Show
