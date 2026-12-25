@@ -85,11 +85,13 @@ src/
     shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
       motion-footer/            MotionFooter shell (curtain reveal, optional ribbons, ghost or fitted "signature" wordmark) + BackToTop;
                                 site-footer.tsx / wedding-footer.tsx fill it with each site's content
-    animations/                 GSAP/Lenis client components: reveal-image, scrub-image, parallax,
+    animations/                 GSAP/Lenis client components: reveal-image, parallax,
                                 split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,
                                 expand-panel, magnetic, scroll-progress, smooth-scroll (getLenis())
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
-    main-site/                  agency-only sections, header, footer (services/ holds the process timeline;
+    main-site/                  agency-only sections, header, footer (services/ is the services page's lighting plan:
+                                setups.ts one rig per service slug (plain geometry), set-plan.tsx the
+                                drawing that moves between them, services-set.tsx the page's stage;
                                 home/viewfinder-hero.tsx is the camera-roll hero,
                                 home/kind-words.tsx the pinned testimonial reading (featured quotes beside their project's photograph) and drifting cards for the rest;
                                 home/instagram-strip.tsx the Instagram wall;
@@ -141,11 +143,11 @@ docs/                           this documentation
 | --- | --- |
 | `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), showreel (a small window that opens to full screen), Instagram wall (four columns sliding past a pinned title), CTA |
 | `/about` | Studio story, team, approach |
-| `/services` | Services with process and pricing guidance |
+| `/services` | One lighting plan, seen from above, stays in view and is re-rigged for the service being read; index with starting prices; a chapter per service (photograph, description, what's included, price, latest shoot from its portfolio category via `Service.categoryId`); how a commission runs. A service whose slug has no setup in `setups.ts` borrows the window light |
 | `/portfolio` | The light table: every published project as a strip of six frames (select ringed), the frame being looked at printed beside the sheet |
 | `/portfolio/[category]` | The same light table for one category (static params from categories). Reads `params` inside `<Suspense>`, see below |
 | `/portfolio/[category]/[project]` | The project's strip from the light table, its select enlarged to full width on scroll; story with sticky credits; "The roll", the whole shoot as a contact sheet whose frames link to the prints below it (`#frame-NN`); next project as its strip. Reads `params` inside `<Suspense>`, see below |
-| `/contact` | Enquiry form (simulated submit) |
+| `/contact` | Enquiry form (simulated submit). `?service=` (the "Enquire about …" links on `/services`) chooses the service; read inside `<Suspense>` with the empty form as fallback |
 
 ### Weddings: `(wedding-site)/weddings`
 
