@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ContactForm } from "@/components/main-site/contact-form";
 import { PageIntro } from "@/components/shared/page-intro";
 import { settingsService } from "@/features/settings/settings.service";
@@ -11,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/contact",
 });
 
-export default async function ContactPage() {
+export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
   const settings = await settingsService.get();
 
   return (
@@ -59,9 +60,17 @@ export default async function ContactPage() {
           </div>
         </aside>
         <div className="lg:col-span-7 lg:col-start-6">
-          <ContactForm />
+          <Suspense fallback={<ContactForm />}>
+            <FormForService searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </>
   );
+}
+
+/** "Enquire about …" links on /services arrive as `/contact?service=Portraiture`; the form opens with it chosen. */
+async function FormForService({ searchParams }: Pick<PageProps<"/contact">, "searchParams">) {
+  const { service } = await searchParams;
+  return <ContactForm initialService={typeof service === "string" ? service : undefined} />;
 }
