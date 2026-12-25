@@ -50,7 +50,10 @@ export function PortfolioManager() {
   async function saveGallery(project: PortfolioProject, images: MediaAsset[]) {
     const sameSet = images.length === project.gallery.length && images.every((img) => project.gallery.some((g) => g.id === img.id));
     const saved = sameSet
-      ? await portfolioService.reorderGallery(project, images.map((img) => img.id))
+      ? await portfolioService.reorderGallery(
+          project,
+          images.map((img) => img.id),
+        )
       : await portfolioService.update(project, { gallery: images });
     upsert(saved);
     toast.success("Gallery saved", { description: `${images.length} images, in the order shown.` });
@@ -173,13 +176,21 @@ export function PortfolioManager() {
                       <Select
                         value={project.status}
                         onValueChange={(value) =>
-                          patch(project, { status: value as PublishStatus }, value === "published" ? `“${project.title}” published` : `“${project.title}” moved to drafts`)
+                          patch(
+                            project,
+                            { status: value as PublishStatus },
+                            value === "published" ? `“${project.title}” published` : `“${project.title}” moved to drafts`,
+                          )
                         }
                       >
-                        <SelectTrigger size="sm" className="h-7 border-transparent bg-transparent px-1 shadow-none hover:bg-muted" aria-label={`Status of ${project.title}`}>
+                        <SelectTrigger
+                          size="sm"
+                          className="h-7 border-transparent bg-transparent px-1 shadow-none hover:bg-muted"
+                          aria-label={`Status of ${project.title}`}
+                        >
                           <StatusBadge status={project.status} />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent position="popper" align="end">
                           <SelectItem value="published">Published</SelectItem>
                           <SelectItem value="draft">Draft</SelectItem>
                         </SelectContent>
@@ -188,7 +199,9 @@ export function PortfolioManager() {
                     <TableCell className="hidden lg:table-cell">
                       <Switch
                         checked={project.featured}
-                        onCheckedChange={(checked) => patch(project, { featured: checked }, checked ? "Added to homepage" : "Removed from homepage")}
+                        onCheckedChange={(checked) =>
+                          patch(project, { featured: checked }, checked ? "Added to homepage" : "Removed from homepage")
+                        }
                         aria-label={`Feature ${project.title} on the homepage`}
                       />
                     </TableCell>
@@ -196,7 +209,13 @@ export function PortfolioManager() {
                       <RowActions
                         label={project.title}
                         actions={[
-                          { label: "Edit details", onSelect: () => { setEditing(project); setDialogOpen(true); } },
+                          {
+                            label: "Edit details",
+                            onSelect: () => {
+                              setEditing(project);
+                              setDialogOpen(true);
+                            },
+                          },
                           { label: "Manage gallery", onSelect: () => setGalleryFor(project) },
                           ...(project.status === "published" && cat
                             ? [{ label: "View on site", href: `/portfolio/${cat.slug}/${project.slug}` }]
