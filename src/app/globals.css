@@ -128,6 +128,40 @@
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='640'><filter id='p' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='0.011 0.016' numOctaves='5' seed='11' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='5' diffuseConstant='1.18' lighting-color='%2351483c'><feDistantLight azimuth='215' elevation='58'/></feDiffuseLighting></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
 }
 
+/* A photographic print on the contact page: its paper and the inks used on it (enquiry-print.tsx). */
+@utility print-paper {
+  --background: var(--ivory);
+  --foreground: #1f1b18;
+  --muted-foreground: #665c52;
+  --input: #b3a792;
+  --line: #cfc4b1;
+  --brand: #3b3d8a;
+  --brand-foreground: var(--ivory);
+  --destructive: #a2331d;
+  --stamp: #3b3d8a;
+  color-scheme: light;
+  color: var(--foreground);
+  background-color: var(--background);
+}
+
+/* The back of it carries the paper maker's faint repeating mark. */
+@utility print-back {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='170'><g fill='%231f1b18' fill-opacity='.036' font-family='Didot,Bodoni 72,Georgia,serif' font-size='19' text-anchor='middle'><text transform='translate(75 45) rotate(-24)'>Saki Creatives</text><text transform='translate(225 130) rotate(-24)'>Saki Creatives</text></g></svg>");
+}
+
+/* If the script that turns the print never runs, the photograph over the form gives way by itself. */
+@utility print-cover {
+  animation: print-cover-failsafe 0s linear 7s forwards;
+}
+
+/* Ruled lines under each line of writing; they scroll with it. */
+@utility ruled {
+  line-height: 2.5rem;
+  background-image: linear-gradient(to bottom, transparent calc(2.5rem - 1px), var(--input) calc(2.5rem - 1px));
+  background-size: 100% 2.5rem;
+  background-attachment: local;
+}
+
 @utility link-underline {
   background-image: linear-gradient(currentColor, currentColor);
   background-repeat: no-repeat;
@@ -314,6 +348,12 @@
   }
   to {
     transform: scale(1);
+  }
+}
+
+@keyframes print-cover-failsafe {
+  to {
+    visibility: hidden;
   }
 }
 
