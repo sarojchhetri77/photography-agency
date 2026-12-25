@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { ScrollFocus } from "@/components/animations/scroll-focus";
 import { Photo } from "@/components/shared/photo";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
-import { openFrame } from "@/lib/scroll-focus";
 import type { TeamMember } from "@/types/team";
 
 /** Resting angles of the cards while they lie in the pile. */
@@ -14,13 +13,13 @@ const PILE = [-7, 4, -3, 6];
 /**
  * "The crew", set like a call sheet.
  *
- * Desktop (motion allowed): the section arrives with the four role cards lying
- * in a loose pile in the middle of the row. It pins, and scrolling deals them
+ * Motion allowed: the section arrives with the four role cards lying in a
+ * loose pile in the middle of the row. It pins, and scrolling deals them
  * out one at a time: each card travels to its place, straightens, loses its
  * shadow and its photograph settles, then its role, name and note pull into
  * focus; the call-sheet rule draws across and the "on set" count ticks up.
- * Phones and tablets: the cards lift in as their frames open. Reduced motion
- * and no-JS: the dealt row, static.
+ * Every screen size: on phones the deal lands in two rows of two. Reduced
+ * motion and no-JS: the dealt cards, static.
  */
 export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -34,16 +33,25 @@ export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }
       const q = gsap.utils.selector(section);
       const mm = gsap.matchMedia();
 
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const row = q("[data-crew-row]")[0] as HTMLElement;
         const cards = q("[data-crew-card]") as HTMLElement[];
         const count = q("[data-crew-count]")[0] as HTMLElement;
-        // Horizontal distance from each card's place to the middle of the row.
+        // Distance from each card's place to the middle of the row (one row on desktop, two on phones).
         const toPile = (card: HTMLElement) => row.clientWidth / 2 - (card.parentElement!.offsetLeft + card.offsetWidth / 2);
+        const toPileY = (card: HTMLElement) => row.clientHeight / 2 - (card.parentElement!.offsetTop + card.offsetHeight / 2);
 
         const tl = gsap.timeline({
           defaults: { ease: "none" },
-          scrollTrigger: { trigger: section, start: "top top", end: "+=120%", pin: true, scrub: 0.8, invalidateOnRefresh: true },
+          scrollTrigger: {
+            trigger: section,
+            // Taller than the screen (phones): hold once the whole row is in view, so the deal is seen.
+            start: () => (section.offsetHeight > window.innerHeight ? "bottom bottom" : "top top"),
+            end: "+=120%",
+            pin: true,
+            scrub: 0.8,
+            invalidateOnRefresh: true,
+          },
         });
 
         tl.fromTo(q("[data-crew-rule]"), { scaleX: 0 }, { scaleX: 1, transformOrigin: "0% 50%", duration: total * 0.6 + 0.4 }, 0);
@@ -53,7 +61,7 @@ export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }
           gsap.set(card, { zIndex: total - i });
           tl.fromTo(
             card,
-            { x: () => toPile(card), y: 24 + i * 6, rotate: PILE[i % PILE.length], scale: 0.86 },
+            { x: () => toPile(card), y: () => toPileY(card) + 24 + i * 6, rotate: PILE[i % PILE.length], scale: 0.86 },
             { x: 0, y: 0, rotate: 0, scale: 1, duration: 1, ease: "power3.inOut", immediateRender: true },
             at,
           )
@@ -83,25 +91,6 @@ export function AboutStudio({ team, city }: { team: TeamMember[]; city: string }
         return () => {
           count.textContent = pad(total);
         };
-      });
-
-      mm.add(MOTION.phone, () => {
-        (q("[data-crew-card]") as HTMLElement[]).forEach((card, i) => {
-          const side = i % 2 ? 1 : -1;
-          gsap.fromTo(
-            card,
-            { x: 46 * side, y: 70, rotation: 7 * side, opacity: 0.25 },
-            {
-              x: 0,
-              y: 0,
-              rotation: 0,
-              opacity: 1,
-              ease: "none",
-              scrollTrigger: { trigger: card, start: "top 98%", end: "top 55%", scrub: 0.6 },
-            },
-          );
-        });
-        (q("[data-crew-frame]") as HTMLElement[]).forEach((frame) => openFrame(frame));
       });
     },
     { scope: ref },
