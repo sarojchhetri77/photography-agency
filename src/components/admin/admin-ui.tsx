@@ -15,18 +15,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 import type { EnquiryStatus } from "@/types/engagement";
 
-export function PageHeader({
-  title,
-  description,
-  actions,
-}: {
-  title: string;
-  description?: string;
-  actions?: React.ReactNode;
-}) {
+export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div>
@@ -74,6 +67,31 @@ export function AdminField({
         </p>
       ) : null}
     </div>
+  );
+}
+
+/** A setting that's either on or off, with what that means under its name. */
+export function SwitchRow({
+  label,
+  hint,
+  checked,
+  onChange,
+  className,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  className?: string;
+}) {
+  return (
+    <label className={cn("flex items-center justify-between gap-4 rounded-md border border-border px-3 py-2.5 text-sm", className)}>
+      <span>
+        {label}
+        {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
+      </span>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </label>
   );
 }
 
@@ -166,7 +184,12 @@ const STATUS_STYLES: Record<string, string> = {
 
 export function StatusBadge({ status, label }: { status: EnquiryStatus | "published" | "draft" | "active" | "hidden"; label?: string }) {
   return (
-    <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset", STATUS_STYLES[status])}>
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ring-inset",
+        STATUS_STYLES[status],
+      )}
+    >
       {label ?? status}
     </span>
   );
@@ -229,7 +252,15 @@ export function ConfirmDelete({
   );
 }
 
-export function SaveButton({ pending, children, pendingLabel = "Saving…" }: { pending: boolean; children: React.ReactNode; pendingLabel?: string }) {
+export function SaveButton({
+  pending,
+  children,
+  pendingLabel = "Saving…",
+}: {
+  pending: boolean;
+  children: React.ReactNode;
+  pendingLabel?: string;
+}) {
   return (
     <Button type="submit" disabled={pending}>
       {pending ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
