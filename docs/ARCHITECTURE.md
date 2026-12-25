@@ -83,7 +83,7 @@ src/
   components/
     ui/                         shadcn primitives (generated; minimal edits)
     shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
-      motion-footer/            MotionFooter shell (curtain reveal, optional ribbons, ghost or fitted "signature" wordmark) + BackToTop;
+      motion-footer/            MotionFooter shell (curtain reveal, ghost or fitted "signature" wordmark) + BackToTop;
                                 site-footer.tsx / wedding-footer.tsx fill it with each site's content
     animations/                 GSAP/Lenis client components: reveal-image, parallax,
                                 split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,
@@ -249,6 +249,9 @@ UI component ──▶ feature service ──▶ data/mock (today)
   positions in a ScrollTrigger: the next page has another height and the stored
   positions go stale (this once left the footer hidden). `MotionFooter` and
   `ScrollProgress` read the live geometry on scroll and on resize instead.
+  `MotionFooter` also keeps no per-element animation state: `drawFooter(footer, progress)`
+  redraws every part from one number on each scroll and removes all inline styles once
+  the footer is fully uncovered, so no letter can be left behind in its hidden position.
 - Content is never hidden by CSS alone. Elements reach their initial animation state
   from JS, so without JS everything is visible.
 - Large sequences are built as FLIP: the DOM's resting layout is the final state, and
