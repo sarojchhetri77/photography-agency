@@ -38,6 +38,8 @@ const SCROLLING_MS = 120;
 /** What the easel prints, with the caption that belongs to it. */
 interface Shown {
   key: string;
+  /** Place on the sheet, reading down it and left to right. */
+  order: number;
   image: MediaAsset;
   title: string;
   /** "Frame 15. Linen shirts drying…" */
@@ -55,8 +57,8 @@ interface Shown {
  * chooses nothing, so scrolling prints one photograph per strip.
  *
  * Motion allowed (every screen size): frames develop left to right as a strip
- * arrives, the ring draws itself, and the easel pulls focus from one print to
- * the next. Reduced motion keeps the same sheet and easel; prints swap at once.
+ * arrives, the ring draws itself, and the easel moves its prints up as the page
+ * scrolls down. Reduced motion keeps the same sheet and easel; prints swap at once.
  */
 export function LightTable({ projects, categories }: { projects: PortfolioProject[]; categories: Category[] }) {
   if (projects.length === 0) {
@@ -96,6 +98,7 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
   const image = sheet.frames[easel.frame]!;
   const shown: Shown = {
     key: `${easel.row}-${easel.frame}`,
+    order: easel.row * 100 + easel.frame,
     image,
     title: sheet.project.title,
     // The description is of the studio's own photograph, so it waits while temporary stock stands in.
@@ -218,18 +221,40 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 }
 
 /*
- * The change of print is a pull of focus. The print on show softens and holds,
- * the next one fades in while both are too soft to read as two photographs,
- * then it sharpens. The frame glides to the new proportions meanwhile.
+ * Prints lie on the easel in the order of the sheet, later over earlier.
+ * Scrolling down, the next one rises into the frame behind a soft edge while
+ * the last carries on up beneath it, out of focus and darkening; scrolling
+ * back up runs the same move in reverse. Every print's place follows from its
+ * order alone, so a change interrupted halfway simply turns round.
+ *
+ * The soft edge is a mask 2.25 frames tall (clear, a quarter-frame fade, solid)
+ * slid through the frame. The photograph runs a little ahead of it both ways,
+ * which keeps its own hard edge out of sight.
  */
-const MOVE = "[transition-duration:640ms] [transition-timing-function:cubic-bezier(0.6,0,0.2,1)] motion-reduce:transition-none";
-const FOCUS_IN =
-  "scale-100 opacity-100 blur-[0px] [transition:opacity_340ms_ease-in-out_140ms,filter_620ms_cubic-bezier(0.4,0,0.2,1)_260ms,scale_760ms_cubic-bezier(0.4,0,0.2,1)_140ms]";
-const FOCUS_OUT = "scale-110 opacity-0 blur-[2.2cqw] [transition:opacity_260ms_ease-in-out_340ms,filter_300ms_ease-in,scale_420ms_ease-in]";
-const TEXT_IN = "opacity-100 [transition:opacity_360ms_ease-out_260ms]";
-const TEXT_OUT = "opacity-0 [transition:opacity_220ms_ease-in]";
+type Place = "earlier" | "front" | "later";
+const EASE = "cubic-bezier(0.5,0,0.2,1)";
+const MASK =
+  "[mask-image:linear-gradient(to_bottom,transparent_44.4%,#000_55.6%)] [mask-size:100%_225%] [mask-repeat:no-repeat] motion-reduce:transition-none";
+const EDGE: Record<Place, string> = {
+  earlier: "[mask-position:0_100%]",
+  front: "[mask-position:0_100%] [transition:mask-position_900ms_cubic-bezier(0.5,0,0.2,1)]",
+  later: "[mask-position:0_0%] [transition:mask-position_760ms_cubic-bezier(0.5,0,0.2,1)]",
+};
+const PHOTO: Record<Place, string> = {
+  earlier: "translate-y-[-25%] blur-[1.6cqw] brightness-[0.4] [transition:translate_900ms_cubic-bezier(0.5,0,0.2,1),filter_520ms_ease-out]",
+  front:
+    "translate-y-0 blur-[0px] brightness-100 [transition:translate_760ms_cubic-bezier(0.5,0,0.2,1),filter_640ms_cubic-bezier(0.4,0,0.2,1)_220ms]",
+  later: "translate-y-[40%] blur-[0px] brightness-100 [transition:translate_900ms_cubic-bezier(0.5,0,0.2,1)]",
+};
+const TEXT: Record<Place, string> = {
+  earlier: "translate-y-[-0.7em] opacity-0 [transition:opacity_240ms_ease-in,translate_420ms_ease-in]",
+  front: "translate-y-0 opacity-100 [transition:opacity_420ms_ease-out_300ms,translate_620ms_cubic-bezier(0.22,1,0.36,1)_260ms]",
+  later: "translate-y-[0.7em] opacity-0 [transition:opacity_240ms_ease-in,translate_420ms_ease-in]",
+};
 /** Longer than any print takes to leave. */
-const CLEAR_MS = 900;
+const CLEAR_MS = 1100;
+
+const place = (order: number, front: number): Place => (order < front ? "earlier" : order > front ? "later" : "front");
 
 /**
  * The enlarger's easel: the frame being looked at, printed in its own
@@ -260,6 +285,7 @@ function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
   const onShow = prints.find((p) => p.key === front)!;
   const { width, height } = fit(onShow.image);
   const top = `(100cqh - var(--cap) - ${height}) * var(--align)`;
+  const glide = { transitionDuration: "900ms", transitionTimingFunction: EASE };
 
   return (
     <aside
@@ -275,35 +301,36 @@ function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
       >
         <div
           data-easel-frame=""
-          className={cn("absolute left-0 overflow-hidden bg-surface [transition-property:width,height,top]", MOVE)}
-          style={{ width, height, top: `calc(${top})` }}
+          className="absolute left-0 overflow-hidden bg-surface [transition-property:width,height,top] motion-reduce:transition-none"
+          style={{ width, height, top: `calc(${top})`, ...glide }}
         >
-          {prints.map((print) => (
-            <Print key={print.key} image={print.image} onShow={print.key === front} onReady={() => ready(print.key)} />
-          ))}
+          <div className="absolute inset-0 isolate">
+            {prints.map((print) => (
+              <Print
+                key={print.key}
+                image={print.image}
+                order={print.order}
+                at={place(print.order, onShow.order)}
+                onReady={() => ready(print.key)}
+              />
+            ))}
+          </div>
           {onShow.image.stock ? <StockMark /> : null}
         </div>
         <div
-          className={cn("absolute inset-x-0 flex items-start justify-between gap-6 font-sans [transition-property:top]", MOVE)}
-          style={{ top: `calc(${top} + ${height} + 0.75rem)` }}
+          className="absolute inset-x-0 flex items-start justify-between gap-6 font-sans [transition-property:top] motion-reduce:transition-none"
+          style={{ top: `calc(${top} + ${height} + 0.75rem)`, ...glide }}
         >
           <div className="min-w-0">
+            <Line prints={prints} onShow={onShow} field="title" className="truncate font-display text-lg leading-tight lg:text-xl" />
             <Line
-              texts={prints.map((p) => p.title)}
-              current={onShow.title}
-              className="truncate font-display text-lg leading-tight lg:text-xl"
-            />
-            <Line
-              texts={prints.map((p) => p.note)}
-              current={onShow.note}
+              prints={prints}
+              onShow={onShow}
+              field="note"
               className="mt-1 line-clamp-1 text-sm text-muted-foreground lg:line-clamp-2"
             />
           </div>
-          <Line
-            texts={prints.map((p) => p.count)}
-            current={onShow.count}
-            className="shrink-0 text-right text-sm text-muted-foreground tabular-nums"
-          />
+          <Line prints={prints} onShow={onShow} field="count" className="shrink-0 text-right text-sm text-muted-foreground tabular-nums" />
         </div>
       </div>
       <div className="sr-only">
@@ -327,8 +354,8 @@ function fit(image: MediaAsset) {
   return { width: `min(100cqw, (100cqh - var(--cap)) * ${ratio})`, height };
 }
 
-/** One photograph in the easel's frame, in focus while it's the one on show. */
-function Print({ image, onShow, onReady }: { image: MediaAsset; onShow: boolean; onReady: () => void }) {
+/** One photograph in the easel's frame. */
+function Print({ image, order, at, onReady }: { image: MediaAsset; order: number; at: Place; onReady: () => void }) {
   const placeholder = !image.src;
 
   useEffect(() => {
@@ -338,25 +365,36 @@ function Print({ image, onShow, onReady }: { image: MediaAsset; onShow: boolean;
   }, []);
 
   return (
-    <div data-print="" className={cn("absolute inset-0 motion-reduce:transition-none", onShow ? FOCUS_IN : FOCUS_OUT)}>
-      {image.src ? (
-        <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
-      ) : (
-        <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
-      )}
+    <div data-print={at} className={cn("absolute inset-0", MASK, EDGE[at])} style={{ zIndex: order }}>
+      <div className={cn("absolute inset-0 motion-reduce:transition-none", PHOTO[at])}>
+        {image.src ? (
+          <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
+        ) : (
+          <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
+        )}
+      </div>
     </div>
   );
 }
 
-/** One line of the caption: the old words leave before the new ones arrive, and words that stay the same stay put. */
-function Line({ texts, current, className }: { texts: string[]; current: string; className: string }) {
+/** One line of the caption, moving the way the prints do. Words that stay the same stay put. */
+function Line({
+  prints,
+  onShow,
+  field,
+  className,
+}: {
+  prints: Shown[];
+  onShow: Shown;
+  field: "title" | "note" | "count";
+  className: string;
+}) {
+  const orders = new Map(prints.map((p) => [p[field], p.order]));
+  orders.set(onShow[field], onShow.order);
   return (
     <div className="grid min-w-0">
-      {[...new Set(texts)].map((text) => (
-        <p
-          key={text}
-          className={cn("min-w-0 [grid-area:1/1] motion-reduce:transition-none", text === current ? TEXT_IN : TEXT_OUT, className)}
-        >
+      {[...orders].map(([text, order]) => (
+        <p key={text} className={cn("min-w-0 [grid-area:1/1] motion-reduce:transition-none", TEXT[place(order, onShow.order)], className)}>
           {text}
         </p>
       ))}
