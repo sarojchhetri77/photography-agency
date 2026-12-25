@@ -9,6 +9,7 @@ import { WeddingFooter } from "@/components/wedding-site/wedding-footer";
 import { WeddingHeader } from "@/components/wedding-site/wedding-header";
 import { siteConfig } from "@/config/site";
 import { settingsService } from "@/features/settings/settings.service";
+import { weddingService } from "@/features/weddings/wedding.service";
 import { hanken, newsreader } from "@/lib/fonts";
 import { metadataBase } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -36,7 +37,7 @@ export const viewport: Viewport = {
 
 /** Root layout for the independent wedding site (all routes under /weddings). */
 export default async function WeddingSiteLayout({ children }: { children: React.ReactNode }) {
-  const settings = await settingsService.get();
+  const [settings, weddings] = await Promise.all([settingsService.get(), weddingService.getAll()]);
   const booking = settings.acceptingBookings ? `Booking ${settings.bookingYear}` : "Waiting list open";
 
   return (
@@ -48,7 +49,7 @@ export default async function WeddingSiteLayout({ children }: { children: React.
         <SkipLink />
         <ScrollProgress />
         <SmoothScroll>
-          <WeddingHeader booking={booking} />
+          <WeddingHeader booking={booking} stories={weddings.map((wedding) => wedding.slug)} />
           <main
             id="main"
             tabIndex={-1}

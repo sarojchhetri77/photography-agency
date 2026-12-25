@@ -9,9 +9,11 @@ import { weddingCta, weddingNav } from "@/config/navigation";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
-/** Pages that open with a full-bleed photograph under a transparent header. */
-function hasHero(pathname: string) {
-  return pathname.startsWith("/weddings/stories/");
+const STORY = "/weddings/stories/";
+
+/** Pages that open with a full-bleed photograph under a transparent header. An address with no story behind it shows a plain "not found" page. */
+function hasHero(pathname: string, stories: string[]) {
+  return pathname.startsWith(STORY) && stories.includes(pathname.slice(STORY.length));
 }
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -38,7 +40,7 @@ function Wordmark() {
  * row. One type size for everything you click (14px), the name a step larger,
  * the status a step smaller. On the home page it takes on the light of the hour.
  */
-export function WeddingHeader({ booking }: { booking?: string }) {
+export function WeddingHeader({ booking, stories }: { booking?: string; /** Slugs of the published stories. */ stories: string[] }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
@@ -46,7 +48,7 @@ export function WeddingHeader({ booking }: { booking?: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 40));
 
-  const overHero = hasHero(pathname) && !scrolled;
+  const overHero = hasHero(pathname, stories) && !scrolled;
   const home = pathname === "/weddings";
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
