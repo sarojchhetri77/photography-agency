@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/types/media";
 
 const COLUMNS = 4;
-/** Grid tracks on desktop: the title takes the middle one. */
-const DESKTOP_TRACK = ["lg:col-start-1", "lg:col-start-2", "lg:col-start-4", "lg:col-start-5"];
-/** Desktop: [from, to] yPercent per column. Outer columns travel further than inner ones, and neighbours run in opposite directions. */
+/** Grid tracks: four across on phones (the title floats over them), five on desktop with the title in the middle one. */
+const TRACK = ["col-start-1", "col-start-2", "col-start-3 lg:col-start-4", "col-start-4 lg:col-start-5"];
+/** [from, to] yPercent per column. Outer columns travel further than inner ones, and neighbours run in opposite directions. */
 const TRAVEL: Array<[number, number]> = [
   [0, -44],
   [-36, -6],
@@ -23,18 +23,19 @@ const TRAVEL: Array<[number, number]> = [
 /**
  * "Notes from the studio": the Instagram feed as a wall of prints.
  *
- * Desktop (motion allowed): the section pins for one screen. The title holds
- * in the centre while four columns of posts slide past it, neighbours in
- * opposite directions and the outer pair faster than the inner, so the wall
- * reads with depth. Hovering a post shows its note; clicking opens it large.
- * Below lg: two columns that drift apart slightly as they pass. Static for
+ * Motion allowed (every screen size): the section pins for one screen. The
+ * title holds in the centre while four columns of posts slide past it,
+ * neighbours in opposite directions and the outer pair faster than the inner,
+ * so the wall reads with depth. On desktop the title has its own track; on
+ * phones the columns run full width and the title sits on a soft panel over
+ * them. Hovering a post shows its note; clicking opens it large. Static for
  * reduced motion.
  */
 export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; handle: string; url: string }) {
   const ref = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
-  // Deal posts round-robin into the columns; on desktop each column repeats its first posts so it is always taller than the screen.
+  // Deal posts round-robin into the columns; each column repeats its first posts so it is always taller than the screen.
   const columns = Array.from({ length: COLUMNS }, (_, c) =>
     posts.map((post, index) => ({ post, index })).filter(({ index }) => index % COLUMNS === c),
   );
@@ -46,20 +47,15 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
       const q = gsap.utils.selector(section);
       const mm = gsap.matchMedia();
 
-      // The copy sits inside the pinned stage on desktop, so it has to be sharp by the time the pin starts.
-      mm.add({ ok: MOTION.ok, desktop: MOTION.desktop }, (context) => {
-        if (!context.conditions?.ok) return;
-        const desktop = Boolean(context.conditions.desktop);
-        const reverts = (q("[data-ig-title]") as HTMLElement[]).map((title) =>
-          focusLines(title, desktop ? { start: "top 95%", end: "top 45%" } : { start: "top 85%", end: "bottom 50%" }),
-        );
+      // The copy sits inside the pinned stage, so it has to be sharp by the time the pin starts.
+      mm.add(MOTION.ok, () => {
+        const reverts = (q("[data-ig-title]") as HTMLElement[]).map((title) => focusLines(title, { start: "top 95%", end: "top 45%" }));
         const copy = q("[data-ig-copy]")[0];
-        if (copy)
-          focusGroup(q("[data-ig-item]"), copy, desktop ? { start: "top 80%", end: "top 5%" } : { start: "top 85%", end: "bottom 45%" });
+        if (copy) focusGroup(q("[data-ig-item]"), copy, { start: "top 80%", end: "top 5%" });
         return () => reverts.forEach((revert) => revert());
       });
 
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const cols = q("[data-ig-col]") as HTMLElement[];
         const tl = gsap.timeline({
           defaults: { ease: "none" },
@@ -105,59 +101,37 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
           gsap.set(shades, { clearProps: "opacity" });
         };
       });
-
-      mm.add(MOTION.phone, () => {
-        (q("[data-ig-stack]") as HTMLElement[]).forEach((stack, side) => {
-          gsap.fromTo(
-            stack,
-            { yPercent: side ? 10 : -3 },
-            {
-              yPercent: side ? -10 : 3,
-              ease: "none",
-              scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
-            },
-          );
-          // Each print drifts inside its frame against its stack.
-          gsap.fromTo(
-            stack.querySelectorAll("[data-ig-post] [data-photo] > img"),
-            { yPercent: side ? 7 : -7, scale: 1.14 },
-            {
-              yPercent: side ? -7 : 7,
-              scale: 1.14,
-              ease: "none",
-              scrollTrigger: { trigger: stack, start: "top bottom", end: "bottom top", scrub: true },
-            },
-          );
-        });
-      });
     },
     { scope: ref },
   );
 
   return (
     <section ref={ref} aria-labelledby="instagram-title" className="overflow-x-clip border-t border-line">
-      <div ref={stage} className="section-y-sm relative lg:h-[100svh] lg:min-h-[640px] lg:overflow-hidden lg:py-0">
-        {/* The title, centred on desktop with the wall moving around it. */}
+      <div ref={stage} className="relative h-[100svh] min-h-[600px] overflow-hidden lg:min-h-[640px]">
+        {/* The title, centred with the wall moving around it (over it, on a soft panel, on phones). */}
         <div
           data-ig-copy=""
-          className="shell relative z-10 flex flex-col items-start lg:pointer-events-none lg:absolute lg:inset-0 lg:items-center lg:justify-center lg:text-center"
+          className="shell pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center text-center"
         >
-          <div className="lg:w-[clamp(18rem,25vw,26rem)]">
+          <div className="w-[min(100%,22rem)] bg-background/85 px-6 py-8 backdrop-blur-md lg:w-[clamp(18rem,25vw,26rem)] lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
             <p data-ig-item="" className="font-sans text-xs tracking-[0.18em] text-muted-foreground uppercase">
               On Instagram
             </p>
             <h2 id="instagram-title" data-ig-title="" className="mt-5 font-display text-display-md">
               Notes from the studio
             </h2>
-            <p data-ig-item="" className="mt-6 max-w-sm font-sans text-base leading-relaxed text-muted-foreground lg:mx-auto">
+            <p
+              data-ig-item=""
+              className="mx-auto mt-5 max-w-sm font-sans text-sm leading-relaxed text-muted-foreground sm:text-base lg:mt-6"
+            >
               Behind the scenes, outtakes, contact sheets and the light we chase between commissions.
             </p>
-            <div data-ig-item="" className="mt-8">
+            <div data-ig-item="" className="mt-6 lg:mt-8">
               <a
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex min-h-12 items-center gap-3 border border-line px-6 font-sans text-sm text-foreground transition-colors duration-300 hover:border-brand hover:text-brand lg:pointer-events-auto"
+                className="group pointer-events-auto inline-flex min-h-12 items-center gap-3 border border-line px-6 font-sans text-sm text-foreground transition-colors duration-300 hover:border-brand hover:text-brand"
               >
                 Follow {handle}
                 <ArrowUpRight className="size-4 transition-transform duration-500 ease-cinema group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -167,45 +141,36 @@ export function InstagramStrip({ posts, handle, url }: { posts: MediaAsset[]; ha
           </div>
         </div>
 
-        {/* The wall: two columns on phones, four around the title on desktop. */}
+        {/* The wall: four columns, around the title on desktop. */}
         <LightboxGroup images={posts} label="Instagram posts">
           <div
             data-ig-wall=""
             className={cn(
-              "shell mt-14 grid grid-cols-2 items-start gap-3 sm:gap-4",
-              "lg:absolute lg:inset-0 lg:mt-0 lg:max-w-none lg:grid-cols-[1fr_1fr_clamp(20rem,28vw,30rem)_1fr_1fr] lg:gap-5",
-              "lg:[mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]",
+              "shell absolute inset-0 grid max-w-none grid-cols-4 items-start gap-2 sm:gap-4",
+              "lg:grid-cols-[1fr_1fr_clamp(20rem,28vw,30rem)_1fr_1fr] lg:gap-5",
+              "[mask-image:linear-gradient(to_bottom,transparent,black_14%,black_86%,transparent)]",
             )}
           >
-            {/* Phones pair columns 1+3 and 2+4 into two stacks; on desktop the stacks dissolve and each column takes its own track. */}
-            {[0, 1].map((side) => (
-              <div
-                key={side}
-                data-ig-stack=""
-                className={cn("grid content-start gap-3 sm:gap-4 lg:contents", side === 1 && "mt-12 lg:mt-0")}
-              >
-                {columns
-                  .map((column, c) => ({ column, c }))
-                  .filter(({ c }) => c % 2 === side)
-                  .map(({ column, c }) => (
-                    <ul key={c} data-ig-col={c} className={cn("grid gap-3 sm:gap-4 lg:row-start-1 lg:gap-5", DESKTOP_TRACK[c])}>
-                      {column.map(({ post, index }) => (
-                        <li key={post.id} data-ig-post="">
-                          <Post post={post} index={index} />
-                        </li>
-                      ))}
-                      {/* Desktop only: repeats so the column never runs short while it slides. */}
-                      {column.slice(0, 2).map(({ post }) => (
-                        <li key={`${post.id}-echo`} data-ig-echo="" aria-hidden="true" className="hidden lg:block">
-                          <div className="relative">
-                            <Photo image={post} sizes="15vw" label="none" />
-                            <span data-ig-shade="" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
+            {columns.map((column, c) => (
+              <ul key={c} data-ig-col={c} className={cn("row-start-1 grid gap-2 sm:gap-4 lg:gap-5", TRACK[c])}>
+                {column.map(({ post, index }) => (
+                  <li key={post.id} data-ig-post="">
+                    <Post post={post} index={index} />
+                  </li>
+                ))}
+                {/* Repeats so the column never runs short while it slides: two prints on desktop, the column four more times on
+                    phones, where the narrow columns are short. */}
+                {Array.from({ length: 4 }, () => column)
+                  .flat()
+                  .map(({ post }, echo) => (
+                    <li key={`${post.id}-echo-${echo}`} data-ig-echo="" aria-hidden="true" className={cn(echo >= 2 && "lg:hidden")}>
+                      <div className="relative">
+                        <Photo image={post} sizes="(min-width: 1024px) 15vw, 25vw" label="none" />
+                        <span data-ig-shade="" className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+                      </div>
+                    </li>
                   ))}
-              </div>
+              </ul>
             ))}
           </div>
         </LightboxGroup>
@@ -219,7 +184,7 @@ function Post({ post, index }: { post: MediaAsset; index: number }) {
     <LightboxTrigger index={index} className="relative overflow-hidden">
       <Photo
         image={post}
-        sizes="(min-width: 1024px) 15vw, 46vw"
+        sizes="(min-width: 1024px) 15vw, 25vw"
         label="none"
         className="transition-transform duration-700 ease-cinema group-hover/lb:scale-[1.04] group-focus-visible/lb:scale-[1.04]"
       />
