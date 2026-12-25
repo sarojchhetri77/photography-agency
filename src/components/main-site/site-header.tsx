@@ -65,8 +65,12 @@ export function SiteHeader({ email }: { email: string }) {
         </nav>
 
         <DialogPrimitive.Root open={menuOpen} onOpenChange={setMenuOpen}>
-          <DialogPrimitive.Trigger className="-mr-3 inline-flex min-h-11 items-center px-3 text-sm lg:hidden" aria-label="Open menu">
-            Menu
+          {/* Two hairlines; in the open menu they cross into the close mark at the same spot. */}
+          <DialogPrimitive.Trigger className="-mr-2.5 inline-flex size-11 items-center justify-center lg:hidden" aria-label="Open menu">
+            <span aria-hidden="true" className="relative block h-2.5 w-6">
+              <span className="absolute inset-x-0 top-0 h-[1.5px] bg-current" />
+              <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-current" />
+            </span>
           </DialogPrimitive.Trigger>
           <AnimatePresence>
             {menuOpen ? (
@@ -85,7 +89,19 @@ export function SiteHeader({ email }: { email: string }) {
                       <Link href="/" onClick={() => setMenuOpen(false)} className="font-display text-xl tracking-tight">
                         Saki <span className="italic">Creatives</span>
                       </Link>
-                      <DialogPrimitive.Close className="-mr-3 inline-flex min-h-11 items-center px-3 text-sm">Close</DialogPrimitive.Close>
+                      <DialogPrimitive.Close className="-mr-2.5 inline-flex size-11 items-center justify-center" aria-label="Close menu">
+                        <span aria-hidden="true" className="relative block h-2.5 w-6">
+                          {[-1, 1].map((side) => (
+                            <motion.span
+                              key={side}
+                              className="absolute inset-x-0 top-[calc(50%-0.75px)] h-[1.5px] bg-current"
+                              initial={reduce ? false : { y: side * 4.25, rotate: 0 }}
+                              animate={{ y: 0, rotate: side * 45 }}
+                              transition={{ delay: reduce ? 0 : 0.35, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                            />
+                          ))}
+                        </span>
+                      </DialogPrimitive.Close>
                     </div>
                     <nav aria-label="Main" className="shell flex flex-1 flex-col justify-center gap-1">
                       {[{ label: "Home", href: "/" }, ...mainNav, mainCta].map((item, i) => (
