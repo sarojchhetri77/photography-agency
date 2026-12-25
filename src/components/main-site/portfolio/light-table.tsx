@@ -219,27 +219,30 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 
 /**
  * The enlarger's easel: the frame being looked at, printed in its own
- * proportions as large as the column allows, caption set just under it. A new
- * print develops over the last one once its image has loaded, then the old one
- * is cleared away; the caption always belongs to the print on show.
+ * proportions as large as the column allows, caption set just under it. Once a
+ * new print's image has loaded, the one on show goes dark and the new one
+ * develops in its place. They never share the easel: prints differ in shape,
+ * and the larger would show round the smaller.
  */
 function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
+  // Prints keep their place in the list (moving one would cut its fade short); `front` is the one on show.
   const [prints, setPrints] = useState<Array<Shown & { ready: boolean }>>(() => [{ ...shown, ready: true }]);
+  const [front, setFront] = useState(shown.key);
 
-  if (prints.at(-1)!.key !== shown.key) {
-    // Keep the print on show; queue the new one over it.
-    const visible = prints.filter((p) => p.ready).slice(-1);
-    setPrints(visible[0]?.key === shown.key ? visible : [...visible, { ...shown, ready: false }]);
-  }
+  const wanted = prints.find((p) => p.key === shown.key);
+  if (!wanted) setPrints([...prints, { ...shown, ready: false }]);
+  else if (wanted.ready && front !== shown.key) setFront(shown.key);
 
+  // Clear away what has gone dark.
   useEffect(() => {
-    if (prints.length < 2 || !prints.at(-1)!.ready) return;
-    const timer = setTimeout(() => setPrints((stack) => (stack.at(-1)!.ready ? [stack.at(-1)!] : stack)), 800);
+    const timer = setTimeout(
+      () => setPrints((all) => (all.some((p) => p.key !== front && p.ready) ? all.filter((p) => p.key === front || !p.ready) : all)),
+      800,
+    );
     return () => clearTimeout(timer);
-  }, [prints]);
+  }, [front]);
 
-  const ready = (key: string) => setPrints((stack) => stack.map((p) => (p.key === key ? { ...p, ready: true } : p)));
-  const onShow = prints.filter((p) => p.ready).at(-1)!;
+  const ready = (key: string) => setPrints((all) => all.map((p) => (p.key === key ? { ...p, ready: true } : p)));
 
   return (
     <aside
@@ -254,20 +257,8 @@ function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
         className="relative h-[36svh] [--align:0] [--cap:3.25rem] [container-type:size] lg:h-full lg:[--align:0.5] lg:[--cap:4.5rem]"
       >
         {prints.map((print) => (
-          <Print key={print.key} image={print.image} ready={print.ready} onReady={() => ready(print.key)} />
+          <Print key={print.key} print={print} onShow={print.key === front} onReady={() => ready(print.key)} />
         ))}
-        <div
-          className="absolute inset-x-0 flex items-start justify-between gap-6 font-sans transition-[top] duration-700 ease-cinema motion-reduce:transition-none"
-          style={{
-            top: `calc((100cqh - var(--cap) - ${fit(onShow.image).height}) * var(--align) + ${fit(onShow.image).height} + 0.75rem)`,
-          }}
-        >
-          <div className="min-w-0">
-            <p className="truncate font-display text-lg leading-tight lg:text-xl">{onShow.title}</p>
-            <p className="mt-1 line-clamp-1 text-sm text-muted-foreground lg:line-clamp-2">{onShow.note}</p>
-          </div>
-          <p className="shrink-0 text-sm text-muted-foreground tabular-nums">{onShow.count}</p>
-        </div>
       </div>
       <div className="sr-only">
         {warm.map((image) =>
@@ -290,9 +281,12 @@ function fit(image: MediaAsset) {
   return { width: `min(100cqw, (100cqh - var(--cap)) * ${ratio})`, height };
 }
 
-function Print({ image, ready, onReady }: { image: MediaAsset; ready: boolean; onReady: () => void }) {
+/** One print and its caption. Goes dark at once when it's replaced; waits for that before developing. */
+function Print({ print, onShow, onReady }: { print: Shown; onShow: boolean; onReady: () => void }) {
+  const { image } = print;
   const placeholder = !image.src;
   const { width, height } = fit(image);
+  const top = `(100cqh - var(--cap) - ${height}) * var(--align)`;
 
   useEffect(() => {
     // Placeholders have nothing to load: mark them ready once, on mount.
@@ -303,19 +297,36 @@ function Print({ image, ready, onReady }: { image: MediaAsset; ready: boolean; o
   return (
     <div
       className={cn(
-        "absolute left-0 overflow-hidden bg-surface transition-[opacity,filter,scale] duration-700 ease-cinema motion-reduce:transition-none",
-        ready ? "scale-100 opacity-100 brightness-100" : "scale-[1.015] opacity-0 brightness-[0.35]",
+        "absolute inset-0 transition-opacity motion-reduce:transition-none",
+        onShow ? "opacity-100 delay-200 duration-500 ease-out" : "opacity-0 duration-200 ease-in",
       )}
-      style={{ width, height, top: `calc((100cqh - var(--cap) - ${height}) * var(--align))` }}
     >
-      {image.src ? (
-        <>
-          <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
-          {image.stock ? <StockMark /> : null}
-        </>
-      ) : (
-        <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
-      )}
+      <div
+        className={cn(
+          "absolute left-0 overflow-hidden bg-surface transition-[filter] motion-reduce:transition-none",
+          onShow ? "brightness-100 delay-200 duration-700 ease-out" : "brightness-[0.35] duration-200",
+        )}
+        style={{ width, height, top: `calc(${top})` }}
+      >
+        {image.src ? (
+          <>
+            <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
+            {image.stock ? <StockMark /> : null}
+          </>
+        ) : (
+          <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
+        )}
+      </div>
+      <div
+        className="absolute inset-x-0 flex items-start justify-between gap-6 font-sans"
+        style={{ top: `calc(${top} + ${height} + 0.75rem)` }}
+      >
+        <div className="min-w-0">
+          <p className="truncate font-display text-lg leading-tight lg:text-xl">{print.title}</p>
+          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground lg:line-clamp-2">{print.note}</p>
+        </div>
+        <p className="shrink-0 text-sm text-muted-foreground tabular-nums">{print.count}</p>
+      </div>
     </div>
   );
 }
