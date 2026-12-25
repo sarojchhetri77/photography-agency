@@ -172,7 +172,9 @@ export function Hour({
       className="relative"
     >
       <div className={cn("shell grid gap-x-10 gap-y-8 py-[clamp(4rem,7vw,6.5rem)] lg:grid-cols-12", className)}>
-        <div className="lg:col-span-2">
+        {/* The clock stays with you through its hour: under the bar on phones (the grid is one column there, so the row
+            itself sticks, full width, on the light of the hour), in the margin from lg. */}
+        <div className="sticky top-[calc(4rem+1px)] z-10 -mx-[clamp(1.25rem,4vw,4rem)] -my-3 bg-[var(--day-now,var(--day-bg))] px-[clamp(1.25rem,4vw,4rem)] py-3 lg:static lg:col-span-2 lg:m-0 lg:bg-transparent lg:p-0">
           <div className="flex items-baseline gap-4 lg:sticky lg:top-32 lg:block">
             <p className="font-sans text-[clamp(2rem,4vw,3.75rem)] leading-none font-light tracking-[-0.04em] tabular-nums">
               <span data-clock="" aria-hidden="true">
