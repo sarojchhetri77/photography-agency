@@ -55,8 +55,8 @@ interface Shown {
  * chooses nothing, so scrolling prints one photograph per strip.
  *
  * Motion allowed (every screen size): frames develop left to right as a strip
- * arrives, the ring draws itself, and each new print develops from dark on the
- * easel. Reduced motion keeps the same sheet and easel; prints swap at once.
+ * arrives, the ring draws itself, and the easel pulls focus from one print to
+ * the next. Reduced motion keeps the same sheet and easel; prints swap at once.
  */
 export function LightTable({ projects, categories }: { projects: PortfolioProject[]; categories: Category[] }) {
   if (projects.length === 0) {
@@ -217,12 +217,25 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
   );
 }
 
+/*
+ * The change of print is a pull of focus. The print on show softens and holds,
+ * the next one fades in while both are too soft to read as two photographs,
+ * then it sharpens. The frame glides to the new proportions meanwhile.
+ */
+const MOVE = "[transition-duration:640ms] [transition-timing-function:cubic-bezier(0.6,0,0.2,1)] motion-reduce:transition-none";
+const FOCUS_IN =
+  "scale-100 opacity-100 blur-[0px] [transition:opacity_340ms_ease-in-out_140ms,filter_620ms_cubic-bezier(0.4,0,0.2,1)_260ms,scale_760ms_cubic-bezier(0.4,0,0.2,1)_140ms]";
+const FOCUS_OUT = "scale-110 opacity-0 blur-[2.2cqw] [transition:opacity_260ms_ease-in-out_340ms,filter_300ms_ease-in,scale_420ms_ease-in]";
+const TEXT_IN = "opacity-100 [transition:opacity_360ms_ease-out_260ms]";
+const TEXT_OUT = "opacity-0 [transition:opacity_220ms_ease-in]";
+/** Longer than any print takes to leave. */
+const CLEAR_MS = 900;
+
 /**
  * The enlarger's easel: the frame being looked at, printed in its own
- * proportions as large as the column allows, caption set just under it. Once a
- * new print's image has loaded, the one on show goes dark and the new one
- * develops in its place. They never share the easel: prints differ in shape,
- * and the larger would show round the smaller.
+ * proportions as large as the column allows, caption set just under it. There
+ * is one frame for every print, so photographs of different shapes never show
+ * round each other. A print waits for its image to load before it takes over.
  */
 function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
   // Prints keep their place in the list (moving one would cut its fade short); `front` is the one on show.
@@ -233,16 +246,20 @@ function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
   if (!wanted) setPrints([...prints, { ...shown, ready: false }]);
   else if (wanted.ready && front !== shown.key) setFront(shown.key);
 
-  // Clear away what has gone dark.
+  // Clear away what has gone.
   useEffect(() => {
     const timer = setTimeout(
       () => setPrints((all) => (all.some((p) => p.key !== front && p.ready) ? all.filter((p) => p.key === front || !p.ready) : all)),
-      800,
+      CLEAR_MS,
     );
     return () => clearTimeout(timer);
   }, [front]);
 
   const ready = (key: string) => setPrints((all) => all.map((p) => (p.key === key ? { ...p, ready: true } : p)));
+
+  const onShow = prints.find((p) => p.key === front)!;
+  const { width, height } = fit(onShow.image);
+  const top = `(100cqh - var(--cap) - ${height}) * var(--align)`;
 
   return (
     <aside
@@ -256,9 +273,38 @@ function Easel({ shown, warm }: { shown: Shown; warm: MediaAsset[] }) {
         data-easel-inner=""
         className="relative h-[36svh] [--align:0] [--cap:3.25rem] [container-type:size] lg:h-full lg:[--align:0.5] lg:[--cap:4.5rem]"
       >
-        {prints.map((print) => (
-          <Print key={print.key} print={print} onShow={print.key === front} onReady={() => ready(print.key)} />
-        ))}
+        <div
+          data-easel-frame=""
+          className={cn("absolute left-0 overflow-hidden bg-surface [transition-property:width,height,top]", MOVE)}
+          style={{ width, height, top: `calc(${top})` }}
+        >
+          {prints.map((print) => (
+            <Print key={print.key} image={print.image} onShow={print.key === front} onReady={() => ready(print.key)} />
+          ))}
+          {onShow.image.stock ? <StockMark /> : null}
+        </div>
+        <div
+          className={cn("absolute inset-x-0 flex items-start justify-between gap-6 font-sans [transition-property:top]", MOVE)}
+          style={{ top: `calc(${top} + ${height} + 0.75rem)` }}
+        >
+          <div className="min-w-0">
+            <Line
+              texts={prints.map((p) => p.title)}
+              current={onShow.title}
+              className="truncate font-display text-lg leading-tight lg:text-xl"
+            />
+            <Line
+              texts={prints.map((p) => p.note)}
+              current={onShow.note}
+              className="mt-1 line-clamp-1 text-sm text-muted-foreground lg:line-clamp-2"
+            />
+          </div>
+          <Line
+            texts={prints.map((p) => p.count)}
+            current={onShow.count}
+            className="shrink-0 text-right text-sm text-muted-foreground tabular-nums"
+          />
+        </div>
       </div>
       <div className="sr-only">
         {warm.map((image) =>
@@ -281,12 +327,9 @@ function fit(image: MediaAsset) {
   return { width: `min(100cqw, (100cqh - var(--cap)) * ${ratio})`, height };
 }
 
-/** One print and its caption. Goes dark at once when it's replaced; waits for that before developing. */
-function Print({ print, onShow, onReady }: { print: Shown; onShow: boolean; onReady: () => void }) {
-  const { image } = print;
+/** One photograph in the easel's frame, in focus while it's the one on show. */
+function Print({ image, onShow, onReady }: { image: MediaAsset; onShow: boolean; onReady: () => void }) {
   const placeholder = !image.src;
-  const { width, height } = fit(image);
-  const top = `(100cqh - var(--cap) - ${height}) * var(--align)`;
 
   useEffect(() => {
     // Placeholders have nothing to load: mark them ready once, on mount.
@@ -295,38 +338,28 @@ function Print({ print, onShow, onReady }: { print: Shown; onShow: boolean; onRe
   }, []);
 
   return (
-    <div
-      className={cn(
-        "absolute inset-0 transition-opacity motion-reduce:transition-none",
-        onShow ? "opacity-100 delay-200 duration-500 ease-out" : "opacity-0 duration-200 ease-in",
+    <div data-print="" className={cn("absolute inset-0 motion-reduce:transition-none", onShow ? FOCUS_IN : FOCUS_OUT)}>
+      {image.src ? (
+        <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
+      ) : (
+        <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
       )}
-    >
-      <div
-        className={cn(
-          "absolute left-0 overflow-hidden bg-surface transition-[filter] motion-reduce:transition-none",
-          onShow ? "brightness-100 delay-200 duration-700 ease-out" : "brightness-[0.35] duration-200",
-        )}
-        style={{ width, height, top: `calc(${top})` }}
-      >
-        {image.src ? (
-          <>
-            <Image src={image.src} alt="" fill sizes={PRINT_SIZES} onLoad={onReady} className="object-cover" />
-            {image.stock ? <StockMark /> : null}
-          </>
-        ) : (
-          <ImagePlaceholder seed={image.id} tone={image.tone} alt={image.alt} label="minimal" />
-        )}
-      </div>
-      <div
-        className="absolute inset-x-0 flex items-start justify-between gap-6 font-sans"
-        style={{ top: `calc(${top} + ${height} + 0.75rem)` }}
-      >
-        <div className="min-w-0">
-          <p className="truncate font-display text-lg leading-tight lg:text-xl">{print.title}</p>
-          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground lg:line-clamp-2">{print.note}</p>
-        </div>
-        <p className="shrink-0 text-sm text-muted-foreground tabular-nums">{print.count}</p>
-      </div>
+    </div>
+  );
+}
+
+/** One line of the caption: the old words leave before the new ones arrive, and words that stay the same stay put. */
+function Line({ texts, current, className }: { texts: string[]; current: string; className: string }) {
+  return (
+    <div className="grid min-w-0">
+      {[...new Set(texts)].map((text) => (
+        <p
+          key={text}
+          className={cn("min-w-0 [grid-area:1/1] motion-reduce:transition-none", text === current ? TEXT_IN : TEXT_OUT, className)}
+        >
+          {text}
+        </p>
+      ))}
     </div>
   );
 }
