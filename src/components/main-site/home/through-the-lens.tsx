@@ -5,7 +5,6 @@ import { useRef } from "react";
 import { Photo } from "@/components/shared/photo";
 import { CameraPlate, type LensCamera } from "./camera-plate";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
-import { focusGroup, focusLines } from "@/lib/scroll-focus";
 import type { MediaAsset } from "@/types/media";
 
 interface ThroughTheLensProps {
@@ -29,7 +28,7 @@ const FRAMES = 36;
 const BLADES = 8;
 
 /**
- * "Through the lens": a scroll-driven camera sequence (desktop, motion allowed).
+ * "Through the lens": a scroll-driven camera sequence (every screen size, motion allowed).
  *
  *   0. The section pins on a real camera, lens-on, lit like a studio backdrop.
  *      Scrolling pushes into the lens until the dark glass fills the screen.
@@ -42,8 +41,9 @@ const BLADES = 8;
  *   4. The shutter fires (curtains + flash) and the counter drops 36 → 35.
  *   5. The frame settles into a print beside the copy.
  *
- * The DOM's resting layout IS the final state (print + copy), so phones,
- * reduced motion and no-JS get a composed, static section. The animation runs
+ * The DOM's resting layout IS the final state (print + copy: side by side
+ * from lg, the print above the copy on phones), so reduced motion and no-JS
+ * get a composed, static section. The animation runs
  * from a computed full-bleed state back to that layout (FLIP).
  */
 export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensProps) {
@@ -52,7 +52,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const section = ref.current;
         if (!section) return;
         const q = gsap.utils.selector(section);
@@ -241,41 +241,6 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           inner.style.filter = "";
         };
       });
-
-      // Phones: the print arrives through an opening aperture, turning straight as the f-number steps down to f/2.8.
-      mm.add(MOTION.phone, () => {
-        const section = ref.current;
-        if (!section) return;
-        const q = gsap.utils.selector(section);
-        const photo = q("[data-lens-photo]")[0] as HTMLElement;
-        const image = q("[data-lens-inner] [data-photo] > img")[0];
-        const fstop = q("[data-lens-fstop]")[0] as HTMLElement | undefined;
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: {
-            trigger: photo,
-            start: "top 92%",
-            end: "center 45%",
-            scrub: 0.6,
-            onUpdate: (self) => {
-              if (fstop) fstop.textContent = `f/${F_STOPS[Math.min(F_STOPS.length - 1, Math.floor(self.progress * F_STOPS.length))]}`;
-            },
-          },
-        });
-        tl.fromTo(
-          photo,
-          { clipPath: "circle(9% at 50% 50%)", rotation: 9, scale: 0.86 },
-          { clipPath: "circle(75% at 50% 50%)", rotation: 0, scale: 1, duration: 1 },
-          0,
-        );
-        if (image) tl.fromTo(image, { scale: 1.4 }, { scale: 1, duration: 1 }, 0);
-        const revert = focusLines(q("#lens-title")[0] as HTMLElement, { start: "top 88%", end: "bottom 55%" });
-        focusGroup(q("[data-lens-copy] > :not(h2)"), q("[data-lens-copy]")[0]!, { start: "top 85%", end: "bottom 60%" });
-        return () => {
-          revert();
-          if (fstop) fstop.textContent = "f/2.8";
-        };
-      });
     },
     { scope: ref },
   );
@@ -287,9 +252,10 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
       aria-labelledby="lens-title"
       className="relative overflow-hidden border-t border-line bg-background"
     >
-      <div data-lens-stage="" className="relative lg:h-[100svh]">
-        <div className="shell grid items-center gap-12 py-24 sm:py-32 lg:h-full lg:grid-cols-12 lg:py-0">
-          <figure className="mx-auto w-full max-w-md px-3 sm:px-0 lg:col-span-5 lg:col-start-2 lg:w-[min(100%,calc((100svh-13rem)*0.8))] lg:max-w-none">
+      <div data-lens-stage="" className="relative h-[100svh] min-h-[560px]">
+        {/* One screen on every size: the print over the copy on phones, beside it from lg. */}
+        <div className="shell grid h-full content-center gap-7 py-16 sm:gap-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:py-0">
+          <figure className="mx-auto w-[min(52vw,calc((100svh-27rem)*0.8))] sm:w-[min(44vw,calc((100svh-27rem)*0.8))] lg:col-span-5 lg:col-start-2 lg:w-[min(100%,calc((100svh-13rem)*0.8))]">
             <div
               data-lens-photo=""
               className="relative z-10 aspect-[4/5] -rotate-[1.5deg] overflow-hidden shadow-[0_0_0_10px_var(--ivory),0_40px_80px_-24px_rgb(0_0_0/0.65)] will-change-transform"
@@ -300,7 +266,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
             </div>
             <figcaption
               data-lens-caption=""
-              className="mt-8 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground tabular-nums"
+              className="mt-5 flex flex-wrap gap-x-4 gap-y-1 font-sans text-xs text-muted-foreground tabular-nums lg:mt-8"
             >
               <span className="text-foreground">{caption}</span>
               <span>
@@ -312,19 +278,20 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
 
           <div data-lens-copy="" className="relative z-0 lg:col-span-5 lg:col-start-8">
             <p className="font-sans text-sm text-brand">Through the lens</p>
-            <h2 id="lens-title" className="mt-5 font-display text-display-md">
+            <h2 id="lens-title" className="mt-4 font-display text-display-md lg:mt-5">
               Every frame is composed before it&rsquo;s captured.
             </h2>
-            <p className="mt-6 max-w-md font-sans text-lg leading-relaxed text-muted-foreground">
+            {/* Short phones keep the screen for the print and the heading. */}
+            <p className="mt-4 max-w-md font-sans text-base leading-relaxed text-muted-foreground max-lg:[@media(max-height:740px)]:hidden sm:text-lg lg:mt-6">
               Light, distance and timing are decided long before the shutter. That patience is the difference between a picture and a scene.
             </p>
-            <Link href={href} className="link-underline mt-8 inline-block font-sans text-sm text-brand">
+            <Link href={href} className="link-underline mt-6 inline-block font-sans text-sm text-brand lg:mt-8">
               See the full story
             </Link>
           </div>
         </div>
 
-        {/* ——— Motion-only layers (desktop): invisible unless the sequence runs. ——— */}
+        {/* ——— Motion-only layers: invisible unless the sequence runs. ——— */}
 
         {/* Aperture blade edges */}
         <svg data-lens-blades="" aria-hidden="true" className="pointer-events-none invisible absolute inset-0 z-20 size-full">
@@ -336,7 +303,7 @@ export function ThroughTheLens({ image, caption, href, camera }: ThroughTheLensP
           <div
             data-lens-camera=""
             aria-hidden="true"
-            className="pointer-events-none invisible absolute inset-0 hidden lg:block z-[25] overflow-hidden bg-background"
+            className="pointer-events-none invisible absolute inset-0 z-[25] overflow-hidden bg-background"
           >
             <CameraPlate camera={camera} />
           </div>
@@ -400,7 +367,7 @@ function ViewfinderHud() {
       </div>
 
       {/* top readouts */}
-      <div className="absolute inset-x-[5%] top-[calc(7%+1.25rem)] flex items-center justify-between px-12">
+      <div className="absolute inset-x-[5%] top-[calc(7%+1.25rem)] flex items-center justify-between px-3 sm:px-12">
         <div className="flex items-center gap-4">
           <span className="border border-current px-1.5 py-0.5">RAW</span>
           <span>AF-S</span>
@@ -434,7 +401,7 @@ function ViewfinderHud() {
       </div>
 
       {/* distance scale */}
-      <div className="absolute bottom-[calc(7%+4.25rem)] left-1/2 w-72 -translate-x-1/2">
+      <div className="absolute bottom-[calc(7%+4.25rem)] left-1/2 w-60 -translate-x-1/2 sm:w-72">
         <div className="flex justify-between text-[10px] text-[var(--ivory)]/60">
           <span>∞</span>
           <span>10</span>
@@ -451,8 +418,8 @@ function ViewfinderHud() {
       </div>
 
       {/* bottom bar */}
-      <div className="absolute inset-x-[5%] bottom-[calc(7%+1.25rem)] flex items-end justify-between px-12">
-        <div className="flex items-baseline gap-6">
+      <div className="absolute inset-x-[5%] bottom-[calc(7%+1.25rem)] flex items-end justify-between px-3 sm:px-12">
+        <div className="flex items-baseline gap-3 sm:gap-6">
           <span className="text-sm">{SHUTTER}</span>
           <span className="text-sm">
             F<span data-hud-fstop="">{F_STOPS[0]}</span>
