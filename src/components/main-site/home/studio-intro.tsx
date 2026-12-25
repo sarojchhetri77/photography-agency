@@ -89,7 +89,7 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
         const g = { A: 0, E: 0, C: 0, hold: 0, left: 0, docTop: 0, w0: 0, h0: 0, W: 0, H: 0, landTop: 0 };
 
         // The plate is a full-size copy of the lens section's opening shot, scaled
-        // down and clipped at the sides to the card. Interpolating the visible
+        // down and clipped to the card. Interpolating the visible
         // window and the scale together keeps the content locked to the window,
         // so it ends exactly where "Through the lens" begins.
         const render = (y: number) => {
@@ -106,10 +106,14 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
             w = gsap.utils.interpolate(g.w0, g.W, e);
             h = gsap.utils.interpolate(g.h0, g.H, e);
           }
-          const s = h / g.H;
-          const inset = Math.max(0, (g.W - w / s) / 2);
-          plate.style.transform = `translate(${(left - inset * s - g.left).toFixed(2)}px, ${(top + y - g.docTop).toFixed(2)}px) scale(${s.toFixed(5)})`;
-          plate.style.clipPath = `inset(0px ${inset.toFixed(2)}px)`;
+          // Cover the window: a wide stage (desktop) is trimmed at the sides, a tall one (phones) at the top and bottom.
+          const s = Math.max(h / g.H, w / g.W);
+          const insetX = Math.max(0, (g.W - w / s) / 2);
+          const insetY = Math.max(0, (g.H - h / s) / 2);
+          const x = left + (w - g.W * s) / 2;
+          const yTop = top + (h - g.H * s) / 2;
+          plate.style.transform = `translate(${(x - g.left).toFixed(2)}px, ${(yTop + y - g.docTop).toFixed(2)}px) scale(${s.toFixed(5)})`;
+          plate.style.clipPath = `inset(${insetY.toFixed(2)}px ${insetX.toFixed(2)}px)`;
           shade.style.opacity = String(0.5 + 0.5 * e);
           falloff.style.opacity = String(e);
           const arrived = y >= g.C;
