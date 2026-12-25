@@ -8,6 +8,7 @@ import {
   Images,
   Inbox,
   LayoutGrid,
+  LogOut,
   Menu,
   Package,
   Quote,
@@ -94,6 +95,14 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
         >
           <ExternalLink className="size-3.5" aria-hidden="true" /> Wedding site
         </Link>
+        <form action="/admin/logout" method="post">
+          <button
+            type="submit"
+            className="flex min-h-9 w-full items-center gap-2 rounded-md px-3 text-left text-sidebar-foreground/70 hover:text-sidebar-foreground"
+          >
+            <LogOut className="size-3.5" aria-hidden="true" /> Sign out
+          </button>
+        </form>
       </div>
     </div>
   );
@@ -115,8 +124,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         >
           <FlaskConical className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden="true" />
           <p>
-            <strong className="font-semibold">Demo mode.</strong> No login, no database: changes are kept in this browser tab only and reset
-            when you refresh.
+            <strong className="font-semibold">Demo mode.</strong> No database yet: changes are kept in this browser tab only and reset when
+            you refresh.
           </p>
         </div>
 
