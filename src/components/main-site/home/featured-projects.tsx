@@ -25,12 +25,12 @@ const SPROCKETS = `url("data:image/svg+xml,${encodeURIComponent(
 /**
  * "Selected work" as a strip of film running through a gate.
  *
- * Desktop (motion allowed): the section pins and scrolling advances the strip
- * one frame at a time. Each advance eases in and out, so the strip settles on
- * every frame like a film advance; the frame in the gate is lit, the rest fall
- * back into shadow, and the caption under the gate and the frame counter
- * follow. Phones, tablets and reduced motion get the same strip as a native,
- * swipeable row with a caption under every frame.
+ * Motion allowed (every screen size): the section pins and scrolling advances
+ * the strip one frame at a time. Each advance eases in and out, so the strip
+ * settles on every frame like a film advance; the frame in the gate is lit, the
+ * rest fall back into shadow, and the caption under the gate and the frame
+ * counter follow. Reduced motion gets the same strip as a native, swipeable
+ * row with a caption under every frame.
  */
 export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps) {
   const ref = useRef<HTMLElement>(null);
@@ -47,7 +47,7 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
   });
   const frames = items.length + 1; // the last frame is the archive
 
-  // The gate layout (pinned, full-height) only applies once the desktop timeline
+  // The gate layout (pinned, full-height) only applies once the timeline
   // exists; re-measure every trigger after the switch so pins and starts are exact.
   useEffect(() => {
     ScrollTrigger.refresh();
@@ -62,43 +62,7 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
 
       mm.add(MOTION.ok, () => focusLines(q("[data-work-title]")[0] as HTMLElement));
 
-      mm.add(MOTION.phone, () => {
-        const scroller = q("[data-work-scroller]")[0] as HTMLElement | undefined;
-        if (!scroller) return;
-        const cells = q("[data-work-cell]") as HTMLElement[];
-        const dims = q("[data-work-dim]") as HTMLElement[];
-        const images = cells.map((cell) => cell.querySelector("[data-photo] > img") as HTMLElement | null);
-        gsap.fromTo(
-          q("[data-work-feed]"),
-          { xPercent: 35 },
-          { xPercent: 0, ease: "none", scrollTrigger: { trigger: section, start: "top bottom", end: "top 35%", scrub: true } },
-        );
-        // Swiping: the frame nearest the middle is lit and sharp, its neighbours sink back.
-        let frame = 0;
-        const light = () => {
-          frame = 0;
-          const centre = scroller.scrollLeft + scroller.clientWidth / 2;
-          cells.forEach((cell, i) => {
-            const offset = Math.min(1, Math.abs(cell.offsetLeft + cell.offsetWidth / 2 - centre) / cell.offsetWidth);
-            if (dims[i]) dims[i].style.opacity = String(offset * 0.6);
-            const image = images[i];
-            if (image) image.style.transform = `scale(${1 + offset * 0.12})`;
-          });
-        };
-        const onScroll = () => {
-          if (!frame) frame = requestAnimationFrame(light);
-        };
-        light();
-        scroller.addEventListener("scroll", onScroll, { passive: true });
-        return () => {
-          scroller.removeEventListener("scroll", onScroll);
-          cancelAnimationFrame(frame);
-          dims.forEach((dim) => (dim.style.opacity = ""));
-          images.forEach((image) => image && (image.style.transform = ""));
-        };
-      });
-
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const track = q("[data-work-track]")[0] as HTMLElement;
         const cells = q("[data-work-cell]") as HTMLElement[];
         const dims = q("[data-work-dim]") as HTMLElement[];
@@ -170,10 +134,11 @@ export function FeaturedProjects({ projects, categories }: FeaturedProjectsProps
         <h2 id="work-title" data-work-title="" className="font-display text-display-md">
           Selected work
         </h2>
-        <div className="flex shrink-0 items-baseline gap-8 font-sans text-sm">
+        <div className="flex shrink-0 items-baseline gap-5 font-sans text-sm sm:gap-8">
           {gate ? (
             <span className="text-muted-foreground tabular-nums" aria-hidden="true">
-              Frame {pad(Math.min(active + 1, items.length))} / {pad(items.length)}
+              <span className="hidden sm:inline">Frame </span>
+              {pad(Math.min(active + 1, items.length))} / {pad(items.length)}
             </span>
           ) : null}
           <Link href="/portfolio" className="link-underline text-brand">
