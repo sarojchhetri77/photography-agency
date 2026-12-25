@@ -29,7 +29,7 @@ export function Field({ label, error, hint, optional, className, children }: Fie
     <div className={cn("group/field", className)}>
       <label htmlFor={id} className="block font-sans text-sm text-muted-foreground group-focus-within/field:text-foreground">
         {label}
-        {optional ? <span className="text-muted-foreground/80"> (optional)</span> : null}
+        {optional ? <span className="text-muted-foreground"> (optional)</span> : null}
       </label>
       {children({ id, describedBy, invalid: Boolean(error) })}
       {hint && !error ? (
