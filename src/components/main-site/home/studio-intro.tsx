@@ -24,12 +24,13 @@ interface StudioIntroProps {
  *   - Each line of the paragraph pulls into focus (blur and exposure) as it
  *     crosses the viewport, like a focus ring turning.
  *   - The wide photograph opens from an inset frame while it drifts.
- *   - Desktop: the camera in the top-right card holds its place while the page
- *     scrolls past, then grows to fill the screen just as "Through the lens"
- *     pins, landing on that section's identical opening shot (the push-in takes
- *     over from there). Only transform, clip-path and opacity change per frame.
+ *   - The camera card (top right on desktop, last on phones) holds its place
+ *     while the page scrolls past, then grows to fill the screen just as
+ *     "Through the lens" pins, landing on that section's identical opening shot
+ *     (the push-in takes over from there). Only transform, clip-path and
+ *     opacity change per frame. Every screen size.
  *
- * Reduced motion, phones and no-JS get the composed static layout.
+ * Reduced motion and no-JS get the composed static layout.
  */
 export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
   const ref = useRef<HTMLElement>(null);
@@ -50,7 +51,11 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
         gsap.fromTo(
           frame,
           { clipPath: "inset(16% 14% 16% 14%)" },
-          { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "top 30%", scrub: true } },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: { trigger: frame, start: "top bottom", end: "top 30%", scrub: true },
+          },
         );
         if (photo) {
           gsap.fromTo(
@@ -68,7 +73,7 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
         return revertLines;
       });
 
-      mm.add(MOTION.desktop, () => {
+      mm.add(MOTION.ok, () => {
         const slot = q("[data-intro-slot]")[0] as HTMLElement | undefined;
         const still = q("[data-intro-still]")[0] as HTMLElement | undefined;
         const plate = q("[data-intro-plate]")[0] as HTMLElement | undefined;
@@ -162,9 +167,8 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
             About the studio
           </h2>
           <p data-intro-text="" className="font-display text-display-sm text-balance">
-            We are a small studio of photographers and producers. Every commission gets treated like a short film: a
-            treatment, a cast, a location and a light worth waiting for. Then we make the photographs and get out of the
-            way.
+            We are a small studio of photographers and producers. Every commission gets treated like a short film: a treatment, a cast, a
+            location and a light worth waiting for. Then we make the photographs and get out of the way.
           </p>
           <Link href="/about" data-intro-follow="" className="link-underline mt-10 inline-block font-sans text-sm text-brand">
             About the studio
@@ -172,9 +176,10 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
         </div>
 
         {camera ? (
-          <div className="lg:col-span-3 lg:col-start-10 lg:-mt-10">
+          // Last on phones: from its hold line it grows straight into "Through the lens", with nothing scrolling beneath it.
+          <div className="order-last lg:order-none lg:col-span-3 lg:col-start-10 lg:-mt-10">
             <div data-intro-slot="" aria-hidden="true" className="relative ml-auto aspect-[4/5] w-[70%] sm:w-1/2 lg:w-full">
-              {/* Static card (phones, reduced motion, no-JS). */}
+              {/* Static card (reduced motion, no-JS). */}
               <div data-intro-still="" className="absolute inset-0 overflow-hidden bg-surface">
                 <Image
                   src={camera.src}
@@ -186,10 +191,10 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
                 />
                 <div className="absolute inset-0 bg-black/20" />
               </div>
-              {/* Travelling copy of the lens section's opening shot (desktop motion). */}
+              {/* Travelling copy of the lens section's opening shot. */}
               <div
                 data-intro-plate=""
-                className="pointer-events-none invisible absolute top-0 left-0 z-20 hidden origin-top-left overflow-hidden bg-background lg:block"
+                className="pointer-events-none invisible absolute top-0 left-0 z-20 origin-top-left overflow-hidden bg-background"
               >
                 <CameraPlate camera={camera} promote={false} />
               </div>
