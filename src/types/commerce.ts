@@ -11,6 +11,8 @@ export interface Service {
   /** Starting price in whole currency units. */
   startingPrice: number;
   image: MediaAsset;
+  /** Portfolio category that shows this kind of work. */
+  categoryId?: string;
   order: number;
   active: boolean;
 }
