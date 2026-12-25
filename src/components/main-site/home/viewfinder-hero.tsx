@@ -46,10 +46,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * Motion
  * - Intro: the frame opens from a letterbox slit while the photo settles,
  *   headline lines rise from their masks, readouts and selector fade up.
- * - Scroll (lg+): the hero holds briefly while the frame pulls back into a
- *   framed shot (scale, with the photo counter-zooming inside) and the copy
- *   lifts away line by line; then the page carries on. Smaller screens get a
- *   light parallax instead. Transforms and opacity only.
+ * - Scroll (every screen size): the hero holds briefly while the frame pulls
+ *   back into a framed shot (scale, with the photo counter-zooming inside) and
+ *   the copy lifts away line by line; then the page carries on. Transforms and
+ *   opacity only.
  * - Camera roll: pauses on hover, once you start scrolling, off screen and
  *   from the pause button; never advances on its own with reduced motion.
  */
@@ -156,8 +156,8 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
           .to(q("[data-hero-hud]"), { autoAlpha: 1, duration: 0.8 }, 1.3);
       });
 
-      // Desktop: hold, pull the frame back, lift the copy away.
-      mm.add(MOTION.desktop, () => {
+      // Every screen size: hold, pull the frame back, lift the copy away.
+      mm.add(MOTION.ok, () => {
         gsap
           .timeline({
             defaults: { ease: "none" },
@@ -179,22 +179,6 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
           .fromTo(q("[data-hero-scrim]"), { opacity: 1 }, { opacity: 0.15, duration: 0.6 }, 0.25);
       });
 
-      // Smaller screens: no pin, a light parallax as the hero leaves.
-      mm.add(`${MOTION.ok} and (max-width: 1023px)`, () => {
-        gsap
-          .timeline({
-            defaults: { ease: "none" },
-            scrollTrigger: {
-              trigger: el,
-              start: "top top",
-              end: "bottom top",
-              scrub: true,
-            },
-          })
-          .to(q("[data-hero-depth]"), { yPercent: 10, scale: 1.06 }, 0)
-          .to(q("[data-hero-copy]"), { y: -60, opacity: 0 }, 0);
-      });
-
       return () => watch.kill();
     },
     { scope: root },
@@ -204,7 +188,7 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
     <section
       ref={root}
       aria-labelledby="hero-title"
-      className="relative min-h-[100svh] overflow-hidden bg-background text-[#f3ecdf] lg:h-[100svh] lg:min-h-[640px]"
+      className="relative h-[100svh] min-h-[560px] overflow-hidden bg-background text-[#f3ecdf] lg:min-h-[640px]"
     >
       {/* ——— The frame: full screen, pulls back on scroll ——— */}
       <div data-hero-stage="" className="absolute inset-0 origin-[50%_88%] will-change-transform">
@@ -261,10 +245,7 @@ export function ViewfinderHero({ frames, lines, intro, primary, secondary }: Vie
       </div>
 
       {/* ——— Copy and frame selector ——— */}
-      <div
-        data-hero-copy=""
-        className="shell relative z-10 flex min-h-[100svh] flex-col justify-end pt-32 pb-8 sm:pb-12 lg:h-full lg:min-h-0 lg:pb-14"
-      >
+      <div data-hero-copy="" className="shell relative z-10 flex h-full flex-col justify-end pt-28 pb-8 sm:pb-12 lg:pt-32 lg:pb-14">
         <div className="grid items-end gap-x-10 gap-y-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h1 id="hero-title" className="font-sans text-[clamp(3rem,7.2vw,8rem)] leading-[0.95] font-medium tracking-[-0.045em]">
