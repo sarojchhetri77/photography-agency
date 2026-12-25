@@ -34,6 +34,7 @@ interface StudioIntroProps {
  */
 export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
   const ref = useRef<HTMLElement>(null);
+  const lensAt = camera?.lens ?? { x: 0.5, y: 0.5 };
 
   useGSAP(
     () => {
@@ -86,7 +87,7 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
 
         // Scroll positions: A the card reaches its hold line, E the lens section
         // starts rising into view, C it pins. Rects are in viewport px.
-        const g = { A: 0, E: 0, C: 0, hold: 0, left: 0, docTop: 0, w0: 0, h0: 0, W: 0, H: 0, landTop: 0 };
+        const g = { A: 0, E: 0, C: 0, hold: 0, left: 0, docTop: 0, w0: 0, h0: 0, W: 0, H: 0, halfW: 0, halfH: 0, landTop: 0 };
 
         // The plate is a full-size copy of the lens section's opening shot, scaled
         // down and clipped to the card. Interpolating the visible
@@ -107,7 +108,8 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
             h = gsap.utils.interpolate(g.h0, g.H, e);
           }
           // Cover the window: a wide stage (desktop) is trimmed at the sides, a tall one (phones) at the top and bottom.
-          const s = Math.max(h / g.H, w / g.W);
+          // The photograph stops a little short of the stage (hidden there by the falloff), so the bare card frames only what it covers.
+          const s = Math.max(h / (2 * gsap.utils.interpolate(g.halfH, g.H / 2, e)), w / (2 * gsap.utils.interpolate(g.halfW, g.W / 2, e)));
           const insetX = Math.max(0, (g.W - w / s) / 2);
           const insetY = Math.max(0, (g.H - h / s) / 2);
           const x = left + (w - g.W * s) / 2;
@@ -135,6 +137,11 @@ export function StudioIntro({ tall, wide, camera }: StudioIntroProps) {
           g.landTop = lensStage.getBoundingClientRect().top - lensSection.getBoundingClientRect().top;
           plate.style.width = `${g.W}px`;
           plate.style.height = `${g.H}px`;
+          // How far the photograph reaches from the lens, on its nearer sides.
+          const { offsetWidth: pw, offsetHeight: ph } = plate.querySelector<HTMLElement>("[data-lens-camera-zoom]")!;
+          const { x, y } = lensAt;
+          g.halfW = Math.min(g.W / 2, x * pw, (1 - x) * pw);
+          g.halfH = Math.min(g.H / 2, y * ph, (1 - y) * ph);
         };
 
         still.style.visibility = "hidden";
