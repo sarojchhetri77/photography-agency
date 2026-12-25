@@ -26,7 +26,7 @@ server-side business logic. Every write is simulated in browser memory. See
 - **GSAP 3.15 + ScrollTrigger + SplitText** (`@gsap/react` `useGSAP`) for scroll
   and cinematic motion.
 - **Motion** (`motion/react`) for component-level transitions: menus, lightbox,
-  testimonial carousel, hover states.
+  hover states.
 - **Lenis** smooth scrolling on the two public sites only, disabled for
   `prefers-reduced-motion`, never on the admin.
 - **React Hook Form + Zod 4** for every form, with schemas shared by public forms
@@ -89,7 +89,13 @@ src/
                                 split-reveal, stagger ([data-reveal]/[data-line] groups), marquee,
                                 expand-panel, magnetic, scroll-progress, smooth-scroll (getLenis())
     galleries/                  gallery layouts (horizontal, editorial, story, sortable)
-    main-site/                  agency-only sections, header, footer (services/ is the services page's lighting plan:
+    main-site/                  agency-only sections, header, footer (about/ is the about page's wall:
+                                window-light.tsx <WindowLight> draws the shadow and the window's sun over
+                                anything inside it, aimed at children marked data-light="morning|noon|…"
+                                (text to be read goes above it with relative z-20), <WallHeading> is a
+                                heading the light falls across; sunset-today.tsx today's sunset, worked
+                                out in the browser from lib/sun.ts and SiteSettings.location;
+                                services/ is the services page's lighting plan:
                                 setups.ts one rig per service slug (plain geometry), set-plan.tsx the
                                 drawing that moves between them, services-set.tsx the page's stage;
                                 home/viewfinder-hero.tsx is the camera-roll hero,
@@ -129,7 +135,7 @@ src/
   types/                        domain models shared by UI, services and mocks
   config/                       site identity, navigation, data-source flag
   hooks/                        small reusable client hooks
-  lib/                          utils (cn, format via Intl, seo helpers, gsap setup, simulate)
+  lib/                          utils (cn, format via Intl, seo helpers, gsap setup, simulate, sun.ts sunrise and sunset)
   styles/                       design tokens (tokens.css) and theme scopes (themes.css)
 public/images/                  real photography goes here (see public/images/README.md)
 docs/                           this documentation
@@ -142,7 +148,7 @@ docs/                           this documentation
 | Route | Purpose |
 | --- | --- |
 | `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), showreel (a small window that opens to full screen), Instagram wall (four columns sliding past a pinned title), CTA |
-| `/about` | Studio story, team, approach |
+| `/about` | One working day on the studio wall: what we believe, each part beside the person who looks after it, lit in turn by the window (`about/window-light.tsx`); today's real sunset at the studio; every client quote with its project (`#kind-words`, linked from the home page) |
 | `/services` | One lighting plan, seen from above, stays in view and is re-rigged for the service being read; index with starting prices; a chapter per service (photograph, description, what's included, price, latest shoot from its portfolio category via `Service.categoryId`); how a commission runs. A service whose slug has no setup in `setups.ts` borrows the window light |
 | `/portfolio` | The light table: every published project as a strip of six frames (select ringed), the frame being looked at printed beside the sheet |
 | `/portfolio/[category]` | The same light table for one category (static params from categories). Reads `params` inside `<Suspense>`, see below |
