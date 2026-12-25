@@ -17,8 +17,8 @@ interface ContactStripProps {
   linkFrames?: boolean;
   /** Shade the strip (another strip is on the easel). */
   dim?: boolean;
-  /** Pointer over a frame (mouse only): its index in the roll. */
-  onFrame?: (frame: number) => void;
+  /** The frame picked out by the pointer and on the easel: outlined. */
+  printed?: number;
   sizes?: string;
   className?: string;
 }
@@ -35,7 +35,7 @@ export function ContactStrip({
   href,
   linkFrames = false,
   dim = false,
-  onFrame,
+  printed,
   sizes = "(min-width: 1024px) 9vw, 16vw",
   className,
 }: ContactStripProps) {
@@ -71,7 +71,13 @@ export function ContactStrip({
                   dim ? "opacity-40" : "opacity-0",
                 )}
               />
-              <span className="pointer-events-none absolute inset-0 outline-1 -outline-offset-1 outline-transparent transition-[outline-color] duration-200 group-hover/frame:outline-[#f3ecdf]/80 group-focus-visible/frame:outline-[#f3ecdf]" />
+              <span
+                className={cn(
+                  "pointer-events-none absolute inset-0 outline-1 -outline-offset-1 transition-[outline-color] duration-200",
+                  f === printed ? "outline-[#f3ecdf]/80" : "outline-transparent",
+                  linkFrames && "group-hover/frame:outline-[#f3ecdf]/80 group-focus-visible/frame:outline-[#f3ecdf]",
+                )}
+              />
               <span
                 aria-hidden="true"
                 className="absolute top-full left-0 flex h-[var(--bp)] items-center pr-4 pl-0.5 font-sans text-[8px] tracking-[0.18em] text-[#c9a26b]/70 tabular-nums sm:text-[9px]"
@@ -114,12 +120,7 @@ export function ContactStrip({
               {inner}
             </a>
           ) : (
-            <div
-              key={image.id}
-              data-select={select ? "" : undefined}
-              onPointerEnter={onFrame ? (e) => e.pointerType === "mouse" && onFrame(f) : undefined}
-              className={cellClass}
-            >
+            <div key={image.id} data-frame={f} data-select={select ? "" : undefined} className={cellClass}>
               {inner}
             </div>
           );

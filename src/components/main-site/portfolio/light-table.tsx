@@ -30,6 +30,11 @@ function toSheets(projects: PortfolioProject[], categories: Category[]): Sheet[]
   });
 }
 
+/** How long a frame has to be looked at before the easel prints it, so strips passing quickly are skipped. */
+const DWELL_MS = 110;
+/** A pointer over the sheet this soon after a scroll was carried there by the page, not moved by a hand. */
+const SCROLLING_MS = 120;
+
 /** What the easel prints, with the caption that belongs to it. */
 interface Shown {
   key: string;
@@ -45,8 +50,9 @@ interface Shown {
  * The portfolio as the studio's light table. Every project is one strip of six
  * frames from its roll, its select (the cover) ringed in grease pencil. Beside
  * the sheet (above it on phones) the easel prints whichever frame is being
- * looked at: the strip crossing the middle of the screen, or the frame under
- * the pointer.
+ * looked at: the strip crossing the middle of the screen, or the frame the
+ * pointer is moved to. A pointer at rest while the page scrolls under it
+ * chooses nothing, so scrolling prints one photograph per strip.
  *
  * Motion allowed (every screen size): frames develop left to right as a strip
  * arrives, the ring draws itself, and each new print develops from dark on the
@@ -75,20 +81,51 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
   const [preview, setPreview] = useState<{ row: number; frame: number } | null>(null);
   const [live, setLive] = useState(false);
 
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const scrolledAt = useRef(0);
+
   const row = preview?.row ?? active;
   const frame = preview?.frame ?? sheets[row]!.select;
-  const sheet = sheets[row]!;
-  const image = sheet.frames[frame]!;
+  const [easel, setEasel] = useState({ row, frame });
+  useEffect(() => {
+    const timer = setTimeout(() => setEasel({ row, frame }), DWELL_MS);
+    return () => clearTimeout(timer);
+  }, [row, frame]);
+
+  const sheet = sheets[easel.row]!;
+  const image = sheet.frames[easel.frame]!;
   const shown: Shown = {
-    key: `${row}-${frame}`,
+    key: `${easel.row}-${easel.frame}`,
     image,
     title: sheet.project.title,
     // The description is of the studio's own photograph, so it waits while temporary stock stands in.
-    note: image.stock ? `Frame ${edgeNumber(sheet, frame)}` : `Frame ${edgeNumber(sheet, frame)}. ${image.alt}`,
-    count: `${pad(row + 1)} / ${pad(sheets.length)}`,
+    note: image.stock ? `Frame ${edgeNumber(sheet, easel.frame)}` : `Frame ${edgeNumber(sheet, easel.frame)}. ${image.alt}`,
+    count: `${pad(easel.row + 1)} / ${pad(sheets.length)}`,
   };
   // The selects either side of the one on the easel, fetched ahead so the next print is ready.
   const warm = [sheets[row - 1], sheets[row + 1]].filter(Boolean).map((s) => s!.frames[s!.select]!);
+
+  useEffect(() => {
+    const onScroll = () => (scrolledAt.current = performance.now());
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  /** The frame under the pointer, if a hand moved it there. */
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    const last = pointer.current;
+    pointer.current = { x: e.clientX, y: e.clientY };
+    if (!last || (last.x === e.clientX && last.y === e.clientY) || performance.now() - scrolledAt.current < SCROLLING_MS) return;
+    const target = e.target as Element;
+    const over = Number(target.closest<HTMLElement>("[data-sheet-row]")?.dataset.sheetRow);
+    const cell = target.closest<HTMLElement>("[data-frame]")?.dataset.frame;
+    setPreview((p) => {
+      // Between frames of the strip already chosen: leave it be.
+      if (cell === undefined) return p?.row === over ? p : null;
+      return p?.row === over && p.frame === Number(cell) ? p : { row: over, frame: Number(cell) };
+    });
+  };
 
   useGSAP(
     () => {
@@ -100,6 +137,10 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 
       // The strip crossing the reading line is the one on the easel: mid-screen
       // beside the sheet, just under the easel on phones.
+      const arrive = (i: number) => {
+        setActive(i);
+        setPreview(null);
+      };
       mm.add({ wide: "(min-width: 1024px)", narrow: "(max-width: 1023px)" }, (ctx) => {
         const line = ctx.conditions?.wide ? "55%" : "66%";
         rows.forEach((el, i) =>
@@ -107,10 +148,10 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
             trigger: el,
             start: `top ${line}`,
             end: `bottom ${line}`,
-            onToggle: (self) => self.isActive && setActive(i),
+            onToggle: (self) => self.isActive && arrive(i),
             // A jump past either end of the sheet still leaves the nearest strip on the easel.
-            onLeaveBack: i === 0 ? () => setActive(0) : undefined,
-            onLeave: i === rows.length - 1 ? () => setActive(i) : undefined,
+            onLeaveBack: i === 0 ? () => arrive(0) : undefined,
+            onLeave: i === rows.length - 1 ? () => arrive(i) : undefined,
           }),
         );
       });
@@ -129,15 +170,16 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
     <div ref={ref} className="shell grid pb-24 sm:pb-32 lg:grid-cols-12 lg:gap-x-10">
       <Easel shown={shown} warm={warm} />
 
-      <ol className="lg:col-span-6 lg:row-start-1">
+      <ol
+        className="lg:col-span-6 lg:row-start-1"
+        onPointerMove={onPointerMove}
+        onPointerLeave={() => performance.now() - scrolledAt.current > SCROLLING_MS && setPreview(null)}
+      >
         {sheets.map((item, i) => {
           const dim = live && i !== row;
           return (
-            <li key={item.project.id} data-sheet-row="">
-              <article
-                className="relative border-t border-line py-7 sm:py-9"
-                onPointerLeave={() => setPreview((p) => (p?.row === i ? null : p))}
-              >
+            <li key={item.project.id} data-sheet-row={i}>
+              <article className="relative border-t border-line py-7 sm:py-9">
                 <div className="flex items-baseline justify-between gap-6">
                   <h2 className="font-display text-[clamp(1.6rem,2.4vw,2.25rem)] leading-[1.1] text-balance">
                     <Link
@@ -157,7 +199,13 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
                   {[item.category?.name, item.project.client, item.project.location].filter(Boolean).join(", ")}
                 </p>
 
-                <ContactStrip roll={item} href={item.href} dim={dim} onFrame={(f) => setPreview({ row: i, frame: f })} className="mt-5" />
+                <ContactStrip
+                  roll={item}
+                  href={item.href}
+                  dim={dim}
+                  printed={preview?.row === i ? preview.frame : undefined}
+                  className="mt-5"
+                />
 
                 <p className="mt-5 hidden max-w-[52ch] font-sans text-muted-foreground text-pretty sm:block">{item.project.summary}</p>
               </article>
