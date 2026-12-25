@@ -215,15 +215,17 @@ UI component ──▶ feature service ──▶ data/mock (today)
   marked with `data-sf-*` attributes, so server components can opt in without becoming
   client components.
 - Every scroll effect is wrapped in `gsap.matchMedia()` with
-  `(prefers-reduced-motion: no-preference)`; heavy effects (pinning, horizontal
-  scroll, 3D) also require `(min-width: 1024px)`. Mobile gets native scrolling with
-  CSS scroll-snap.
+  `(prefers-reduced-motion: no-preference)`. The agency home page's pinned
+  sequences run on every screen size, with a one-screen phone layout for each
+  pinned stage, so phones get the same motion as desktop. Elsewhere, heavy effects
+  (horizontal scroll, 3D) still require `(min-width: 1024px)`. Touch devices keep
+  native scrolling (Lenis is off there).
 - Content is never hidden by CSS alone. Elements reach their initial animation state
   from JS, so without JS everything is visible.
 - Large sequences are built as FLIP: the DOM's resting layout is the final state, and
   the timeline animates *from* a measured start (for example, "Through the lens"
-  scales the print to cover the stage, then returns it to the layout). Phones,
-  reduced motion and no-JS simply see the resting layout.
+  scales the print to cover the stage, then returns it to the layout). Reduced
+  motion and no-JS simply see the resting layout.
 - A pinned element is moved by GSAP into a `.pin-spacer`. Next keeps visited routes
   alive in React `<Activity>` and inserts a sibling route before a route's first DOM node,
   so **a route's first DOM node must never be pinned** (React would throw "insertBefore:
