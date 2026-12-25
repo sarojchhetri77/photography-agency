@@ -66,14 +66,19 @@ export function ServicesSet({ services, elsewhere, intro, children }: ServicesSe
       <aside
         aria-hidden="true"
         className={cn(
-          "sticky top-16 z-10 -mx-[clamp(1.25rem,4vw,4rem)] bg-background px-[clamp(1.25rem,4vw,4rem)] pb-2 sm:top-20",
+          "sticky top-16 z-10 -mx-[clamp(1.25rem,4vw,4rem)] flex items-end gap-4 bg-background px-[clamp(1.25rem,4vw,4rem)] pb-2 sm:top-20 sm:gap-8",
           // Smaller screens: the text fades out as it passes under the plan.
           "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-background after:to-transparent lg:after:hidden",
-          "lg:top-20 lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:flex lg:h-[calc(100svh-5rem)] lg:flex-col lg:self-start lg:px-0 lg:pb-9",
+          // A phone on its side has no height to spare: the plan scrolls away with the page.
+          "max-lg:[@media(max-height:500px)]:static",
+          "lg:top-20 lg:col-span-6 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:h-[calc(100svh-5rem)] lg:flex-col lg:items-stretch lg:gap-0 lg:self-start lg:px-0 lg:pb-9",
         )}
       >
-        <SetPlan slug={service.slug} className="mx-auto block h-[28svh] w-auto lg:mx-0 lg:h-auto lg:min-h-0 lg:w-full lg:flex-1" />
-        <p className="mt-6 hidden min-h-[2lh] max-w-[46ch] font-sans leading-relaxed text-pretty text-muted-foreground lg:block">
+        <SetPlan
+          slug={service.slug}
+          className="block h-[28svh] w-auto shrink-0 max-lg:[@media(max-height:500px)]:h-[56svh] lg:h-auto lg:min-h-0 lg:w-full lg:flex-1 lg:shrink"
+        />
+        <p className="min-w-0 max-w-[30ch] pb-0.5 font-sans text-[0.8125rem] leading-snug text-pretty text-muted-foreground sm:text-base sm:leading-relaxed lg:mt-6 lg:min-h-[2lh] lg:max-w-[46ch] lg:pb-0">
           {setupFor(service.slug).note}
         </p>
       </aside>
