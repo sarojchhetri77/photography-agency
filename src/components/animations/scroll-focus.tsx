@@ -13,7 +13,7 @@ import { drawRule, drift, focusGroup, focusLines, openFrame, riseGroup } from "@
  * - `data-sf-group`  its `data-sf-focus` descendants pull into focus in order
  * - `data-sf-row`    a list row: its `data-sf-rule` draws in, then its `data-sf-focus` parts sharpen
  * - `data-sf-rule`   (outside a row) a hairline that draws from the left
- * - `data-sf-frame`  a photograph's frame opens from an inset, the image settles
+ * - `data-sf-frame`  a photograph's frame opens from an inset, the image settles (`data-sf-end`: where it's fully open, "top 30%" unless set)
  * - `data-sf-drift`  moves against the scroll by that many % (gentler on phones)
  * - `data-sf-rise`   its `data-sf-rise-item` descendants lift in, in sequence
  *
@@ -41,7 +41,7 @@ export function ScrollFocus({ children, className }: { children: React.ReactNode
         all("[data-sf-rule]")
           .filter((rule) => !rule.closest("[data-sf-row]"))
           .forEach((rule) => drawRule(rule));
-        all("[data-sf-frame]").forEach((frame) => openFrame(frame));
+        all("[data-sf-frame]").forEach((frame) => openFrame(frame, undefined, frame.dataset.sfEnd));
         all("[data-sf-rise]").forEach((group) => riseGroup(Array.from(group.querySelectorAll("[data-sf-rise-item]")), group));
         return () => reverts.forEach((revert) => revert());
       });

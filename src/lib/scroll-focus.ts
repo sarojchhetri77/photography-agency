@@ -39,11 +39,11 @@ export function drawRule(el: Element, trigger: Element = el, range = { start: "t
 }
 
 /** Opens a photograph's frame from an inset while the image inside settles from a zoom. */
-export function openFrame(frame: HTMLElement, from = "inset(14% 12% 14% 12%)") {
+export function openFrame(frame: HTMLElement, from = "inset(14% 12% 14% 12%)", end = "top 30%") {
   gsap.fromTo(
     frame,
     { clipPath: from },
-    { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end: "top 30%", scrub: true } },
+    { clipPath: "inset(0% 0% 0% 0%)", ease: "none", scrollTrigger: { trigger: frame, start: "top bottom", end, scrub: true } },
   );
   const image = frame.querySelector("[data-photo] > img");
   if (image) {
