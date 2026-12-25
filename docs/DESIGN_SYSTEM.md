@@ -163,6 +163,7 @@ Rules:
 | Footer spotlight | gsap.quickTo on CSS vars | Soft brand-tinted light follows the pointer over a faint 88px grid | None |
 | Magnetic buttons | gsap.quickTo | Footer CTAs lean toward the cursor, spring back on leave (fine pointers) | None |
 | Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
+| Agency menu button | Motion | Phones and tablets: a two-hairline icon opens the full-screen menu, which drops like a blind; once it lands, the same two lines cross into the close mark in the same spot | Lines appear already crossed |
 
 ### Phones and tablets
 
