@@ -18,24 +18,17 @@ export function SiteHeader({ email }: { email: string }) {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const previous = scrollY.getPrevious() ?? 0;
-    setSolid(y > 24);
-    setHidden(y > 480 && y > previous + 2);
-    if (y < previous - 2) setHidden(false);
-  });
+  // The bar stays put while the page scrolls; it only turns solid once the page leaves the top.
+  useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 24));
 
   return (
-    <motion.header
+    <header
       className={cn(
         "fixed inset-x-0 top-0 z-50 font-sans transition-[background-color,border-color] duration-500",
         solid ? "border-b border-line/70 bg-background/85 backdrop-blur-md" : "border-b border-transparent",
       )}
-      animate={{ y: hidden && !menuOpen ? "-100%" : "0%" }}
-      transition={{ duration: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
     >
       {!solid ? (
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -bottom-10 bg-gradient-to-b from-black/45 to-transparent" />
@@ -134,6 +127,6 @@ export function SiteHeader({ email }: { email: string }) {
           </AnimatePresence>
         </DialogPrimitive.Root>
       </div>
-    </motion.header>
+    </header>
   );
 }
