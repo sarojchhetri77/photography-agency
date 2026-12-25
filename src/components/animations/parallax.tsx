@@ -42,7 +42,7 @@ export function Parallax({ children, className, speed = 10 }: ParallaxProps) {
 
 /**
  * Keeps the frame fixed and drifts the photograph inside it. The inner layer is
- * oversized so edges never show.
+ * oversized so edges never show. Runs on every screen size, phones included.
  */
 export function ParallaxFrame({ children, className, speed = 8 }: ParallaxProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -51,7 +51,7 @@ export function ParallaxFrame({ children, className, speed = 8 }: ParallaxProps)
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
-      mm.add(MOTION.tablet, () => {
+      mm.add(MOTION.ok, () => {
         gsap.fromTo(
           inner.current,
           { yPercent: -speed },
