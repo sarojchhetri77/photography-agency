@@ -95,6 +95,9 @@ src/
                                 (text to be read goes above it with relative z-20), <WallHeading> is a
                                 heading the light falls across; sunset-today.tsx today's sunset, worked
                                 out in the browser from lib/sun.ts and SiteSettings.location;
+                                contact/enquiry-print.tsx is the contact page's sheet: it turns between the
+                                opening photograph, the form and the thank-you; enquiry-form.tsx the form
+                                on its back;
                                 services/ is the services page's lighting plan:
                                 setups.ts one rig per service slug (plain geometry), set-plan.tsx the
                                 drawing that moves between them, services-set.tsx the page's stage;
@@ -153,7 +156,7 @@ docs/                           this documentation
 | `/portfolio` | The light table: every published project as a strip of six frames (select ringed), the frame being looked at printed beside the sheet |
 | `/portfolio/[category]` | The same light table for one category (static params from categories). Reads `params` inside `<Suspense>`, see below |
 | `/portfolio/[category]/[project]` | The project's strip from the light table, its select enlarged to full width on scroll; story with sticky credits; "The roll", the whole shoot as a contact sheet whose frames link to the prints below it (`#frame-NN`); next project as its strip. Reads `params` inside `<Suspense>`, see below |
-| `/contact` | Enquiry form (simulated submit). `?service=` (the "Enquire about …" links on `/services`) chooses the service; read inside `<Suspense>` with the empty form as fallback |
+| `/contact` | The enquiry form on the back of a photographic print (simulated submit): the page opens on the photograph, it turns over to the form, and sending turns it face up again with the thank-you. `?service=` (the "Enquire about …" links on `/services`) rings that service; only a small leaf inside the form reads it, in its own `<Suspense>`, so the page stays static and nothing typed is lost |
 
 ### Weddings: `(wedding-site)/weddings`
 
