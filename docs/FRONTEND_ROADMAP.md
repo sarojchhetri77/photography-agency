@@ -8,7 +8,7 @@ Status key: ✅ done, 🚧 in progress, ⏳ planned
 | 2 | Next.js setup, Tailwind tokens, packages, shared components, route groups | ✅ |
 | 3 | Agency website (all pages) | ✅ |
 | 4 | Wedding website (all pages) | ✅ |
-| 5 | Admin dashboard with mock data and local state | 🚧 |
+| 5 | Admin dashboard with mock data and local state | ✅ |
 | 6 | Animations and advanced interactions | ⏳ |
 | 7 | Testing: pages, responsive, accessibility, Lighthouse, fixes | ⏳ |
 
@@ -39,7 +39,8 @@ Home (12 sections), Portfolio, Story, Packages, About, Enquire.
 
 Overview, Portfolio, Weddings, Services, Packages, Enquiries, Testimonials, Settings.
 CRUD dialogs, validation, image preview, gallery reorder, search, filters,
-pagination, status changes. Demo mode is clearly labelled.
+pagination, status changes. Demo mode is clearly labelled. Enquiries sent from the
+public forms appear in the inbox of the same browser.
 
 ## Phase 6: Motion
 
