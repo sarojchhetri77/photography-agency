@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
 import { StockMark } from "@/components/shared/photo";
 import { edgeNumber, rollOf, type Roll } from "@/features/portfolio/roll";
 import { formatDate } from "@/lib/format";
-import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
+import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/types/media";
 import type { Category, PortfolioProject } from "@/types/portfolio";
@@ -30,11 +30,6 @@ function toSheets(projects: PortfolioProject[], categories: Category[]): Sheet[]
   });
 }
 
-/** How long a frame has to be looked at before the easel prints it, so strips passing quickly are skipped. */
-const DWELL_MS = 110;
-/** A pointer over the sheet this soon after a scroll was carried there by the page, not moved by a hand. */
-const SCROLLING_MS = 120;
-
 /** What the easel prints, with the caption that belongs to it. */
 interface Shown {
   key: string;
@@ -52,13 +47,12 @@ interface Shown {
  * The portfolio as the studio's light table. Every project is one strip of six
  * frames from its roll, its select (the cover) ringed in grease pencil. Beside
  * the sheet (above it on phones) the easel prints whichever frame is being
- * looked at: the strip crossing the middle of the screen, or the frame the
- * pointer is moved to. A pointer at rest while the page scrolls under it
- * chooses nothing, so scrolling prints one photograph per strip.
+ * looked at. It keeps its print while the page is moving, and changes once when
+ * the page comes to rest (see `useLookedAt`).
  *
  * Motion allowed (every screen size): frames develop left to right as a strip
- * arrives, the ring draws itself, and the easel moves its prints up as the page
- * scrolls down. Reduced motion keeps the same sheet and easel; prints swap at once.
+ * arrives, the ring draws itself, and the easel's prints move up when the page has
+ * gone down. Reduced motion keeps the same sheet and easel; prints swap at once.
  */
 export function LightTable({ projects, categories }: { projects: PortfolioProject[]; categories: Category[] }) {
   if (projects.length === 0) {
@@ -76,59 +70,192 @@ export function LightTable({ projects, categories }: { projects: PortfolioProjec
   return <Table projects={projects} categories={categories} />;
 }
 
+/** A place on the sheet. `frame: null` is the strip as a whole: its select. */
+interface At {
+  row: number;
+  frame: number | null;
+}
+
+/** How long the mouse has to stay on a frame before the easel prints it. */
+const DWELL_MS = 110;
+/** Slower than this (px per ms) the page counts as coming to rest: the last few pixels of smooth scrolling. */
+const RESTING = 0.1;
+/** Slower than this it's worth fetching whatever is about to be looked at. */
+const SLOWING = 0.8;
+/** How long it has to stay that slow, and the hand off the wheel or the glass. */
+const REST_MS = 80;
+const HAND_MS = 120;
+
+/**
+ * Which photograph is being looked at. While the page moves the answer stays
+ * what it was, however many strips go by. When it comes to rest: the frame
+ * under the mouse, or that strip's select if the mouse is on its words. With no
+ * mouse on the sheet (phones), the strip at the reading line: mid-screen beside
+ * the sheet, just under the easel on phones. Between scrolls the mouse can be
+ * moved from frame to frame.
+ */
+function useLookedAt(list: RefObject<HTMLOListElement | null>) {
+  const [at, setAt] = useState<At>({ row: 0, frame: null });
+  const [coming, setComing] = useState<At | null>(null);
+  const focused = useRef<number | null>(null);
+
+  useEffect(() => {
+    const root = list.current;
+    if (!root) return;
+    const rows = [...root.querySelectorAll<HTMLElement>("[data-sheet-row]")];
+    const wide = window.matchMedia("(min-width: 1024px)");
+    let mouse: { x: number; y: number } | null = null;
+    let handAt = 0;
+    let dwell = 0;
+
+    const under = (el: Element | null): At | null => {
+      const strip = el?.closest<HTMLElement>("[data-sheet-row]");
+      if (!strip || !root.contains(strip)) return null;
+      const cell = el!.closest<HTMLElement>("[data-frame]");
+      return { row: Number(strip.dataset.sheetRow), frame: cell ? Number(cell.dataset.frame) : null };
+    };
+
+    const look = (): At => {
+      if (focused.current !== null) {
+        const box = rows[focused.current]!.getBoundingClientRect();
+        if (box.bottom > 0 && box.top < window.innerHeight) return { row: focused.current, frame: null };
+      }
+      const pointed = mouse && under(document.elementFromPoint(mouse.x, mouse.y));
+      if (pointed) return pointed;
+      const line = window.innerHeight * (wide.matches ? 0.55 : 0.66);
+      const row = rows.findLastIndex((el) => el.getBoundingClientRect().top <= line);
+      return { row: Math.max(0, row), frame: null };
+    };
+
+    // On the words of the strip already chosen: whichever of its frames is on the easel stays.
+    const choose = (next: At) => {
+      window.clearTimeout(dwell);
+      setAt((now) => (now.row === next.row && (next.frame === null || next.frame === now.frame) ? now : next));
+    };
+
+    // Follow the page from the first scroll event until it's still.
+    let raf = 0;
+    let time = 0;
+    let y = window.scrollY;
+    let slowSince = 0;
+    let stillSince = 0;
+    let moving = false;
+    const follow = (now: number) => {
+      const moved = Math.abs(window.scrollY - y);
+      const speed = moved / Math.max(now - time, 1);
+      y = window.scrollY;
+      time = now;
+      if (moved > 0) stillSince = now;
+      if (speed > RESTING) {
+        slowSince = now;
+        moving = true;
+        if (speed < SLOWING) {
+          const next = look();
+          setComing((was) => (was?.row === next.row && was.frame === next.frame ? was : next));
+        }
+      } else if (moving && now - slowSince > REST_MS && now - handAt > HAND_MS) {
+        moving = false;
+        choose(look());
+      }
+      if (!moving && now - stillSince > HAND_MS) {
+        // The last pixels can carry the next strip under the mouse; a different frame of the same strip isn't worth a second change.
+        const next = look();
+        setAt((was) => (was.row === next.row ? was : next));
+        raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(follow);
+    };
+    const onScroll = () => {
+      window.clearTimeout(dwell);
+      if (raf) return;
+      time = stillSince = performance.now();
+      raf = requestAnimationFrame(follow);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      focused.current = null;
+      // A mouse that hasn't moved since the page opened is only known from its wheel.
+      mouse = { x: e.clientX, y: e.clientY };
+      // The long faint tail of a trackpad's momentum isn't a hand.
+      if (Math.abs(e.deltaY) >= 4) handAt = performance.now();
+    };
+    const onTouch = () => {
+      focused.current = null;
+      mouse = null;
+      handAt = performance.now();
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const last = mouse;
+      mouse = { x: e.clientX, y: e.clientY };
+      // Browsers also report a mouse that the page moved under; only a hand changes its position.
+      if (!last || (last.x === e.clientX && last.y === e.clientY)) return;
+      focused.current = null;
+      if (moving) return;
+      const next = under(e.target instanceof Element ? e.target : null);
+      window.clearTimeout(dwell);
+      // Off the sheet: back to the select of the strip it was on.
+      dwell = window.setTimeout(
+        () => (next ? choose(next) : setAt((was) => (was.frame === null ? was : { row: was.row, frame: null }))),
+        DWELL_MS,
+      );
+    };
+    const onLeave = () => (mouse = null);
+
+    const passive = { passive: true } as const;
+    window.addEventListener("scroll", onScroll, passive);
+    window.addEventListener("wheel", onWheel, passive);
+    window.addEventListener("touchstart", onTouch, passive);
+    window.addEventListener("touchmove", onTouch, passive);
+    window.addEventListener("pointermove", onMove, passive);
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    // The page can open part way down.
+    onScroll();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(dwell);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchmove", onTouch);
+      window.removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [list]);
+
+  /** Keyboard: the strip whose link has focus. */
+  const focusRow = (row: number) => {
+    focused.current = row;
+    setAt({ row, frame: null });
+  };
+
+  return { at, coming, focusRow };
+}
+
 function Table({ projects, categories }: { projects: PortfolioProject[]; categories: Category[] }) {
   const ref = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLOListElement>(null);
   const sheets = toSheets(projects, categories);
-  const [active, setActive] = useState(0);
-  const [preview, setPreview] = useState<{ row: number; frame: number } | null>(null);
+  const { at, coming, focusRow } = useLookedAt(list);
   const [live, setLive] = useState(false);
 
-  const pointer = useRef<{ x: number; y: number } | null>(null);
-  const scrolledAt = useRef(0);
-
-  const row = preview?.row ?? active;
-  const frame = preview?.frame ?? sheets[row]!.select;
-  const [easel, setEasel] = useState({ row, frame });
-  useEffect(() => {
-    const timer = setTimeout(() => setEasel({ row, frame }), DWELL_MS);
-    return () => clearTimeout(timer);
-  }, [row, frame]);
-
-  const sheet = sheets[easel.row]!;
-  const image = sheet.frames[easel.frame]!;
+  const imageAt = ({ row, frame }: At) => sheets[row]!.frames[frame ?? sheets[row]!.select]!;
+  const sheet = sheets[at.row]!;
+  const frame = at.frame ?? sheet.select;
+  const image = imageAt(at);
   const shown: Shown = {
-    key: `${easel.row}-${easel.frame}`,
-    order: easel.row * 100 + easel.frame,
+    key: `${at.row}-${frame}`,
+    order: at.row * 100 + frame,
     image,
     title: sheet.project.title,
     // The description is of the studio's own photograph, so it waits while temporary stock stands in.
-    note: image.stock ? `Frame ${edgeNumber(sheet, easel.frame)}` : `Frame ${edgeNumber(sheet, easel.frame)}. ${image.alt}`,
-    count: `${pad(easel.row + 1)} / ${pad(sheets.length)}`,
+    note: image.stock ? `Frame ${edgeNumber(sheet, frame)}` : `Frame ${edgeNumber(sheet, frame)}. ${image.alt}`,
+    count: `${pad(at.row + 1)} / ${pad(sheets.length)}`,
   };
-  // The selects either side of the one on the easel, fetched ahead so the next print is ready.
-  const warm = [sheets[row - 1], sheets[row + 1]].filter(Boolean).map((s) => s!.frames[s!.select]!);
-
-  useEffect(() => {
-    const onScroll = () => (scrolledAt.current = performance.now());
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  /** The frame under the pointer, if a hand moved it there. */
-  const onPointerMove = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const last = pointer.current;
-    pointer.current = { x: e.clientX, y: e.clientY };
-    if (!last || (last.x === e.clientX && last.y === e.clientY) || performance.now() - scrolledAt.current < SCROLLING_MS) return;
-    const target = e.target as Element;
-    const over = Number(target.closest<HTMLElement>("[data-sheet-row]")?.dataset.sheetRow);
-    const cell = target.closest<HTMLElement>("[data-frame]")?.dataset.frame;
-    setPreview((p) => {
-      // Between frames of the strip already chosen: leave it be.
-      if (cell === undefined) return p?.row === over ? p : null;
-      return p?.row === over && p.frame === Number(cell) ? p : { row: over, frame: Number(cell) };
-    });
-  };
+  // Fetched ahead so the next print is ready: what the page is slowing down on, and the selects either side.
+  const near = [at.row - 1, at.row + 1].filter((row) => sheets[row]).map((row) => imageAt({ row, frame: null }));
+  const warm = [...new Map([...(coming ? [imageAt(coming)] : []), ...near].map((m) => [m.id, m])).values()];
 
   useGSAP(
     () => {
@@ -137,27 +264,6 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
       const q = gsap.utils.selector(root);
       const rows = q("[data-sheet-row]") as HTMLElement[];
       const mm = gsap.matchMedia();
-
-      // The strip crossing the reading line is the one on the easel: mid-screen
-      // beside the sheet, just under the easel on phones.
-      const arrive = (i: number) => {
-        setActive(i);
-        setPreview(null);
-      };
-      mm.add({ wide: "(min-width: 1024px)", narrow: "(max-width: 1023px)" }, (ctx) => {
-        const line = ctx.conditions?.wide ? "55%" : "66%";
-        rows.forEach((el, i) =>
-          ScrollTrigger.create({
-            trigger: el,
-            start: `top ${line}`,
-            end: `bottom ${line}`,
-            onToggle: (self) => self.isActive && arrive(i),
-            // A jump past either end of the sheet still leaves the nearest strip on the easel.
-            onLeaveBack: i === 0 ? () => arrive(0) : undefined,
-            onLeave: i === rows.length - 1 ? () => arrive(i) : undefined,
-          }),
-        );
-      });
 
       mm.add(MOTION.ok, () => {
         gsap.from(q("[data-easel-inner]"), { opacity: 0, filter: "brightness(0.3)", duration: 1.4, delay: 0.35, ease: "power2.out" });
@@ -173,26 +279,15 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
     <div ref={ref} className="shell grid pb-24 sm:pb-32 lg:grid-cols-12 lg:gap-x-10">
       <Easel shown={shown} warm={warm} />
 
-      <ol
-        className="lg:col-span-6 lg:row-start-1"
-        onPointerMove={onPointerMove}
-        onPointerLeave={() => performance.now() - scrolledAt.current > SCROLLING_MS && setPreview(null)}
-      >
+      <ol ref={list} className="lg:col-span-6 lg:row-start-1">
         {sheets.map((item, i) => {
-          const dim = live && i !== row;
+          const dim = live && i !== at.row;
           return (
             <li key={item.project.id} data-sheet-row={i}>
               <article className="relative border-t border-line py-7 sm:py-9">
                 <div className="flex items-baseline justify-between gap-6">
                   <h2 className="font-display text-[clamp(1.6rem,2.4vw,2.25rem)] leading-[1.1] text-balance">
-                    <Link
-                      href={item.href}
-                      onFocus={() => {
-                        setPreview(null);
-                        setActive(i);
-                      }}
-                      className="transition-colors duration-300 hover:text-brand"
-                    >
+                    <Link href={item.href} onFocus={() => focusRow(i)} className="transition-colors duration-300 hover:text-brand">
                       {item.project.title}
                     </Link>
                   </h2>
@@ -206,7 +301,7 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
                   roll={item}
                   href={item.href}
                   dim={dim}
-                  printed={preview?.row === i ? preview.frame : undefined}
+                  printed={at.row === i && at.frame !== null ? at.frame : undefined}
                   className="mt-5"
                 />
 
@@ -222,9 +317,9 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 
 /*
  * Prints lie on the easel in the order of the sheet, later over earlier.
- * Scrolling down, the next one rises into the frame behind a soft edge while
- * the last carries on up beneath it, out of focus and darkening; scrolling
- * back up runs the same move in reverse. Every print's place follows from its
+ * After scrolling down, the next one rises into the frame behind a soft edge while
+ * the last carries on up beneath it, out of focus and darkening; after scrolling
+ * back up the same move runs in reverse. Every print's place follows from its
  * order alone, so a change interrupted halfway simply turns round.
  *
  * The soft edge is a mask 2.25 frames tall (clear, a quarter-frame fade, solid)
