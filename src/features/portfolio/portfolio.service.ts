@@ -6,6 +6,13 @@ import type { Category, PortfolioFilter, PortfolioProject, PortfolioProjectInput
 
 const byDateDesc = (a: PortfolioProject, b: PortfolioProject) => b.date.localeCompare(a.date);
 
+/** Projects per category id, for the portfolio's category counts. */
+export function countByCategory(projects: PortfolioProject[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const project of projects) counts[project.categoryId] = (counts[project.categoryId] ?? 0) + 1;
+  return counts;
+}
+
 export const portfolioService = {
   /** BACKEND: GET /api/categories */
   async getCategories(): Promise<Category[]> {
