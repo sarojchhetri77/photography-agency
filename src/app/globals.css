@@ -12,6 +12,16 @@
   }
 }
 
+/* Staged for motion: JavaScript is running (the root layout adds .js before paint) and motion is welcome.
+   Lets a scroll sequence take its stage layout from the first paint instead of switching after hydration. */
+@custom-variant live {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(.js *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
