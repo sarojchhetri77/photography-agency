@@ -98,7 +98,11 @@ src/
                                 prop photo and lens geometry come from stockCameraProp() in data/mock/stock.ts.
                                 home/camera-plate.tsx renders that camera shot for both
                                 studio-intro.tsx, where it travels down the page, and
-                                through-the-lens.tsx, which takes it over when it pins)
+                                through-the-lens.tsx, which takes it over when it pins;
+                                film.ts holds the film base and sprocket tile shared by the home film
+                                strip and the portfolio; portfolio/light-table.tsx is the portfolio's
+                                contact sheets with the easel print beside them, used by /portfolio and
+                                every category page; category-nav.tsx the category links with counts)
     wedding-site/               wedding-only sections, header, footer
                                 (home/the-day.tsx: <TheDay> runs the wedding home's light and clocks,
                                 <Hour> is one section of the day; home/story-order.tsx the recent
@@ -131,8 +135,8 @@ docs/                           this documentation
 | `/` | Home: hero, intro (its camera card travels into the next section), "Through the lens" camera sequence, categories, featured projects, wedding promo, services, studio, kind words (three featured quotes plus drifting cards), showreel (a small window that opens to full screen), Instagram wall (four columns sliding past a pinned title), CTA |
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
-| `/portfolio` | All categories and projects |
-| `/portfolio/[category]` | Category page (static params from categories) |
+| `/portfolio` | The light table: every published project as a strip of six frames (select ringed), the frame being looked at printed beside the sheet |
+| `/portfolio/[category]` | The same light table for one category (static params from categories) |
 | `/portfolio/[category]/[project]` | Project story with gallery |
 | `/contact` | Enquiry form (simulated submit) |
 
