@@ -12,7 +12,7 @@ without rewriting UI components. This document lists exactly what to replace.
 | Admin CRUD | `AdminDataProvider` keeps changes in memory until refresh | Mutations call the API, then revalidate/refetch |
 | Image upload | `URL.createObjectURL` preview only | Upload to object storage, return `MediaAsset` |
 | Gallery reorder | Local array order | PATCH ordered IDs |
-| Admin auth | None (route is `noindex`) | Real auth + `proxy.ts` route protection |
+| Admin auth | One account from environment variables, signed cookie, `proxy.ts` and `requireAdmin()` | Accounts in the database if more people need access |
 
 Search the code for `BACKEND:` comments: each marks a replacement point.
 
@@ -74,8 +74,8 @@ and timestamps); the admin context already replaces its optimistic copy with it.
    context's `create/update/remove` into calls to the service mutations (they already
    await the service). Optionally add TanStack Query or SWR if cache invalidation
    gets complex. Nothing in the components needs to change.
-6. **Auth.** Protect `/admin` in `src/proxy.ts` (Next 16 replaces middleware with
-   proxy) and in every mutation endpoint. Remove the demo banner via
+6. **Auth.** The login exists (`src/features/auth`, see ARCHITECTURE.md). Call
+   `requireAdmin()` in every mutation endpoint. Remove the demo banner via
    `siteConfig.demoMode`.
 7. **Turn off demo messaging.** Set `siteConfig.demoMode = false` so forms show
    production success copy, and remove the footer preview note.

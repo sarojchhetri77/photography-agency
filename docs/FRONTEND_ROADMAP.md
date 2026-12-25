@@ -57,5 +57,5 @@ Lighthouse (performance, accessibility, best practices, SEO).
 
 - Replace mock services with the API (see BACKEND_INTEGRATION.md).
 - Real photography and films; real testimonials with permission.
-- Authentication for `/admin`.
+- Admin accounts in a database, if more than one person needs to sign in.
 - Generated OG images from real covers.

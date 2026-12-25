@@ -8,7 +8,7 @@ One Next.js 16 project containing three frontend experiences:
 | Wedding photography | `/weddings` |
 | Admin dashboard (mock data) | `/admin` |
 
-**Frontend-only phase.** There is no backend, database or authentication. Forms and
+**Frontend-only phase.** There is no backend or database; the admin has a login. Forms and
 admin edits are simulated in the browser, and the UI says so. Brand names, contact
 details, stories and quotes are placeholder content, and every photograph is a
 labelled placeholder until real images are added (see `public/images/README.md`).
@@ -21,6 +21,15 @@ npm run dev        # http://localhost:3000
 npm run build && npm start
 npm run lint
 ```
+
+### Admin login
+
+```bash
+npm run admin:account   # choose the email and password for /admin
+```
+
+Only a hash is saved, in `.env.local` (never committed). Run it on each machine that serves
+the site, then restart the site.
 
 ## Documentation
 

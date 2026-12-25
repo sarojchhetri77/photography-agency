@@ -11,8 +11,8 @@ This repository holds **three frontend experiences in one Next.js project**:
 | Wedding photography (Saki Weddings) | `/weddings` | `src/app/(wedding-site)` | `wedding` (warm ivory) |
 | Admin dashboard (mock data) | `/admin` | `src/app/(admin)` | `admin` (light workspace) |
 
-This is a **frontend-only phase**. There is no database, API, authentication or
-server-side business logic. Every write is simulated in browser memory. See
+This is a **frontend-only phase**. There is no database, API or
+server-side business logic, apart from the admin login. Every write is simulated in browser memory. See
 [BACKEND_INTEGRATION.md](./BACKEND_INTEGRATION.md) for how that changes later.
 
 ## Stack
@@ -80,7 +80,8 @@ src/
                                 robots allows everything (the admin carries its own noindex)
     (main-site)/                agency: root layout + pages at /
     (wedding-site)/weddings/    wedding site: root layout + pages at /weddings
-    (admin)/admin/              admin: root layout + pages at /admin
+    (admin)/admin/              admin: (studio)/ holds every page behind the login, login/ the sign-in page,
+                                logout/ the route that ends the session
   components/
     ui/                         shadcn primitives (generated; minimal edits)
     shared/                     cross-site building blocks (Photo, placeholders, lightbox, …)
@@ -129,6 +130,9 @@ src/
     admin/                      dashboard shell, overview, shared table and form parts, the data provider,
                                 and one folder per section (portfolio, weddings, services, packages,
                                 enquiries, testimonials, settings) with its manager and dialog
+  proxy.ts                      sends anyone without a session from /admin/* to /admin/login
+  features/auth/                the admin login: token.ts (signed session cookie), session.ts (requireAdmin),
+                                actions.ts (login), password.ts, attempts.ts (five tries, then a wait)
   features/<domain>/            per-domain service (data access) + zod schema
     portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
                                 (portfolio/roll.ts: rollOf() lays a project out as a roll of film. Frame
@@ -185,11 +189,34 @@ docs/                           this documentation
 | `/admin/testimonials` | Testimonials CRUD, publish toggle |
 | `/admin/settings` | Site settings form |
 
-The admin has **no authentication** in this phase and is marked `noindex`.
+| `/admin/login` | Sign in with the one admin account |
+| `/admin/logout` | `POST` only: ends the session |
+
+The admin is marked `noindex` and sits behind a login.
+
+### Login
+
+There is one account and no database. `npm run admin:account` asks for an email and password
+and writes `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH` (scrypt) and `ADMIN_SESSION_SECRET` to
+`.env.local`, which git ignores. Run it on each machine, then restart the site. With no
+account set up, `/admin` stays locked.
+
+- **Session:** a signed expiry date in an HttpOnly, SameSite=Lax cookie limited to `/admin`,
+  good for seven days. The password hash is part of the signing key, so changing the
+  password signs every browser out. Signing out clears the cookie in that browser only.
+- **Two checks:** `src/proxy.ts` guards every `/admin` address, and `requireAdmin()` runs in
+  `(studio)/layout.tsx` before any data is read. A layout does not run again on every
+  navigation, so **each future admin Server Action or route handler must call
+  `requireAdmin()` itself**.
+- **Guessing:** five tries per address, then 15 minutes' wait, counted in memory (one server
+  process). The address is the last one in `x-forwarded-for`, so nginx must add it.
+- The sample records are also part of the admin's JavaScript files, which are public like all
+  scripts. That is harmless for samples; real records must only come through the server.
 
 How it is put together:
 
-- `(admin)/layout.tsx` loads every collection from the services, drafts included, and
+- `(admin)/layout.tsx` only sets the theme. `(studio)/layout.tsx` checks the session, loads every
+  collection from the services, drafts included, and
   hands them to `AdminDataProvider`. Each route file only mounts its manager from
   `components/admin/<domain>/`.
 - A manager owns its list, search and filters; its dialog (or, for enquiries, the side
@@ -238,7 +265,7 @@ UI component ──▶ feature service ──▶ data/mock (today)
   in the same browser and survives a refresh until it is deleted there. The UI says plainly
   that nothing was sent.
 - **Admin state** is `AdminDataProvider` (`components/admin/admin-data-provider.tsx`),
-  initialised by the admin root layout from the services. Changes survive navigation
+  initialised by the `(studio)` layout from the services. Changes survive navigation
   between admin pages and reset on refresh.
 
 ## Rendering and animation conventions
