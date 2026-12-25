@@ -186,14 +186,19 @@ export function KindWords({ featured, more, moreHref = "/about#kind-words" }: Ki
           </div>
 
           {total ? (
-            <ol className={cn("mt-12 grid gap-20 sm:gap-24", stacked && "mt-6 flex-1 items-center gap-0 sm:gap-0 lg:mt-8")}>
+            <ol
+              className={cn(
+                "mt-12 grid gap-20 sm:gap-24", // Quotes differ in length: they share one top edge, so each photograph lands exactly on the last.
+                stacked && "mt-6 flex-1 content-center gap-0 sm:gap-0 lg:mt-8",
+              )}
+            >
               {featured.map((t, index) => (
                 <li
                   key={t.id}
                   data-kw-quote=""
                   className={cn(
                     "grid items-center gap-8 lg:grid-cols-12 lg:gap-10",
-                    stacked && "pointer-events-none gap-5 [grid-area:1/1] lg:gap-10",
+                    stacked && "pointer-events-none content-start gap-5 [grid-area:1/1] lg:content-center lg:gap-10",
                   )}
                 >
                   {/* The photograph from that shoot. */}
