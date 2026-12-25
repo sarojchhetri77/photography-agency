@@ -100,9 +100,13 @@ src/
                                 studio-intro.tsx, where it travels down the page, and
                                 through-the-lens.tsx, which takes it over when it pins;
                                 film.ts holds the film base and sprocket tile shared by the home film
-                                strip and the portfolio; portfolio/light-table.tsx is the portfolio's
-                                contact sheets with the easel print beside them, used by /portfolio and
-                                every category page; category-nav.tsx the category links with counts)
+                                strip and the portfolio.
+                                portfolio/light-table.tsx is the portfolio's contact sheets with the
+                                easel print beside them, used by /portfolio and every category page;
+                                contact-strip.tsx one strip of six frames (server-safe, shared by the
+                                light table and the project pages); develop-strips.tsx its motion
+                                (frames develop, the pencil ring draws); roll-opening.tsx the pinned
+                                opening of a project page; category-nav.tsx the category links with counts)
     wedding-site/               wedding-only sections, header, footer
                                 (home/the-day.tsx: <TheDay> runs the wedding home's light and clocks,
                                 <Hour> is one section of the day; home/story-order.tsx the recent
@@ -113,6 +117,9 @@ src/
     admin/                      dashboard shell, tables, dialogs, form fields
   features/<domain>/            per-domain service (data access) + zod schema
     portfolio/ weddings/ services/ packages/ enquiries/ testimonials/ media/
+                                (portfolio/roll.ts: rollOf() lays a project out as a roll of film. Frame
+                                order, select and edge numbers derive from the project id, so its strip
+                                is the same on /portfolio, its category page and its own page)
     settings/                   settings + team services (studio-level content)
   data/mock/                    typed mock records: the only place fake data lives
     stock.ts                    TEMPORARY Unsplash stand-ins, mapped to assets by id prefix
@@ -136,8 +143,8 @@ docs/                           this documentation
 | `/about` | Studio story, team, approach |
 | `/services` | Services with process and pricing guidance |
 | `/portfolio` | The light table: every published project as a strip of six frames (select ringed), the frame being looked at printed beside the sheet |
-| `/portfolio/[category]` | The same light table for one category (static params from categories) |
-| `/portfolio/[category]/[project]` | Project story with gallery |
+| `/portfolio/[category]` | The same light table for one category (static params from categories). Reads `params` inside `<Suspense>`, see below |
+| `/portfolio/[category]/[project]` | The project's strip from the light table, its select enlarged to full width on scroll; story with sticky credits; "The roll", the whole shoot as a contact sheet whose frames link to the prints below it (`#frame-NN`); next project as its strip. Reads `params` inside `<Suspense>`, see below |
 | `/contact` | Enquiry form (simulated submit) |
 
 ### Weddings: `(wedding-site)/weddings`
@@ -188,6 +195,13 @@ UI component ──▶ feature service ──▶ data/mock (today)
   data is synchronous, so callers are already written for a network.
 - **Reads** resolve immediately (no artificial delay). Under Cache Components
   that lets pages prerender without Suspense boundaries.
+- **`params` on dynamic public routes** (`/portfolio/[category]`,
+  `/portfolio/[category]/[project]`, `/weddings/stories/[slug]`) are the exception:
+  the page component is not async and hands `params` to a child inside `<Suspense>`
+  with a placeholder shaped like the page. Awaiting `params` in the page itself
+  brings back Next's "URL data outside of Suspense" insight and makes navigations
+  wait. A side effect: an unknown slug on these routes renders the not-found page
+  with status 200 and a `noindex` tag, because the shell has already been sent.
 - **Writes** (`create`, `update`, `remove`, `reorder…`) wait ~400–700 ms
   (`lib/simulate.ts`) and return the resulting object. They **do not** mutate
   module state: shared module state on a server would leak between requests.
@@ -223,7 +237,16 @@ UI component ──▶ feature service ──▶ data/mock (today)
   sequences run on every screen size, with a one-screen phone layout for each
   pinned stage, so phones get the same motion as desktop. Elsewhere, heavy effects
   (horizontal scroll, 3D) still require `(min-width: 1024px)`. Touch devices keep
-  native scrolling (Lenis is off there).
+  native scrolling (Lenis is off there). The project pages' opening also pins on
+  every screen size.
+- The `live:` Tailwind variant (`globals.css`) applies when JavaScript is running
+  (`.js` on `<html>`) and motion is allowed. Use it for a scroll sequence's stage
+  layout, so the stage is right from the first paint and the unprefixed classes stay
+  the reduced-motion and no-JS layout.
+- The layouts (header, footer) outlive each page, so nothing in them may store scroll
+  positions in a ScrollTrigger: the next page has another height and the stored
+  positions go stale (this once left the footer hidden). `MotionFooter` and
+  `ScrollProgress` read the live geometry on scroll and on resize instead.
 - Content is never hidden by CSS alone. Elements reach their initial animation state
   from JS, so without JS everything is visible.
 - Large sequences are built as FLIP: the DOM's resting layout is the final state, and
