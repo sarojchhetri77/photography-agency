@@ -163,10 +163,11 @@ Rules:
 | Scene change (`ExpandPanel`) | ScrollTrigger scrub | Light panel grows from an inset rounded card to full bleed, md+ | Full bleed |
 | Lighting plan (services) | GSAP tween + ScrollTrigger toggles | A studio floor drawn from above: light, shadow, sitter and camera are the same few pieces for every service. When another service is being read (its chapter crosses the reading line, or its name is pointed at or focused in the index) they are carried to their new marks in 1.15s, turning the short way round, while the light dips to 30% and comes back up; the fixed set (doorway, window, table, stair) fades out and the next one in. On load the lamp strikes with one flicker. Same on every screen size: beside the text from lg with its note underneath; below that it stays above the text (28svh) with the note at its side and the labels dropped. On a phone held sideways it scrolls away with the page | Plan changes at once, no flicker |
 | Services chapters, commission steps | `ScrollFocus` | Names pull into focus, photographs open from an inset, step rules draw in; the latest shoot's strip develops | Static |
+| Window light (about) | Canvas + scroll listener | A plaster wall in shadow with one window. The patch of sun, four panes by three, falls on each photograph in turn and crosses the wall between them: slanting down to the right in the morning, near level at noon, down to the left and amber late in the day, then gone, when the only light is the screen in the last photograph. It really lights what is under it (prints, plaster, the headings' letters) and the prints' cast shadows lean with it. On load the sun comes in over 2.4s. Same on every screen size, nothing pinned; drawn from the page's live position, so it can't fall out of step | The light doesn't travel: it dims and comes up again on each photograph. No-JS: an evenly lit wall |
 | Footer curtain reveal | CSS sticky + scroll listener | On lg+ screens at least 720px tall, if the footer measurably fits (`data-fits`), it sits sticky under `<main>`, which lifts away. While it's uncovered: content settles up, items rise in turn and the wordmark's letters climb out of their masks. Agency site: the "Saki Creatives" signature is set in full across the bottom, its size fitted to the content width so every letter shows at any screen size. Wedding site: two letter-spaced ribbons tilt into place (−3° / +2.2°) and a ghost wordmark rises from the bottom edge | Normal footer, all visible |
 | Footer spotlight | gsap.quickTo on CSS vars | Soft brand-tinted light follows the pointer over a faint 88px grid | None |
 | Magnetic buttons | gsap.quickTo | Footer CTAs lean toward the cursor, spring back on leave (fine pointers) | None |
-| Menus, lightbox, carousel | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
+| Menus, lightbox | Motion | Fade/translate 200–450 ms, ease-out | Opacity only |
 | Agency menu button | Motion | Phones and tablets: a two-hairline icon opens the full-screen menu, which drops like a blind; once it lands, the same two lines cross into the close mark in the same spot | Lines appear already crossed |
 
 ### Phones and tablets
@@ -175,6 +176,7 @@ The agency home page runs the desktop sequences on every screen size: the hero p
 
 `MOTION.phone` (below 1024px) is still used for small adjustments, such as `data-sf-drift` running at 70% of the desktop amount.
 
+- **Window light (about)**: the same light and scroll as on desktop. Prints still step from left to right down the page; on phones held sideways the words sit beside a print sized to the screen's height.
 - **The day in order (wedding home)**: everything runs as on desktop (light, header, ticking clocks, focus and drift). The one change is where the clock sits: the grid is one column, so each hour's time and moment stick full width under the bar on the hour's light, and the next hour's row pushes it away.
 - **Wedding story cover and about photograph**: the photograph drifts inside its frame (`ParallaxFrame`), as on desktop.
 
