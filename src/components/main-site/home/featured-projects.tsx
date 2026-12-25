@@ -9,6 +9,7 @@ import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { focusLines } from "@/lib/scroll-focus";
 import { cn } from "@/lib/utils";
 import type { Category, PortfolioProject } from "@/types/portfolio";
+import { SPROCKETS } from "../film";
 
 interface FeaturedProjectsProps {
   projects: PortfolioProject[];
@@ -16,11 +17,6 @@ interface FeaturedProjectsProps {
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
-
-/** One sprocket hole every 28px, drawn once as a tile. */
-const SPROCKETS = `url("data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="9"><rect x="7" width="14" height="9" rx="2" fill="#f3ecdf" fill-opacity="0.13"/></svg>',
-)}")`;
 
 /**
  * "Selected work" as a strip of film running through a gate.
