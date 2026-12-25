@@ -4,48 +4,29 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ImagePlaceholder } from "@/components/shared/image-placeholder";
-import { Photo, StockMark } from "@/components/shared/photo";
+import { StockMark } from "@/components/shared/photo";
+import { edgeNumber, rollOf, type Roll } from "@/features/portfolio/roll";
 import { formatDate } from "@/lib/format";
 import { MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/types/media";
 import type { Category, PortfolioProject } from "@/types/portfolio";
-import { FILM_BASE, SPROCKETS } from "../film";
+import { ContactStrip } from "./contact-strip";
+import { developStrip } from "./develop-strips";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Where the select (the cover) falls in each strip, so the marks don't line up row after row. */
-const SELECT_AT = [2, 4, 1, 3, 0];
-
-/** A loop of grease pencil that overshoots its start, as a hand draws it. */
-const RING = "M30 7C62 1 95 9 97 41C99 73 76 96 44 95C14 94 2 74 4 46C6 21 25 7 58 5";
-
-interface Sheet {
+interface Sheet extends Roll {
   project: PortfolioProject;
   category?: Category;
   href: string;
-  /** Six frames from the roll, the cover among them. */
-  frames: MediaAsset[];
-  /** Index of the cover in `frames`. */
-  select: number;
-  /** Edge number of the first frame. */
-  first: number;
 }
 
 function toSheets(projects: PortfolioProject[], categories: Category[]): Sheet[] {
   const byId = new Map(categories.map((c) => [c.id, c]));
-  return projects.map((project, index) => {
-    const rest = project.gallery.slice(0, 5);
-    const select = Math.min(SELECT_AT[index % SELECT_AT.length]!, rest.length);
+  return projects.map((project) => {
     const category = byId.get(project.categoryId);
-    return {
-      project,
-      category,
-      href: `/portfolio/${category?.slug ?? "work"}/${project.slug}`,
-      frames: [...rest.slice(0, select), project.coverImage, ...rest.slice(select)],
-      select,
-      first: 4 + ((index * 7) % 24),
-    };
+    return { ...rollOf(project), project, category, href: `/portfolio/${category?.slug ?? "work"}/${project.slug}` };
   });
 }
 
@@ -102,7 +83,8 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
     key: `${row}-${frame}`,
     image,
     title: sheet.project.title,
-    note: `Frame ${pad(sheet.first + frame)}. ${image.alt}`,
+    // The description is of the studio's own photograph, so it waits while temporary stock stands in.
+    note: image.stock ? `Frame ${edgeNumber(sheet, frame)}` : `Frame ${edgeNumber(sheet, frame)}. ${image.alt}`,
     count: `${pad(row + 1)} / ${pad(sheets.length)}`,
   };
   // The selects either side of the one on the easel, fetched ahead so the next print is ready.
@@ -135,19 +117,7 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 
       mm.add(MOTION.ok, () => {
         gsap.from(q("[data-easel-inner]"), { opacity: 0, filter: "brightness(0.3)", duration: 1.4, delay: 0.35, ease: "power2.out" });
-        rows.forEach((el) => {
-          const trigger = { trigger: el, start: "top 88%", once: true };
-          gsap.fromTo(
-            el.querySelectorAll("[data-develop]"),
-            { opacity: 1 },
-            { opacity: 0, duration: 0.9, stagger: 0.09, ease: "power2.out", scrollTrigger: trigger },
-          );
-          gsap.fromTo(
-            el.querySelector("[data-ring]"),
-            { strokeDashoffset: 1 },
-            { strokeDashoffset: 0, duration: 0.8, delay: 0.55, ease: "power2.inOut", scrollTrigger: trigger },
-          );
-        });
+        rows.forEach((el) => developStrip(el.querySelector("[data-strip]")!, { trigger: el }));
       });
 
       setLive(true);
@@ -161,7 +131,6 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
 
       <ol className="lg:col-span-6 lg:row-start-1">
         {sheets.map((item, i) => {
-          const on = live && i === row;
           const dim = live && i !== row;
           return (
             <li key={item.project.id} data-sheet-row="">
@@ -188,7 +157,7 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
                   {[item.category?.name, item.project.client, item.project.location].filter(Boolean).join(", ")}
                 </p>
 
-                <Strip sheet={item} dim={dim} on={on} onFrame={(f) => setPreview({ row: i, frame: f })} />
+                <ContactStrip roll={item} href={item.href} dim={dim} onFrame={(f) => setPreview({ row: i, frame: f })} className="mt-5" />
 
                 <p className="mt-5 hidden max-w-[52ch] font-sans text-muted-foreground text-pretty sm:block">{item.project.summary}</p>
               </article>
@@ -197,69 +166,6 @@ function Table({ projects, categories }: { projects: PortfolioProject[]; categor
         })}
       </ol>
     </div>
-  );
-}
-
-/** One strip of film: six frames between sprocket rows, edge numbers below, the select ringed. */
-function Strip({ sheet, dim, on, onFrame }: { sheet: Sheet; dim: boolean; on: boolean; onFrame: (frame: number) => void }) {
-  return (
-    <Link
-      href={sheet.href}
-      tabIndex={-1}
-      aria-hidden="true"
-      className="relative mt-5 block [--bp:clamp(0.6rem,1.1vw,0.95rem)]"
-      style={{ backgroundColor: FILM_BASE }}
-    >
-      <span
-        className="absolute inset-x-0 top-0 h-[var(--bp)]"
-        style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 40%", backgroundSize: "auto 62%" }}
-      />
-      <span
-        className="absolute inset-x-0 bottom-0 h-[var(--bp)]"
-        style={{ backgroundImage: SPROCKETS, backgroundRepeat: "repeat-x", backgroundPosition: "0 60%", backgroundSize: "auto 62%" }}
-      />
-      <div className="grid grid-cols-6 gap-[3px] px-[3px] py-[var(--bp)]">
-        {sheet.frames.map((image, f) => (
-          <div key={image.id} onPointerEnter={(e) => e.pointerType === "mouse" && onFrame(f)} className="group/frame relative aspect-[3/2]">
-            <Photo image={image} sizes="(min-width: 1024px) 9vw, 16vw" layout="fill" label="none" />
-            <span data-develop="" className="pointer-events-none absolute inset-0 opacity-0" style={{ backgroundColor: FILM_BASE }} />
-            <span
-              className={cn(
-                "pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ease-cinema motion-reduce:transition-none",
-                dim ? "opacity-40" : "opacity-0",
-              )}
-            />
-            <span className="pointer-events-none absolute inset-0 outline-1 -outline-offset-1 outline-transparent transition-[outline-color] duration-200 group-hover/frame:outline-[#f3ecdf]/80" />
-            {/* edge print */}
-            <span className="absolute top-full left-0.5 flex h-[var(--bp)] items-center font-sans text-[8px] tracking-[0.18em] text-[#c9a26b]/55 tabular-nums sm:text-[9px]">
-              ▸ {pad(sheet.first + f)}
-            </span>
-            {f === sheet.select ? (
-              <svg
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-                className={cn(
-                  "pointer-events-none absolute -top-[34%] -left-[16%] z-[1] h-[168%] w-[132%] overflow-visible text-brand transition-opacity duration-500",
-                  on || !dim ? "opacity-100" : "opacity-70",
-                )}
-              >
-                <path
-                  data-ring=""
-                  d={RING}
-                  pathLength={1}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                  strokeLinecap="round"
-                  strokeDasharray="1 1"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-            ) : null}
-          </div>
-        ))}
-      </div>
-    </Link>
   );
 }
 
