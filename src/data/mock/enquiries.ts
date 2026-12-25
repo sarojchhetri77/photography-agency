@@ -56,7 +56,7 @@ const general: Enquiry[] = people.map(([name, service, location], i) => ({
   location,
   message:
     i % 2 === 0
-      ? `We're planning a ${service.toLowerCase()} project in ${location} and love the restraint in your work. Could you share availability and an outline of costs?`
+      ? `We're planning ${/^[aeiou]/i.test(service) ? "an" : "a"} ${service.toLowerCase()} project in ${location} and love the restraint in your work. Could you share availability and an outline of costs?`
       : `Looking for a photographer for an upcoming ${service.toLowerCase()} brief. Happy to send a deck. Is a call next week possible?`,
   status: statuses[i % statuses.length]!,
   createdAt: isoDaysAgo(i * 3 + 1),
