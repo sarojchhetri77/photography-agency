@@ -60,6 +60,10 @@ export const demoSubmissions = {
     if (typeof window === "undefined") return;
     write([enquiry, ...read()]);
   },
+  remove(id: string): void {
+    if (typeof window === "undefined") return;
+    write(read().filter((entry) => entry.id !== id));
+  },
   clear(): void {
     if (typeof window === "undefined") return;
     write([]);
